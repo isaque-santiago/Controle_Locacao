@@ -1103,9 +1103,14 @@ class BasePortal:
 
 @pytest.fixture(autouse=True)
 def base_portal(monkeypatch):
+    from datetime import date
+
     from src.web import acoes_portal, dados_portal
 
     base = BasePortal()
+    # "Hoje" é 15/10/2026 no Portal: a última troca fictícia (01/09/2026, intervalo de 90 dias) vence em 30/11/2026 e,
+    # com o relógio real, a situação "próxima" por km passaria a aparecer como "vencida" pelo prazo.
+    monkeypatch.setattr(dados_portal, "hoje_br", lambda: date(2026, 10, 15))
 
     def registrar(cliente_id, contrato, km_texto, foto, nota, multa):
         if base.falhar_com:
