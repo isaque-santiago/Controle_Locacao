@@ -4,6 +4,6 @@
 #   .venv\Scripts\python.exe -m playwright install chromium firefox webkit
 playwright==1.65.2
 # Auditoria de acessibilidade (traz o axe-core embutido).
-axe-playwright-python==0.1.8
+axe-playwright-python==0.1.9
 # Comparação de imagens da regressão visual .
 pillow>=10

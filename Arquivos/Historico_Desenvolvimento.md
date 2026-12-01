@@ -11,6 +11,19 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 01/12/2026: correção da CI (PR 243 do Dependabot e teste do portal preso à data)
+
+Os 8 jobs que rodaram no PR 243 falharam na instalação das dependências (ou na auditoria, que faz a mesma resolução): a proposta
+subia o `httpx` para 0.29.0, e o `supabase` 2.34.1, versão mais nova até esta data, exige `httpx<0.29`. O `httpx` continua em 0.28.1
+e o `dependabot.yml` passou a ignorar a 0.29 em diante; a regra sai quando o `supabase` aceitar a versão nova. Do PR 243 foi
+aproveitada só a atualização do `axe-playwright-python` para 0.1.9.
+
+Havia um segundo problema, independente do PR: `test_situacao_proxima_e_vencida` usava o relógio real, e o prazo da troca de óleo
+fictícia venceu em 30/11/2026. A data do portal nos testes foi congelada em 15/10/2026.
+
+Validação local (Python 3.14, ambiente virtual limpo): `pip check` sem conflitos, 2785 testes aprovados e os 12 testes da tela de
+acesso aprovados no Chromium de computador, em modo estrito. Chromium móvel, Firefox e WebKit não foram rodados localmente.
+
 ### 01/12/2026: carga do histórico dos chats (lote "historico-2026-12-01") em produção
 
 Sessão dedicada leu os dois chats (Contratos Locadora e Acompanhamento Financeiro) direto no claude.ai (os links de compartilhamento
