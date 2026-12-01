@@ -10,6 +10,11 @@ updates:
       day: monday
       timezone: America/Sao_Paulo
     open-pull-requests-limit: 5
+    ignore:
+      # O supabase 2.34.1 (e postgrest, storage3, supabase-auth, supabase-functions) exige httpx<0.29: propor 0.29
+      # quebra a instalação em toda a CI. Remova esta regra quando uma versão nova do supabase aceitar o httpx 0.29.
+      - dependency-name: httpx
+        versions: [">=0.29"]
     groups:
       producao:
         patterns: ["*"]
