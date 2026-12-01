@@ -24,6 +24,37 @@ fictícia venceu em 30/11/2026. A data do portal nos testes foi congelada em 15/
 Validação local (Python 3.14, ambiente virtual limpo): `pip check` sem conflitos, 2785 testes aprovados e os 12 testes da tela de
 acesso aprovados no Chromium de computador, em modo estrito. Chromium móvel, Firefox e WebKit não foram rodados localmente.
 
+### 01/12/2026: carga do histórico dos chats (lote "historico-2026-12-01") em produção
+
+Sessão dedicada leu os dois chats (Contratos Locadora e Acompanhamento Financeiro) direto no claude.ai (os links de compartilhamento
+dados estavam congelados em datas antigas) e entregou o histórico ao sistema pelo conector (`entregar_lote_historico`), fechando o
+buraco até 01/12/2026: Contratos Locadora cobre 01/10 a 03/11 e 16/11 a 27/11 (129 registros); Acompanhamento Financeiro cobre 09/11 a
+01/12 sem buraco (312 registros). As 11 decisões (DE-001 a DE-011) da aba "Decisões (Alisson)" da planilha "Completar Dados" foram
+respondidas e gravadas na própria planilha.
+
+A partir daí, o SQL do lote `historico-2026-12-01` foi ensaiado num Postgres descartável (migrations + backup de produção de 26/11
+restaurados) antes de ir para produção; o ensaio achou que o contrato da Maria Askarelly na PMP2B63 nunca tinha sido encerrado (apesar
+da conferência de 25/11 dizer que ela devolveu a moto), e isso virou um passo a mais no SQL. Aplicado em produção em 01/12/2026:
+
+- Encerrado o contrato da Askarelly (25/11): a caução de R$500, nunca lançada como cobrança, abateu o aluguel em atraso; restam R$73
+  em aberto.
+- João André Cornélio dos Santos: cliente novo + contrato na PMP2B63 (semanal, segunda, R$250, caução R$500 paga).
+- Veículo NVF2F84 (moto de leilão, emplacada em 30/11) cadastrado, disponível, sem locatário.
+- 12 despesas de 26 a 30/11 (licenciamentos, Fera Rastreamento, SEFAZ, IPVA...).
+- 2 pagamentos à Lima Auto Peças (R$282 + R$500).
+- 18 pagamentos de locação de 7 locatários (Joel, Wagner, Cícero Andersson, Yangry, Apolinário, Alberto, Otávio), alocados pela
+  cobrança em aberto mais antiga.
+
+No caminho, a carga dos pagamentos de locação revelou que o nome exato de alguns clientes na base diverge do que veio do chat (ex.:
+"Cícero Andersson", não "Cicero Anderson") e que a moto principal do contrato do Yangry em produção é a POP9E24 (com a OCO9853
+vinculada), não a PSG0C86 como a planilha registrava — por isso a busca do contrato passou a casar só pela placa (moto principal ou
+vinculada), nunca pelo nome.
+
+Ficaram de fora deste lote (pendências datadas): Aristóteles (SBE1B80, sem CPF), EQP5D42 (moto comprada em novembro, dados
+incompletos), venda do Celta (sem comprador/valor), Leo na NVF2F84 (duas leituras conflitantes da planilha), as dívidas com o Renivan
+e o financiamento da TIA1B71 (nunca cadastradas na tabela `dividas`; exigem decidir o saldo inicial), as despesas do Marcos José e do
+Erivelton (motivo desconhecido) e R$150 restantes da semana do Otávio.
+
 ### 26/11/2026: organização da documentação
 
 O README acumulava instalação, referência e diário. O diário passou para este arquivo, o funcionamento atual para a [Referência técnica](Referencia_Tecnica.md)
