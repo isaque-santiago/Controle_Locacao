@@ -20,6 +20,7 @@ from src.domain.entradas import apenas_digitos
 
 TIPO_LANCAMENTO_CREDITO = "CREDIT"
 TIPO_TRANSACAO_PIX = "PIX"
+_CENTAVOS = Decimal("0.01")
 
 
 @dataclass(frozen=True)
@@ -71,7 +72,7 @@ def interpretar_lancamento(lancamento: dict) -> PixRecebido | None:
         cora_entry_id=str(entry_id),
         cpf_pagador=cpf,
         nome_pagador=nome,
-        valor=Decimal(amount) / 100,
+        valor=(Decimal(amount) / 100).quantize(_CENTAVOS),
         data=_data_do_lancamento(lancamento.get("createdAt")),
         bruto=lancamento,
     )
