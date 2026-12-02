@@ -85,6 +85,25 @@ def get_evolution() -> dict:
     return dados
 
 
+def get_cora() -> dict:
+    """Dados da API do Cora (Integração Direta, mTLS) para a verificação de Pix recebido (seção 25 do plano):
+    `CORA_URL_TOKEN`, `CORA_URL_EXTRATO` (URLs inteiras — ainda não há um caminho confirmado com o suporte do
+    Cora para fixar aqui), `CORA_CLIENT_ID`, `CORA_CERTIFICADO_PATH` e `CORA_CHAVE_PATH` (caminhos locais do
+    certificado e da chave privada; os arquivos ficam fora do repositório). Ficam só no ambiente (Coolify) ou
+    no `.env` de dev."""
+    dados = {
+        "url_token": (_ler("CORA_URL_TOKEN") or "").strip().rstrip("/"),
+        "url_extrato": (_ler("CORA_URL_EXTRATO") or "").strip(),
+        "client_id": (_ler("CORA_CLIENT_ID") or "").strip(),
+        "certificado": (_ler("CORA_CERTIFICADO_PATH") or "").strip(),
+        "chave": (_ler("CORA_CHAVE_PATH") or "").strip(),
+    }
+    faltando = [nome for nome in dados if not dados[nome]]
+    if faltando:
+        raise RuntimeError("Cora não configurado: faltam " + ", ".join(f"CORA_{n.upper()}" for n in faltando) + ".")
+    return dados
+
+
 def get_servico_mensagens() -> tuple[str, str]:
     """E-mail e senha do usuário de serviço do envio de WhatsApp (`SERVICO_MENSAGENS_EMAIL` e `SERVICO_MENSAGENS_SENHA`)."""
     email = (_ler("SERVICO_MENSAGENS_EMAIL") or "").strip()
@@ -102,6 +121,16 @@ def get_servico_conector() -> tuple[str, str]:
     senha = _ler("SERVICO_CONECTOR_SENHA") or ""
     if not email or not senha:
         raise RuntimeError("Usuário de serviço do conector não configurado: faltam SERVICO_CONECTOR_EMAIL e SERVICO_CONECTOR_SENHA.")
+    return email, senha
+
+
+def get_servico_cora() -> tuple[str, str]:
+    """E-mail e senha do usuário de serviço da verificação de Pix pelo Cora (`SERVICO_CORA_EMAIL` e
+    `SERVICO_CORA_SENHA`). Ele só executa as RPCs `rpc_cora_*`; a `service_role` não é usada."""
+    email = (_ler("SERVICO_CORA_EMAIL") or "").strip()
+    senha = _ler("SERVICO_CORA_SENHA") or ""
+    if not email or not senha:
+        raise RuntimeError("Usuário de serviço do Cora não configurado: faltam SERVICO_CORA_EMAIL e SERVICO_CORA_SENHA.")
     return email, senha
 
 
