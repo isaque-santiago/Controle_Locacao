@@ -287,36 +287,38 @@ quando o dono liga a chave em Configurações; até lá a rodada termina na hora
    política `locatario_envia_comprovantes_documentos` (o locatário só envia para a própria pasta `portal/<cliente_id>/`). O dono confere em
    Documentos (selo «Comprovante a conferir») e o Dashboard avisa; enquanto há comprovante aguardando, o WhatsApp não insiste no documento.
 
-## 8.2 Verificação de Pix pelo Cora (seção 25 do plano; ainda não pronto para produção)
+## 8.2 Verificação de Pix pelo Cora (seção 25 do plano; falta só a URL do extrato para ir ao ar)
 
-**Pendências antes de publicar** (seção 25.3/25.6 do plano): confirmar com o suporte do Cora a URL do extrato na
-Integração Direta (`CORA_URL_EXTRATO` — a combinação de host `matls-clients` com `/bank-statement/statement` não
-está documentada junto). O certificado de produção já foi baixado (passo 3 abaixo); até a URL ser confirmada,
-rode só com as credenciais de stage, em dev.
+**Estado em 02/12/2026:** passos 1 a 4 abaixo já feitos em produção. **Falta só confirmar `CORA_URL_EXTRATO`
+com o suporte do Cora** (e-mail enviado a `suporteapi@cora.com.br` em 02/12/2026 — a combinação de host
+`matls-clients` com `/bank-statement/statement` não está documentada junto; aguardando resposta) e, depois, o
+passo 5 (tarefa agendada).
 
-1. **Banco:** aplique `20261202130000_pix_cora.sql`.
+1. **Banco:** aplique `20261202130000_pix_cora.sql`. ✅ Aplicada em dev e produção.
 2. **Usuário de serviço:** em Authentication > Users crie um usuário só para o robô (com *Auto Confirm User* e
    senha forte) e, no SQL Editor, `insert into servico_cora (user_id) select id from auth.users where email = 'EMAIL-DO-ROBO';`.
-   Ele não enxerga nenhuma tabela: só executa as RPCs `rpc_cora_*`. A `service_role` não é usada.
+   Ele não enxerga nenhuma tabela: só executa as RPCs `rpc_cora_*`. A `service_role` não é usada. ✅ Criado.
 3. **Certificado:** o par certificado + chave privada (mTLS) do Cora fica **fora do repositório**, num caminho do
    servidor (ex.: um volume do Coolify), nunca commitado. O de **produção** (`cert_key_cora_production_2026_09_15`,
    baixado em 02/12/2026) está guardado fora do repositório, em `~/Documentos/Projetos/LA - Veiculos/Secrets/Cora/`;
-   o de stage (`cert_key_cora_stage_2026_09_15`), na mesma pasta, serve só para testar em desenvolvimento. No
-   Coolify: aba *Storages* do aplicativo, crie um volume (ex. `/app/segredos/cora`), suba `certificate.pem` e
-   `private-key.key` dentro dele pelo próprio Coolify (upload de arquivo, nunca colando o conteúdo numa variável de
-   ambiente) e aponte `CORA_CERTIFICADO_PATH`/`CORA_CHAVE_PATH` (passo 4) para os caminhos dentro do volume.
-4. **Variáveis no Coolify (aplicativo do Locação):**
+   o de stage (`cert_key_cora_stage_2026_09_15`), na mesma pasta, serve só para testar em desenvolvimento. ✅ Subido
+   ao Coolify pelo recurso de *File mount* (Storages do aplicativo): `certificate.pem` em
+   `/app/segredos/cora/certificate.pem` e `private-key.key` em `/app/segredos/cora/private-key.key`, colados como
+   texto pela própria tela do Coolify (nunca numa variável de ambiente nem commitado no repositório).
+4. **Variáveis no Coolify (aplicativo do Locação):** ✅ todas configuradas, exceto `CORA_URL_EXTRATO`.
 
-| Variável | Para quê |
-|---|---|
-| `SERVICO_CORA_EMAIL`, `SERVICO_CORA_SENHA` | usuário de serviço do passo 2 |
-| `CORA_URL_TOKEN` | URL completa do token (Integração Direta, mTLS) |
-| `CORA_URL_EXTRATO` | URL completa do extrato (Integração Direta, mTLS) — a confirmar com o suporte do Cora |
-| `CORA_CLIENT_ID` | client_id da Integração Direta |
-| `CORA_CERTIFICADO_PATH`, `CORA_CHAVE_PATH` | caminhos, no servidor, do certificado e da chave privada do passo 3 |
+| Variável | Para quê | Valor em produção |
+|---|---|---|
+| `SERVICO_CORA_EMAIL`, `SERVICO_CORA_SENHA` | usuário de serviço do passo 2 | configurado |
+| `CORA_URL_TOKEN` | URL completa do token (Integração Direta, mTLS) | `https://matls-clients.api.cora.com.br/token` (confirmado na documentação pública do Cora; stage: `https://matls-clients.api.stage.cora.com.br/token`) |
+| `CORA_URL_EXTRATO` | URL completa do extrato (Integração Direta, mTLS) | **pendente** — aguardando o suporte do Cora |
+| `CORA_CLIENT_ID` | client_id da Integração Direta | configurado (gerado no app do Cora, em Conta → Integrações → Integração Direta → Ambiente de produção) |
+| `CORA_CERTIFICADO_PATH`, `CORA_CHAVE_PATH` | caminhos, no servidor, do certificado e da chave privada do passo 3 | `/app/segredos/cora/certificate.pem`, `/app/segredos/cora/private-key.key` |
 
 5. **Tarefa agendada** (Coolify > aplicativo > *Scheduled Tasks*): comando `python -m src.consultar_pix_cora`,
-   frequência a definir (é seguro repetir: idempotente por `cora_entry_id`).
+   frequência a definir (é seguro repetir: idempotente por `cora_entry_id`). *Pendente*: só criar depois que
+   `CORA_URL_EXTRATO` entrar e um teste manual (`python -m src.consultar_pix_cora` rodado uma vez à mão) confirmar
+   que a consulta ao extrato funciona.
 
 ## 9. Problemas comuns
 
