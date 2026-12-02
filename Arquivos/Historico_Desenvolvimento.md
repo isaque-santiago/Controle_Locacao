@@ -11,6 +11,21 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 02/12/2026: pagamento do conector sem teto de valor
+
+O dono pediu a retirada do limite de valor na gravação direta de pagamento pelo chat (seção 24.7b do plano): um aluguel atrasado
+com encargos, ou uma caução alta, passava de R$ 10.000,00 e caía na orientação "registre pelo app", o trabalho que o conector
+deveria poupar. `rpc_conector_registrar_pagamento` deixou de recusar por valor; `fn_pend_normalizar` e `normalizar_pagamento`
+(`src/domain/pendencias.py`) trocaram o limite absoluto de R$ 20.000,00 por uma trava única de R$ 1.000.000,00, que não é alçada
+e serve só contra erro de digitação grosseiro. O que decide a gravação continua sendo a proposta estar limpa (cobrança
+identificada, valor igual ao saldo, sem duplicidade nem data futura). A despesa não mudou: segue com teto de R$ 5.000,00.
+
+Migration `20261202120000_pagamento_sem_teto.sql` (roteiro `verificar_escrita_direta.sql` atualizado, só em dev, termina em
+ROLLBACK). Falta aplicar a migration no Supabase de desenvolvimento e depois em produção.
+
+Validação local (Python 3.14, `.venv` de desenvolvimento com um pacote corrompido; suíte rodada num venv limpo no scratchpad):
+2788 testes aprovados.
+
 ### 01/12/2026: correção da CI (PR 243 do Dependabot e teste do portal preso à data)
 
 Os 8 jobs que rodaram no PR 243 falharam na instalação das dependências (ou na auditoria, que faz a mesma resolução): a proposta
