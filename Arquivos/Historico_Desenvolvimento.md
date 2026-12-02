@@ -11,6 +11,39 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 02/12/2026: cobrança Pix, desenho e código das etapas 1 a 3 (seção 25 do plano)
+
+Formalizado com o dono o desenho da cobrança por Pix: **Pix estático** do Alisson (chave copiada do Coolify do
+projeto cell-pag, no mesmo padrão já suportado por `WHATSAPP_PIX`) e o **Cora só para verificar** o recebimento,
+dando baixa automática na cobrança do locatário. A pesquisa na documentação pública do Cora mostrou que não existe
+webhook de "Pix recebido" (só `invoice`/`transfer`/`payment`/`register`/`service_receipt`, e quando há webhook ele
+não carrega CPF, nome nem valor); por isso a verificação virou **consulta periódica ao extrato** (`GET
+/bank-statement/statement`, Integração Direta, mTLS), como o script do WhatsApp.
+
+O casamento do pagador é por CPF **e** nome (o Cora não informa telefone); a chave Pix é compartilhada com outros
+negócios do Alisson (ex.: cell-pag), então o que não fechar com nenhuma cobrança aberta aqui é ignorado, sem gerar
+pendência — presume-se de outro negócio. A baixa é automática e pode ser parcial, contra as cobranças abertas mais
+antigas primeiro.
+
+Código entregue (branch `feat/cobranca-pix-cora`): `src/domain/pix_cora.py` (casar cliente e alocar pagamento),
+`src/domain/extrato_cora.py` (interpretar o extrato), `src/services/cora.py` (cliente mTLS com token por
+`client_credentials`), `src/services/pix_cora_verificacao.py` (orquestração, com checkpoint da última rodada),
+`src/repositories/pix_cora.py`, `src/consultar_pix_cora.py` (script agendado) e a migration
+`20261202130000_pix_cora.sql` (`servico_cora`, `eventos_pix_cora`, `rpc_cora_dados`, `rpc_cora_registrar_evento`,
+`rpc_cora_registrar_rodada`). Tudo em `src/domain` é puro e testado sem rede; os clientes HTTP têm testes com
+transporte falso, nenhum chama o Cora de verdade.
+
+**Pendências antes de rodar contra o Cora de verdade:** confirmar com o suporte do Cora a URL do extrato na
+Integração Direta (a referência pública não documenta a combinação do host `matls-clients`, usado nas outras APIs
+mTLS, com o caminho do extrato) e se todo crédito de Pix estático vem mesmo com `transaction.type = "PIX"`; trocar
+o certificado de stage (`cert_key_cora_stage_2026_09_15`, baixado em 02/12/2026) por um de produção; aplicar a
+migration e criar o usuário de serviço no Supabase de desenvolvimento e depois em produção. Detalhes na seção 25 do
+plano.
+
+Validação local: `pytest` com 1994 testes aprovados (os 4 que falham são de ambiente, pré-existentes e não
+relacionados: erro de filesystem do pacote `opentelemetry` no `.venv` e um teste de proxy/HSTS que depende de
+configuração do ambiente de CI).
+
 ### 02/12/2026: pagamento do conector sem teto de valor
 
 O dono pediu a retirada do limite de valor na gravação direta de pagamento pelo chat (seção 24.7b do plano): um aluguel atrasado
