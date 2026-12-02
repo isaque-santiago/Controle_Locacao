@@ -1370,7 +1370,7 @@ Os dois chats entregaram (Contratos: 123 registros em 7 lotes; Financeiro: 131 r
 
 ---
 
-## 25. Cobrança Pix: Pix estático do Alisson + verificação pelo Cora (desenho de 02/12/2026; código das etapas 1 a 3 entregue em 02/12/2026, falta aplicar em dev/produção)
+## 25. Cobrança Pix: Pix estático do Alisson + verificação pelo Cora (desenho de 02/12/2026; código das etapas 1 a 3 entregue em 02/12/2026; infraestrutura de produção aplicada em 02/12/2026, falta só a URL do extrato)
 
 Tira do backlog (seção 12, itens 4 e 5) a cobrança por Pix. O modelo é o mesmo que o colega do dono implementou no cell-pag: **o Pix é estático**, na chave do Alisson (não é gerado um QR code nem uma cobrança dinâmica por API); o **Cora entra só na verificação** de que um Pix daquela chave foi recebido, para o sistema dar baixa sozinho na cobrança do locatário.
 
@@ -1402,23 +1402,24 @@ A distinção entre "é da locação" ou "é do cell-pag" não é feita pelo cad
 
 ### 25.4 Pendências que bloqueiam rodar isso de verdade
 
-- **URL do extrato na Integração Direta não confirmada.** A referência pública do Cora mostra `GET /bank-statement/statement` no host `api.stage.cora.com.br` (sem o prefixo `matls-clients` que as outras APIs da Integração Direta usam); a combinação com mTLS para este endpoint não está documentada. Confirmar com o suporte do Cora (`suporteapi@cora.com.br`) antes de rodar contra o Cora de verdade — por isso `CORA_URL_EXTRATO` é uma URL inteira de configuração, sem nenhum caminho fixo no código.
-- ~~Certificado é de stage, não de produção~~ **Resolvido em 02/12/2026:** o certificado de produção (`cert_key_cora_production_2026_09_15`) já foi baixado. O de stage continua para testar em desenvolvimento antes de apontar para produção.
-- **Não confirmado que `transaction.type = "PIX"` cobre todo crédito de Pix estático recebido** (a documentação só lista o valor no enum, sem garantir o caso de uso) — testar no stage com um Pix de teste assim que possível.
+- **URL do extrato na Integração Direta ainda não confirmada.** A referência pública do Cora mostra `GET /bank-statement/statement` no host `api.stage.cora.com.br` (sem o prefixo `matls-clients` que as outras APIs da Integração Direta usam); a combinação com mTLS para este endpoint não está documentada. **E-mail enviado ao suporte do Cora (`suporteapi@cora.com.br`) em 02/12/2026**, perguntando a URL exata, se o mesmo mTLS do `/token` vale para o extrato, os parâmetros de período/paginação e se `transaction.type = "PIX"` cobre todo Pix estático recebido — aguardando resposta. Até lá, `CORA_URL_EXTRATO` fica sem valor configurado (é uma URL inteira de configuração, sem nenhum caminho fixo no código).
+- ~~Certificado é de stage, não de produção~~ **Resolvido em 02/12/2026:** certificado de produção (`cert_key_cora_production_2026_09_15`) baixado e já instalado no Coolify (volume/file mount do app, fora do repositório).
+- **Não confirmado que `transaction.type = "PIX"` cobre todo crédito de Pix estático recebido** — pergunta incluída no e-mail ao suporte acima; testar no stage com um Pix de teste assim que possível.
 - **Sem simulação documentada de Pix recebido no stage** — pode ser preciso pedir ao suporte do Cora, ou fazer um Pix real de baixo valor entre contas de teste, para o primeiro teste de ponta a ponta.
-- **Falta aplicar a migration** `20261202130000_pix_cora.sql` em desenvolvimento e produção, criar o usuário de serviço (`servico_cora`) e configurar as variáveis (`Arquivos/Deploy_VPS.md`, seção 8.2).
+- ~~Falta aplicar a migration, criar o usuário de serviço e configurar as variáveis~~ **Resolvido em 02/12/2026** (ver 25.5, etapa 3): migration `20261202130000_pix_cora.sql` aplicada em dev e produção; usuário de serviço `servico_cora` criado nos dois projetos Supabase; `SERVICO_CORA_EMAIL`/`SERVICO_CORA_SENHA`, `CORA_CERTIFICADO_PATH`/`CORA_CHAVE_PATH`, `CORA_URL_TOKEN` e `CORA_CLIENT_ID` (de produção) configurados no Coolify. **Só falta `CORA_URL_EXTRATO`** para a tarefa agendada rodar de ponta a ponta.
 
 ### 25.5 Etapas (um PR por etapa; não avançar sem os critérios de aceite)
 
 1. **Regras puras de casamento e alocação** (`src/domain/pix_cora.py`). *Entregue em 02/12/2026.* *Aceite:* pytest verde com os casos de borda; nenhuma dependência do Cora.
-2. **Infraestrutura do Pix estático:** copiar a chave do Coolify do cell-pag e configurar `WHATSAPP_PIX` em produção. Tarefa do dono, sem código. *Por fazer.*
-3. **Verificação pelo extrato:** leitura do extrato, cliente HTTP, orquestração, migration e script agendado (25.3). *Código entregue em 02/12/2026 (branch `feat/cobranca-pix-cora`).* *Falta:* confirmar a URL do extrato com o suporte do Cora, aplicar a migration no dev, criar o usuário de serviço, configurar as variáveis e testar uma rodada de ponta a ponta no stage antes de ir para produção. *Aceite:* uma rodada contra o stage do Cora identifica um Pix de teste, casa o cliente certo e dá baixa; rodar duas vezes não duplica; CPF+nome sem cliente correspondente ou sem cobrança aberta aqui não gera pagamento.
-4. **Tela de histórico/auditoria** dos pagamentos confirmados pelo Cora (reaproveitando o padrão de "Lançamentos do chat" da seção 24.7b, se fizer sentido na ocasião). *Por fazer.*
+2. **Infraestrutura do Pix estático:** copiar a chave do Coolify do cell-pag e configurar `WHATSAPP_PIX` em produção. **Feito em 02/12/2026** pelo dono.
+3. **Verificação pelo extrato:** leitura do extrato, cliente HTTP, orquestração, migration e script agendado (25.3). *Código entregue em 02/12/2026 (PR 249).* **Infraestrutura de produção aplicada em 02/12/2026:** migration aplicada em dev e produção; usuário de serviço `servico_cora` criado; certificado de produção, `CORA_URL_TOKEN` (confirmado na documentação pública: `https://matls-clients.api.cora.com.br/token`, stage em `https://matls-clients.api.stage.cora.com.br/token`) e `CORA_CLIENT_ID` (gerado em Conta → Integrações → Integração Direta → Ambiente de produção, no app do Cora) configurados no Coolify. *Falta:* confirmar `CORA_URL_EXTRATO` com o suporte do Cora (e-mail enviado, aguardando resposta), configurá-la no Coolify, reimplantar e testar uma rodada de ponta a ponta antes de considerar isso em produção de verdade. *Aceite:* uma rodada contra o Cora de verdade identifica um Pix de teste, casa o cliente certo e dá baixa; rodar duas vezes não duplica; CPF+nome sem cliente correspondente ou sem cobrança aberta aqui não gera pagamento.
+4. **Tarefa agendada no Coolify** (`python -m src.consultar_pix_cora`, frequência a definir): *por fazer*, só depois da etapa 3 fechada (precisa da `CORA_URL_EXTRATO`).
+5. **Tela de histórico/auditoria** dos pagamentos confirmados pelo Cora (reaproveitando o padrão de "Lançamentos do chat" da seção 24.7b, se fizer sentido na ocasião). *Por fazer.*
 
 ### 25.6 Pendências de esclarecimento
 
-- URL do extrato na Integração Direta (host `matls-clients` + `/bank-statement/statement`?) — confirmar com o suporte do Cora.
-- Se `transaction.type = "PIX"` no extrato cobre mesmo todo Pix estático recebido — testar no stage.
-- Como simular um Pix recebido no ambiente de stage do Cora, para o primeiro teste de ponta a ponta.
+- **URL do extrato na Integração Direta** (host `matls-clients` + `/bank-statement/statement`?) — e-mail enviado ao suporte do Cora em 02/12/2026, aguardando resposta.
+- Se `transaction.type = "PIX"` no extrato cobre mesmo todo Pix estático recebido — incluído no mesmo e-mail; testar no stage quando houver resposta.
+- Como simular um Pix recebido no ambiente de stage do Cora, para o primeiro teste de ponta a ponta — também perguntado no e-mail.
 - Se, no futuro, a chave Pix deixar de ser compartilhada entre os negócios do Alisson, a regra do item 25.2.5 (ignorar o que não fecha aqui) pode ser revista.
 - Frequência da tarefa agendada (o WhatsApp roda a cada 15 minutos; a verificação de Pix pode ter uma janela diferente — a definir com o dono quando for para produção).

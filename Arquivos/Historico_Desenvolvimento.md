@@ -11,6 +11,26 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 02/12/2026: cobrança Pix, infraestrutura de produção configurada (continuação da seção 25 do plano)
+
+Depois do código das etapas 1 a 3 (entrada anterior), o dono configurou a infraestrutura de produção no Coolify:
+`WHATSAPP_PIX` (chave copiada do projeto cell-pag — etapa 2 da seção 25.5, fora do Cora), migration
+`20261202130000_pix_cora.sql` aplicada em desenvolvimento e produção, usuário de serviço `servico_cora` criado nos
+dois projetos Supabase, certificado de **produção** do Cora (`cert_key_cora_production_2026_09_15`, já baixado)
+subido ao Coolify por *File mount* (nunca commitado nem colado em variável de ambiente), e as variáveis
+`SERVICO_CORA_EMAIL`/`SERVICO_CORA_SENHA`, `CORA_CERTIFICADO_PATH`/`CORA_CHAVE_PATH` e `CORA_CLIENT_ID` (gerado no
+app do Cora, em Conta → Integrações → Integração Direta → Ambiente de produção) configuradas.
+
+A `CORA_URL_TOKEN` foi confirmada numa pesquisa à documentação pública do Cora (perfil de autenticação da
+Integração Direta): produção `https://matls-clients.api.cora.com.br/token`, stage
+`https://matls-clients.api.stage.cora.com.br/token` — e também já está configurada.
+
+**Única pendência restante para a verificação rodar de ponta a ponta:** a `CORA_URL_EXTRATO`. Enviado e-mail ao
+suporte do Cora (`suporteapi@cora.com.br`) perguntando a URL exata do endpoint de extrato na Integração Direta, se
+o mesmo mTLS do `/token` vale para ele, os parâmetros de período/paginação, se `transaction.type = "PIX"` cobre
+todo Pix estático recebido e como simular um Pix recebido no stage para o primeiro teste — aguardando resposta.
+Enquanto isso, a tarefa agendada (`python -m src.consultar_pix_cora`) ainda não foi criada no Coolify.
+
 ### 02/12/2026: cobrança Pix, desenho e código das etapas 1 a 3 (seção 25 do plano)
 
 Formalizado com o dono o desenho da cobrança por Pix: **Pix estático** do Alisson (chave copiada do Coolify do
