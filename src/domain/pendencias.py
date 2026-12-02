@@ -1,7 +1,8 @@
 """Lançamentos do conector do claude.ai (seção 24 do plano).
 
-Modelo de 24/11/2026: o chat **grava direto** o que está limpo (cadastro de cliente e de veículo; pagamento e despesa sem aviso e
-abaixo do teto) e, na dúvida, **não grava** e devolve o motivo para o Claude perguntar ao usuário na conversa. A tabela de pendências
+Modelo de 24/11/2026: o chat **grava direto** o que está limpo (cadastro de cliente e de veículo; pagamento sem aviso, de
+qualquer valor desde 02/12/2026; despesa sem aviso e abaixo do teto) e, na dúvida, **não grava** e devolve o motivo para o
+Claude perguntar ao usuário na conversa. A tabela de pendências
 guarda o histórico (e as propostas manuais, que o dono aprova). Estas regras puras normalizam e validam a proposta, calculam os
 avisos de divergência e identificam o cliente/veículo citado. O banco repete as mesmas conferências nas RPCs
 (`rpc_pendencia_criar`, `rpc_pendencia_aprovar`), que são a palavra final: aqui ficam o que a tela e as ferramentas do conector
@@ -28,10 +29,12 @@ STATUS = ("pendente", "aprovada", "recusada", "desfeita")
 FORMAS_PAGAMENTO = ("pix", "dinheiro", "cartao", "transferencia", "outro")
 CATEGORIAS_DESPESA = ("manutencao", "documentacao", "seguro_rastreador", "multas", "combustivel", "outros")
 
-LIMITE_PAGAMENTO = Decimal("20000.00")
+# O pagamento não tem mais teto de gravação direta (decisão do dono em 02/12/2026): o chat grava qualquer valor desde que a
+# proposta esteja limpa. O limite abaixo não é um teto de alçada, e sim uma trava contra erro de digitação grosseiro
+# (R$ 275,00 virar R$ 2.750.000,00); nenhum aluguel ou caução da locadora chega perto dele.
+LIMITE_PAGAMENTO = Decimal("1000000.00")
 LIMITE_DESPESA = Decimal("50000.00")
-# Acima destes valores a ferramenta não grava direto (decisão do dono em 24/11/2026); ficam dentro dos limites absolutos acima.
-TETO_PAGAMENTO_DIRETO = Decimal("10000.00")
+# A despesa continua com teto de gravação direta (decisão do dono em 24/11/2026); fica dentro do limite absoluto acima.
 TETO_DESPESA_DIRETA = Decimal("5000.00")
 JANELA_DESFAZER_DIAS = 7  # só dá para desfazer um lançamento automático nesse prazo
 LIMITE_PENDENTES_ABERTAS = 200  # trava contra enxurrada de propostas
@@ -245,12 +248,13 @@ class Decisao(dict):
 
 
 def decidir_gravacao_direta(tipo: str, dados: dict, avisos: list[dict]) -> Decisao:
-    """Grava direto só a proposta **limpa** (nenhum aviso) e abaixo do teto. Com aviso, não grava e devolve o que está em dúvida,
-    para o Claude perguntar ao usuário; acima do teto, não grava e orienta a registrar pelo app."""
-    teto = TETO_PAGAMENTO_DIRETO if tipo == "pagamento" else TETO_DESPESA_DIRETA
-    if Decimal(dados["valor"]) > teto:
+    """Grava direto só a proposta **limpa** (nenhum aviso). Com aviso, não grava e devolve o que está em dúvida, para o Claude
+    perguntar ao usuário. O **pagamento não tem teto** (decisão do dono em 02/12/2026): qualquer valor que passe pela
+    normalização e não tenha aviso é gravado. A **despesa** continua com teto; acima dele, orienta a registrar pelo app."""
+    if tipo != "pagamento" and Decimal(dados["valor"]) > TETO_DESPESA_DIRETA:
         return Decisao(gravar=False, motivo="acima_do_teto",
-                       mensagem=f"O valor passa de {formatar_moeda(teto)}, o máximo que o chat grava sozinho. Registre pelo app.")
+                       mensagem=f"O valor passa de {formatar_moeda(TETO_DESPESA_DIRETA)}, o máximo que o chat grava sozinho. "
+                                "Registre pelo app.")
     if avisos:
         return Decisao(gravar=False, motivo="duvida", mensagem=" ".join(a["texto"] for a in avisos))
     return Decisao(gravar=True, motivo="", mensagem="")

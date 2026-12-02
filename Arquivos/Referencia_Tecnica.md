@@ -429,9 +429,10 @@ app e autoriza o Claude numa tela de consentimento (só donos; o CSP libera o de
 (Fernet com `CONECTOR_CHAVE`; trocar a chave revoga tudo; sem a chave o conector fica desligado e todas as rotas dão 404). Variáveis e como
 conectar: [README](../README.md#conector-do-claudeai).
 
-O chat **grava direto** o que está limpo e, na dúvida, **não grava** e devolve o motivo; ele nunca edita nem apaga. Tetos: pagamento até
-**R$ 10.000,00** (e só com cobrança identificada, valor igual ao saldo, sem duplicidade nem data futura); despesa até **R$ 5.000,00** (exige o
-veículo ou a descrição dele). Tudo o que o chat grava fica em `pendencias_lancamento` (histórico e auditoria), e o dono pode desfazer um
+O chat **grava direto** o que está limpo e, na dúvida, **não grava** e devolve o motivo; ele nunca edita nem apaga. O **pagamento não tem
+teto** (decisão do dono em 02/12/2026): grava em qualquer valor, desde que a cobrança esteja identificada, o valor seja igual ao saldo, sem
+duplicidade nem data futura (só uma trava de R$ 1.000.000,00 contra erro de digitação). A **despesa** continua com teto de **R$ 5.000,00**
+(exige o veículo ou a descrição dele). Tudo o que o chat grava fica em `pendencias_lancamento` (histórico e auditoria), e o dono pode desfazer um
 lançamento automático em até **7 dias** (`rpc_pendencia_desfazer`). As regras completas estão em `src/domain/pendencias.py`; a evolução, no
 [histórico](Historico_Desenvolvimento.md).
 

@@ -1,5 +1,6 @@
--- Executar no SQL Editor de DESENVOLVIMENTO após aplicar a migration
---   20261124120000_pendencias_lancamento.sql
+-- Executar no SQL Editor de DESENVOLVIMENTO após aplicar as migrations
+--   20261124120000_pendencias_lancamento.sql  e  20261202120000_pagamento_sem_teto.sql (a trava do valor do pagamento passou a
+--   ser R$ 1.000.000,00; antes era R$ 20.000,00)
 -- Verifica: só o usuário de serviço e o dono chamam as RPCs de proposta e consulta, e só o dono aprova e recusa; o usuário de serviço
 --   não lê nenhuma tabela e só usa as origens do chat; a proposta é normalizada e validada (valor, data, forma, categoria);
 --   repetir a mesma chave devolve a mesma pendência; os avisos de divergência (cobrança não identificada, paga, valor acima do
@@ -128,7 +129,7 @@ begin
   begin perform rpc_pendencia_criar(jsonb_build_object('tipo', 'pagamento', 'origem', 'chat_financeiro', 'dados', jsonb_build_object('valor', '1')));
     raise exception 'Sem chave deveria ser recusado';
   exception when others then if sqlerrm like 'Sem chave deveria%' then raise; end if; assert sqlerrm like 'A chave de operação%', 'Mensagem: ' || sqlerrm; end;
-  foreach st in array array['0', '-5', 'abc', '10.999', '20000.01'] loop
+  foreach st in array array['0', '-5', 'abc', '10.999', '1000000.01'] loop
     begin
       perform rpc_pendencia_criar(jsonb_build_object('tipo', 'pagamento', 'origem', 'chat_financeiro', 'chave_operacao', 'v-' || st,
                 'dados', jsonb_build_object('cobranca_id', cob_a, 'valor', st)));

@@ -5,6 +5,7 @@ from decimal import Decimal
 
 import pytest
 
+from src.domain import pendencias
 from src.domain.pendencias import (
     AVISOS_BLOQUEANTES,
     avisos_despesa,
@@ -37,13 +38,15 @@ class TestNormalizarPagamento:
     def test_valor_numerico_com_decimais(self):
         assert normalizar_pagamento({"valor": 275.5}, HOJE)["valor"] == "275.50"
 
-    @pytest.mark.parametrize("valor", [None, "", "0", "-5", "abc", True, "10,999", 20000.01, "20.000,01"])
+    @pytest.mark.parametrize("valor", [None, "", "0", "-5", "abc", True, "10,999", 1000000.01, "1.000.000,01"])
     def test_valor_invalido(self, valor):
         with pytest.raises(ValueError):
             normalizar_pagamento({"valor": valor}, HOJE)
 
     def test_limite_e_borda(self):
+        """O pagamento não tem teto de alçada; o limite é só a trava contra erro de digitação (02/12/2026)."""
         assert normalizar_pagamento({"valor": "20000"}, HOJE)["valor"] == "20000.00"
+        assert normalizar_pagamento({"valor": "1000000"}, HOJE)["valor"] == "1000000.00"
 
     @pytest.mark.parametrize("campos", [{"forma": "abatimento"}, {"forma": "boleto"}, {"cobranca_id": "123"}, {"data_pagamento": "2026-12-25"},
                                         {"data_pagamento": "ontem"}, {"observacoes": "x" * 501}, {"multa_juros": "-1"}])
@@ -207,8 +210,8 @@ class TestIdentificar:
 # ---------------------------------------------------------------- escrita direta (etapa 3) --
 
 from src.domain.pendencias import (  # noqa: E402
+    LIMITE_PAGAMENTO,
     TETO_DESPESA_DIRETA,
-    TETO_PAGAMENTO_DIRETO,
     cpf_final,
     decidir_gravacao_direta,
     normalizar_cliente,
@@ -219,16 +222,20 @@ from src.domain.pendencias import (  # noqa: E402
 
 class TestGravarDireto:
     def test_tetos_decididos_pelo_dono(self):
-        assert TETO_PAGAMENTO_DIRETO == Decimal("10000.00") and TETO_DESPESA_DIRETA == Decimal("5000.00")
+        """Só a despesa tem teto de gravação direta; o do pagamento foi retirado em 02/12/2026."""
+        assert TETO_DESPESA_DIRETA == Decimal("5000.00")
+        assert not hasattr(pendencias, "TETO_PAGAMENTO_DIRETO")
+        assert LIMITE_PAGAMENTO == Decimal("1000000.00")
 
-    def test_limpo_e_abaixo_do_teto_grava(self):
+    def test_limpo_grava(self):
         d = normalizar_pagamento({"valor": "275"}, HOJE)
         assert decidir_gravacao_direta("pagamento", d, [])["gravar"] is True
 
-    def test_valor_igual_ao_teto_ainda_grava_e_acima_nao(self):
-        assert decidir_gravacao_direta("pagamento", normalizar_pagamento({"valor": "10000"}, HOJE), [])["gravar"]
-        r = decidir_gravacao_direta("pagamento", normalizar_pagamento({"valor": "10000.01"}, HOJE), [])
-        assert r["gravar"] is False and r["motivo"] == "acima_do_teto" and "R$ 10.000,00" in r["mensagem"]
+    @pytest.mark.parametrize("valor", ["10000", "10000.01", "27500", "999999.99"])
+    def test_pagamento_limpo_grava_em_qualquer_valor(self, valor):
+        """Sem teto: o que decide é a proposta estar limpa, não o valor (decisão do dono em 02/12/2026)."""
+        r = decidir_gravacao_direta("pagamento", normalizar_pagamento({"valor": valor}, HOJE), [])
+        assert r["gravar"] is True and r["motivo"] == ""
 
     def test_despesa_tem_teto_proprio(self):
         d = normalizar_despesa({"valor": "5000.01", "descricao": "x", "descricao_veiculo": "Biz"}, HOJE)

@@ -113,7 +113,7 @@ class TestPagamento:
             servico.executar("registrar_pagamento", self._args(chave_operacao="  minha-chave  "))
         assert rpc.call_args.args[0]["chave_operacao"] == "minha-chave"
 
-    @pytest.mark.parametrize("args,trecho", [({"valor": "0"}, "valor"), ({"valor": "abc"}, "valor"), ({"valor": "20000.01"}, "limite"),
+    @pytest.mark.parametrize("args,trecho", [({"valor": "0"}, "valor"), ({"valor": "abc"}, "valor"), ({"valor": "1000000.01"}, "limite"),
                                              ({"forma": "abatimento"}, "forma"), ({"cobranca_id": "123"}, "cobrança"),
                                              ({"data_pagamento": "2027-01-01"}, "futuro")])
     def test_argumento_invalido_nao_chama_o_banco(self, servico, args, trecho):
