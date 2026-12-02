@@ -1,9 +1,10 @@
 -- Executar no SQL Editor de DESENVOLVIMENTO após aplicar as migrations
---   20261124120000_pendencias_lancamento.sql  e  20261124130000_escrita_direta_conector.sql
+--   20261124120000_pendencias_lancamento.sql, 20261124130000_escrita_direta_conector.sql  e  20261202120000_pagamento_sem_teto.sql
 -- Verifica: só o usuário de serviço e o dono chamam as RPCs de gravação direta, e só o dono desfaz; pagamento limpo grava uma vez
 --   (a cobrança fica paga, o histórico marca a decisão automática) e repetir a chave devolve o mesmo; na dúvida (sem cobrança, cobrança
---   paga, valor parcial ou acima do saldo) NÃO grava e devolve o motivo; acima do teto (R$ 10.000 / R$ 5.000) não grava, e o valor
---   igual ao teto grava; despesa sem veículo é dúvida; cliente (CPF válido, CPF repetido, homônimo, CPF provisório 0000000000N, telefone
+--   paga, valor parcial ou acima do saldo) NÃO grava e devolve o motivo; o PAGAMENTO não tem teto (02/12/2026) e grava em qualquer
+--   valor, só a trava de R$ 1.000.000 recusa; a despesa acima de R$ 5.000 não grava e no teto grava;
+--   despesa sem veículo é dúvida; cliente (CPF válido, CPF repetido, homônimo, CPF provisório 0000000000N, telefone
 --   formatado) e veículo (placa válida e única); desfazer apaga o registro e reabre a cobrança, só dentro de 7 dias, só os automáticos
 --   e só se o registro não tiver outros dados ligados.
 -- Precisa existir pelo menos um administrador (dono). Todas as alterações deste roteiro são desfeitas ao final (ROLLBACK).
@@ -43,8 +44,8 @@ begin
     values (moto1, cli1, hoje_br() - 10, 'semanal', 275, 100) returning id into ct1;
   insert into cobrancas (contrato_id, tipo, vencimento, valor, descricao) values (ct1, 'outros', hoje_br(), 275, 'A') returning id into cob_a;
   insert into cobrancas (contrato_id, tipo, vencimento, valor, descricao) values (ct1, 'outros', hoje_br() + 2, 300, 'B') returning id into cob_b;
-  insert into cobrancas (contrato_id, tipo, vencimento, valor, descricao) values (ct1, 'outros', hoje_br() + 3, 12000, 'C acima do teto') returning id into cob_c;
-  insert into cobrancas (contrato_id, tipo, vencimento, valor, descricao) values (ct1, 'outros', hoje_br() + 4, 10000, 'D no teto') returning id into cob_d;
+  insert into cobrancas (contrato_id, tipo, vencimento, valor, descricao) values (ct1, 'outros', hoje_br() + 3, 12000, 'C valor alto') returning id into cob_c;
+  insert into cobrancas (contrato_id, tipo, vencimento, valor, descricao) values (ct1, 'outros', hoje_br() + 4, 10000, 'D valor alto') returning id into cob_d;
   insert into servico_conector (user_id) values (robo);
 
   -- ---------- quem não é dono nem robô não chama nada; o robô não desfaz ----------
@@ -107,15 +108,16 @@ begin
   assert (select count(*) from pagamentos where cobranca_id = cob_b) = 0, 'Nada foi gravado na dúvida';
   assert (select count(*) from pendencias_lancamento where chave_operacao like 'esc-%' and chave_operacao <> 'esc-pag-1') = 0, 'A dúvida não deixa pendência';
 
-  -- ---------- teto: acima não grava, igual grava ----------
+  -- ---------- pagamento sem teto: valor alto grava desde que a proposta esteja limpa (02/12/2026) ----------
   perform set_config('request.jwt.claim.sub', robo::text, true);
   set local role authenticated;
   r := rpc_conector_registrar_pagamento(jsonb_build_object('origem', 'chat_financeiro', 'chave_operacao', 'esc-teto-1',
          'dados', jsonb_build_object('cobranca_id', cob_c, 'valor', '12000')));
-  assert not (r->>'gravado')::boolean and r->>'motivo' = 'acima_do_teto' and r->>'mensagem' like '%R$ 10.000,00%', 'Acima do teto: ' || r::text;
+  assert (r->>'gravado')::boolean, 'Pagamento acima do antigo teto de R$ 10.000 grava: ' || r::text;
   r := rpc_conector_registrar_pagamento(jsonb_build_object('origem', 'chat_financeiro', 'chave_operacao', 'esc-teto-2',
          'dados', jsonb_build_object('cobranca_id', cob_d, 'valor', '10000')));
-  assert (r->>'gravado')::boolean, 'Valor igual ao teto grava: ' || r::text;
+  assert (r->>'gravado')::boolean, 'Pagamento de R$ 10.000 grava: ' || r::text;
+  assert (select status from cobrancas where id = cob_c) = 'paga', 'A cobrança de R$ 12.000 ficou paga';
 
   -- ---------- validações que levantam erro ----------
   begin perform rpc_conector_registrar_pagamento(jsonb_build_object('origem', 'manual', 'chave_operacao', 'e1', 'dados', jsonb_build_object('valor', '1')));
@@ -124,7 +126,7 @@ begin
   begin perform rpc_conector_registrar_pagamento(jsonb_build_object('origem', 'chat_financeiro', 'dados', jsonb_build_object('valor', '1')));
     raise exception 'Sem chave deveria ser recusado';
   exception when others then if sqlerrm like 'Sem chave deveria%' then raise; end if; assert sqlerrm like 'A chave de operação%', 'Mensagem: ' || sqlerrm; end;
-  foreach st in array array['0', '-5', 'abc', '10.999', '20000.01'] loop
+  foreach st in array array['0', '-5', 'abc', '10.999', '1000000.01'] loop
     begin
       perform rpc_conector_registrar_pagamento(jsonb_build_object('origem', 'chat_financeiro', 'chave_operacao', 'val-' || st,
                 'dados', jsonb_build_object('cobranca_id', cob_b, 'valor', st)));
