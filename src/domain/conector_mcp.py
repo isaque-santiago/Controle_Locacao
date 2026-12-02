@@ -48,9 +48,9 @@ FERRAMENTAS = (
     },
     {
         "name": "registrar_pagamento", "title": "Registrar pagamento",
-        "description": "Registra o pagamento de uma cobrança. Grava na hora se a cobrança foi identificada, o valor é igual ao saldo, não há "
-                       "pagamento igual e a data não é futura (até R$ 10.000,00). Pagamento parcial, valor acima do saldo, cobrança paga ou "
-                       "cancelada e valores acima do teto NÃO são gravados: a resposta explica o motivo." + _AVISO_DUVIDA,
+        "description": "Registra o pagamento de uma cobrança, de qualquer valor. Grava na hora se a cobrança foi identificada, o valor é igual ao "
+                       "saldo, não há pagamento igual e a data não é futura. Pagamento parcial, valor acima do saldo e cobrança paga ou cancelada "
+                       "NÃO são gravados: a resposta explica o motivo." + _AVISO_DUVIDA,
         "inputSchema": _objeto({
             "cobranca_id": {"type": "string", "description": "Id da cobrança, obtido em consultar_cobrancas_abertas."},
             "valor": {"type": ["number", "string"], "description": "Valor pago em reais (ex.: 275 ou '275,00')."},
