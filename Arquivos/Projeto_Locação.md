@@ -840,7 +840,7 @@ Cada fase termina com **app funcionando, testes verdes e commit**. O Code não d
 2. Gestão de multas de trânsito com identificação do condutor e repasse ao locatário.
 3. Contrato em PDF gerado a partir de modelo (revisar o modelo com advogado).
 4. Portal do cliente para ver contrato, cobranças e enviar comprovante Pix. *(acesso básico do locatário — foto/hodômetro de troca de óleo — antecipado na Fase 7)*
-5. Conciliação de Pix (extrato) e geração de cobrança Pix.
+5. Conciliação de Pix (extrato) e geração de cobrança Pix. *(desenho na seção 25: Pix estático do Alisson + verificação pelo Cora)*
 6. Integração com rastreador para km automático.
 7. Perfis de usuário (mecânico, financeiro) e trilha de auditoria. *(papel de locatário antecipado na Fase 7; mecânico/financeiro seguem em backlog)*
 8. Previsão de custo de manutenção e recomendação de venda da moto (custo acumulado x valor de mercado, cruzando com tabela FIPE).
@@ -1367,3 +1367,50 @@ Os dois chats entregaram (Contratos: 123 registros em 7 lotes; Financeiro: 131 r
 - Falta incluir as duas pessoas do financeiro em `administradores` (decisão 3 acima).
 - Termo de dados: aceitar que nomes e saldos passem pelo chat (já ocorre hoje).
 - Confirmar no plano do dono que o conector não tem cobrança adicional.
+
+---
+
+## 25. Cobrança Pix: Pix estático do Alisson + verificação pelo Cora (desenho de 02/12/2026; etapa 1 por fazer)
+
+Tira do backlog (seção 12, itens 4 e 5) a cobrança por Pix. O modelo é o mesmo que o colega do dono implementou no cell-pag: **o Pix é estático**, na chave do Alisson (não é gerado um QR code nem uma cobrança dinâmica por API); o **Cora entra só na verificação** de que um Pix daquela chave foi recebido, para o sistema dar baixa sozinho na cobrança do locatário.
+
+### 25.1 O que já existe
+
+O texto de cobrança por WhatsApp (seção 20) já tem espaço para uma chave Pix estática: `WHATSAPP_PIX` (`src/config.py`, `src/domain/textos_whatsapp.py`), citada como adiada na decisão 20.1.9. Falta só a parte de infraestrutura (item 1 abaixo); não há código novo para o Pix estático em si.
+
+### 25.2 Decisões do dono (02/12/2026)
+
+1. **Chave Pix:** copiar do Coolify do projeto cell-pag para o do Controle_Locação a(s) chave(s) estática(s) do Alisson, e atribuir ao `WHATSAPP_PIX` da Evolution. Tarefa de infraestrutura do dono, fora do código.
+2. **Comparação do pagamento:** pelo **CPF e nome** do pagador informados pelo Cora (não pelo telefone/WhatsApp — o Cora não traz esse dado).
+3. **Chave compartilhada:** a mesma chave recebe Pix de outros negócios do Alisson (ex.: cell-pag), não só de locação. Um CPF+nome que bate com um locatário cadastrado aqui pode, ainda assim, não ser um pagamento da locação — a mesma pessoa pode ter contrato de celular no cell-pag e de moto aqui.
+4. **Baixa automática parcial:** com o CPF+nome batendo com um locatário, o valor recebido é alocado contra as cobranças abertas dele, a mais antiga primeiro (inclusive em parte, se o valor não fechar com uma parcela só).
+5. **O que não fecha com nenhuma cobrança aqui é ignorado**, sem gerar pendência de revisão: presume-se que é de outro negócio do Alisson (o valor "sobrando" de um locatário que também é cliente do cell-pag, por exemplo). Isso evita pendências irrelevantes, ao custo de um pagamento de locação mal lançado (cobrança errada, ou cobrança ainda não aberta) passar sem aviso — risco aceito pelo dono.
+
+A distinção entre "é da locação" ou "é do cell-pag" não é feita pelo cadastro do cliente (a mesma pessoa pode estar nos dois sistemas), e sim pelo valor bater com uma cobrança aberta neste sistema.
+
+### 25.3 Pendências que bloqueiam a Parte 2 (verificação pelo Cora)
+
+- **Certificado unificado** da conta do Alisson no Cora, gerado pelo colega — necessário para qualquer chamada à API do Cora. Ainda não está com o dono.
+- **Webhook do Cora apontando só para o cell-pag hoje.** Para o Controle_Locação receber as notificações de Pix recebido, o colega (ou o Alisson, na conta do Cora) precisa registrar um segundo webhook para este sistema, ou decidir como o cell-pag repassa o evento para aqui. Sem isso, não há como este sistema saber que um Pix chegou.
+- **Formato exato do payload do webhook** (campos de CPF, nome do pagador, valor, data, chave de idempotência) — a confirmar quando o certificado e o acesso à conta chegarem; pode exigir ajuste nas regras de domínio da etapa 1.
+
+### 25.4 Arquitetura proposta
+
+- **Casamento e alocação (regras puras, não dependem do Cora):** `src/domain/pix_cora.py` — casar CPF (só dígitos) + nome normalizado do pagador contra os `clientes` ativos; alocar o valor recebido contra as cobranças abertas do cliente identificado, da mais antiga para a mais nova, devolvendo o que foi baixado (inteiro ou parcial) e o residual que não fechou com nada. Testável sem qualquer acesso ao Cora.
+- **Webhook (bloqueado pela seção 25.3):** rota no FastAPI que recebe o evento do Cora, autentica pelo que o formato exigir (certificado/assinatura, a definir), e chama uma RPC `SECURITY DEFINER` (operação em mais de uma tabela: pagamento + cobrança, transação única), como em `rpc_whatsapp_dados`/`rpc_conector_registrar_pagamento`.
+- **Tabela de eventos recebidos do Cora**, para idempotência e auditoria (nos moldes de `mensagens_whatsapp`/`pendencias_lancamento`): CPF e nome do pagador, valor, data, cru do payload, o que foi baixado, status.
+- Página não acessa o banco direto: tela de histórico (se houver) passa por service/repository/RPC, como o resto do app.
+
+### 25.5 Etapas (um PR por etapa; não avançar sem os critérios de aceite)
+
+1. **Regras puras de casamento e alocação** em `src/domain/pix_cora.py`, com testes (CPF+nome batendo ou não; valor exato, parcial, maior que todas as cobranças abertas, sem cobrança aberta — residual ignorado). *Aceite:* pytest verde com os casos de borda; nenhuma dependência do Cora.
+2. **Infraestrutura do Pix estático:** copiar a chave do Coolify do cell-pag e configurar `WHATSAPP_PIX` em produção. Tarefa do dono, sem código.
+3. **Webhook do Cora:** migration (tabela de eventos, RPC), cliente de autenticação e rota. *Bloqueado* até o certificado chegar, o formato do payload ser confirmado e o webhook do Cora apontar (também) para este sistema. *Aceite:* evento de teste do Cora grava o pagamento e dá baixa; evento repetido não duplica; CPF+nome sem cliente correspondente ou sem cobrança aberta aqui não gera registro.
+4. **Tela de histórico/auditoria** dos pagamentos confirmados pelo Cora (reaproveitando o padrão de "Lançamentos do chat" da seção 24.7b, se fizer sentido na ocasião).
+
+### 25.6 Pendências de esclarecimento
+
+- Certificado unificado do Cora (o colega vai enviar).
+- Ajuste do webhook do Cora para também notificar o Controle_Locação (ação do colega ou do Alisson na conta do Cora).
+- Formato do payload do webhook, a confirmar com o colega quando o acesso chegar.
+- Se, no futuro, a chave Pix deixar de ser compartilhada entre os negócios do Alisson, a regra do item 25.2.5 (ignorar o que não fecha aqui) pode ser revista.
