@@ -1370,13 +1370,13 @@ Os dois chats entregaram (Contratos: 123 registros em 7 lotes; Financeiro: 131 r
 
 ---
 
-## 25. Cobrança Pix: Pix estático do Alisson + verificação pelo Cora (desenho de 02/12/2026; etapa 1 por fazer)
+## 25. Cobrança Pix: Pix estático do Alisson + verificação pelo Cora (desenho de 02/12/2026; código das etapas 1 a 3 entregue em 02/12/2026, falta aplicar em dev/produção)
 
 Tira do backlog (seção 12, itens 4 e 5) a cobrança por Pix. O modelo é o mesmo que o colega do dono implementou no cell-pag: **o Pix é estático**, na chave do Alisson (não é gerado um QR code nem uma cobrança dinâmica por API); o **Cora entra só na verificação** de que um Pix daquela chave foi recebido, para o sistema dar baixa sozinho na cobrança do locatário.
 
 ### 25.1 O que já existe
 
-O texto de cobrança por WhatsApp (seção 20) já tem espaço para uma chave Pix estática: `WHATSAPP_PIX` (`src/config.py`, `src/domain/textos_whatsapp.py`), citada como adiada na decisão 20.1.9. Falta só a parte de infraestrutura (item 1 abaixo); não há código novo para o Pix estático em si.
+O texto de cobrança por WhatsApp (seção 20) já tem espaço para uma chave Pix estática: `WHATSAPP_PIX` (`src/config.py`, `src/domain/textos_whatsapp.py`), citada como adiada na decisão 20.1.9. Falta só a parte de infraestrutura (25.5, item 2); não há código novo para o Pix estático em si.
 
 ### 25.2 Decisões do dono (02/12/2026)
 
@@ -1385,32 +1385,40 @@ O texto de cobrança por WhatsApp (seção 20) já tem espaço para uma chave Pi
 3. **Chave compartilhada:** a mesma chave recebe Pix de outros negócios do Alisson (ex.: cell-pag), não só de locação. Um CPF+nome que bate com um locatário cadastrado aqui pode, ainda assim, não ser um pagamento da locação — a mesma pessoa pode ter contrato de celular no cell-pag e de moto aqui.
 4. **Baixa automática parcial:** com o CPF+nome batendo com um locatário, o valor recebido é alocado contra as cobranças abertas dele, a mais antiga primeiro (inclusive em parte, se o valor não fechar com uma parcela só).
 5. **O que não fecha com nenhuma cobrança aqui é ignorado**, sem gerar pendência de revisão: presume-se que é de outro negócio do Alisson (o valor "sobrando" de um locatário que também é cliente do cell-pag, por exemplo). Isso evita pendências irrelevantes, ao custo de um pagamento de locação mal lançado (cobrança errada, ou cobrança ainda não aberta) passar sem aviso — risco aceito pelo dono.
+6. **Verificação por consulta periódica ao extrato, não por webhook (02/12/2026).** A documentação pública do Cora não tem um evento de webhook de "Pix recebido" (só `invoice`, `transfer`, `payment`, `register`, `service_receipt`); quando existe webhook, ele não carrega CPF, nome nem valor, só avisa para consultar a API. Por isso a verificação é um **script agendado** (como o do WhatsApp, seção 20) que consulta `GET /bank-statement/statement` (Integração Direta, mTLS) desde a última rodada e processa os créditos de Pix.
 
 A distinção entre "é da locação" ou "é do cell-pag" não é feita pelo cadastro do cliente (a mesma pessoa pode estar nos dois sistemas), e sim pelo valor bater com uma cobrança aberta neste sistema.
 
-### 25.3 Pendências que bloqueiam a Parte 2 (verificação pelo Cora)
+### 25.3 Arquitetura (entregue em 02/12/2026)
 
-- **Certificado unificado** da conta do Alisson no Cora, gerado pelo colega — necessário para qualquer chamada à API do Cora. Ainda não está com o dono.
-- **Webhook do Cora apontando só para o cell-pag hoje.** Para o Controle_Locação receber as notificações de Pix recebido, o colega (ou o Alisson, na conta do Cora) precisa registrar um segundo webhook para este sistema, ou decidir como o cell-pag repassa o evento para aqui. Sem isso, não há como este sistema saber que um Pix chegou.
-- **Formato exato do payload do webhook** (campos de CPF, nome do pagador, valor, data, chave de idempotência) — a confirmar quando o certificado e o acesso à conta chegarem; pode exigir ajuste nas regras de domínio da etapa 1.
+- **Casamento e alocação** (`src/domain/pix_cora.py`): casar CPF (só dígitos) + nome normalizado do pagador contra os `clientes` ativos; alocar o valor recebido contra as cobranças abertas do cliente identificado, da mais antiga para a mais nova, devolvendo o que foi baixado (inteiro ou parcial) e o residual que não fechou com nada. Função pura, testada sem qualquer acesso ao Cora.
+- **Leitura do extrato** (`src/domain/extrato_cora.py`): de cada lançamento do extrato, extrai só os créditos de Pix (`type=CREDIT`, `transaction.type=PIX`: CPF, nome, valor e data do pagador), ignorando o resto (débitos, boletos, transferências comuns) sem erro. Função pura, testada com lançamentos sintéticos.
+- **Cliente HTTP do Cora** (`src/services/cora.py`): mTLS (certificado + chave privada, por variável de ambiente), token por `client_credentials` (cacheado até expirar, renovado uma vez em 401) e `consultar_extrato`. Erros de rede/5xx/429 (tentar depois), certificado/client_id recusado (parar tudo) e parâmetros recusados (desta consulta), no mesmo padrão do cliente da Evolution. Testes com transporte falso; nenhum chama o Cora de verdade.
+- **Orquestração** (`src/services/pix_cora_verificacao.py`): lê clientes e cobranças abertas (`rpc_cora_dados`), consulta o extrato do fim da última rodada até hoje (ou dos últimos 7 dias, na primeira vez), pagina enquanto a página vier cheia, casa e aloca cada Pix recebido, e grava cada evento (`rpc_cora_registrar_evento`, idempotente por `cora_entry_id`: rodar duas vezes não duplica).
+- **Banco** (`20261202130000_pix_cora.sql`): `servico_cora`/`is_servico_cora()` (usuário de serviço sem acesso a tabela nenhuma, como `servico_mensagens`); `eventos_pix_cora` (auditoria e idempotência); `rpc_cora_dados` (leitura); `rpc_cora_registrar_evento` (grava o evento e dá baixa — um `pagamento` por alocação — numa transação só); `rpc_cora_registrar_rodada` (estado da rodada e checkpoint da última consulta, como o painel do WhatsApp).
+- **Script agendado** (`src/consultar_pix_cora.py`, `python -m src.consultar_pix_cora`): mesmo formato do `enviar_mensagens_whatsapp` (JSON de resumo, códigos de saída 0/1/2).
+- **Sem webhook e sem rota nova no FastAPI** — a decisão 25.2.6 tornou isso desnecessário.
+- Nenhuma página acessa o banco direto (não há tela nova ainda; quando houver, segue o padrão service/repository/RPC).
 
-### 25.4 Arquitetura proposta
+### 25.4 Pendências que bloqueiam rodar isso de verdade
 
-- **Casamento e alocação (regras puras, não dependem do Cora):** `src/domain/pix_cora.py` — casar CPF (só dígitos) + nome normalizado do pagador contra os `clientes` ativos; alocar o valor recebido contra as cobranças abertas do cliente identificado, da mais antiga para a mais nova, devolvendo o que foi baixado (inteiro ou parcial) e o residual que não fechou com nada. Testável sem qualquer acesso ao Cora.
-- **Webhook (bloqueado pela seção 25.3):** rota no FastAPI que recebe o evento do Cora, autentica pelo que o formato exigir (certificado/assinatura, a definir), e chama uma RPC `SECURITY DEFINER` (operação em mais de uma tabela: pagamento + cobrança, transação única), como em `rpc_whatsapp_dados`/`rpc_conector_registrar_pagamento`.
-- **Tabela de eventos recebidos do Cora**, para idempotência e auditoria (nos moldes de `mensagens_whatsapp`/`pendencias_lancamento`): CPF e nome do pagador, valor, data, cru do payload, o que foi baixado, status.
-- Página não acessa o banco direto: tela de histórico (se houver) passa por service/repository/RPC, como o resto do app.
+- **URL do extrato na Integração Direta não confirmada.** A referência pública do Cora mostra `GET /bank-statement/statement` no host `api.stage.cora.com.br` (sem o prefixo `matls-clients` que as outras APIs da Integração Direta usam); a combinação com mTLS para este endpoint não está documentada. Confirmar com o suporte do Cora (`suporteapi@cora.com.br`) antes de rodar contra o Cora de verdade — por isso `CORA_URL_EXTRATO` é uma URL inteira de configuração, sem nenhum caminho fixo no código.
+- **Certificado é de stage**, não de produção (`cert_key_cora_stage_2026_09_15`, baixado em 02/12/2026) — trocar antes de ir para produção.
+- **Não confirmado que `transaction.type = "PIX"` cobre todo crédito de Pix estático recebido** (a documentação só lista o valor no enum, sem garantir o caso de uso) — testar no stage com um Pix de teste assim que possível.
+- **Sem simulação documentada de Pix recebido no stage** — pode ser preciso pedir ao suporte do Cora, ou fazer um Pix real de baixo valor entre contas de teste, para o primeiro teste de ponta a ponta.
+- **Falta aplicar a migration** `20261202130000_pix_cora.sql` em desenvolvimento e produção, criar o usuário de serviço (`servico_cora`) e configurar as variáveis (`Arquivos/Deploy_VPS.md`, seção 8.2).
 
 ### 25.5 Etapas (um PR por etapa; não avançar sem os critérios de aceite)
 
-1. **Regras puras de casamento e alocação** em `src/domain/pix_cora.py`, com testes (CPF+nome batendo ou não; valor exato, parcial, maior que todas as cobranças abertas, sem cobrança aberta — residual ignorado). *Aceite:* pytest verde com os casos de borda; nenhuma dependência do Cora.
-2. **Infraestrutura do Pix estático:** copiar a chave do Coolify do cell-pag e configurar `WHATSAPP_PIX` em produção. Tarefa do dono, sem código.
-3. **Webhook do Cora:** migration (tabela de eventos, RPC), cliente de autenticação e rota. *Bloqueado* até o certificado chegar, o formato do payload ser confirmado e o webhook do Cora apontar (também) para este sistema. *Aceite:* evento de teste do Cora grava o pagamento e dá baixa; evento repetido não duplica; CPF+nome sem cliente correspondente ou sem cobrança aberta aqui não gera registro.
-4. **Tela de histórico/auditoria** dos pagamentos confirmados pelo Cora (reaproveitando o padrão de "Lançamentos do chat" da seção 24.7b, se fizer sentido na ocasião).
+1. **Regras puras de casamento e alocação** (`src/domain/pix_cora.py`). *Entregue em 02/12/2026.* *Aceite:* pytest verde com os casos de borda; nenhuma dependência do Cora.
+2. **Infraestrutura do Pix estático:** copiar a chave do Coolify do cell-pag e configurar `WHATSAPP_PIX` em produção. Tarefa do dono, sem código. *Por fazer.*
+3. **Verificação pelo extrato:** leitura do extrato, cliente HTTP, orquestração, migration e script agendado (25.3). *Código entregue em 02/12/2026 (branch `feat/cobranca-pix-cora`).* *Falta:* confirmar a URL do extrato com o suporte do Cora, aplicar a migration no dev, criar o usuário de serviço, configurar as variáveis e testar uma rodada de ponta a ponta no stage antes de ir para produção. *Aceite:* uma rodada contra o stage do Cora identifica um Pix de teste, casa o cliente certo e dá baixa; rodar duas vezes não duplica; CPF+nome sem cliente correspondente ou sem cobrança aberta aqui não gera pagamento.
+4. **Tela de histórico/auditoria** dos pagamentos confirmados pelo Cora (reaproveitando o padrão de "Lançamentos do chat" da seção 24.7b, se fizer sentido na ocasião). *Por fazer.*
 
 ### 25.6 Pendências de esclarecimento
 
-- Certificado unificado do Cora (o colega vai enviar).
-- Ajuste do webhook do Cora para também notificar o Controle_Locação (ação do colega ou do Alisson na conta do Cora).
-- Formato do payload do webhook, a confirmar com o colega quando o acesso chegar.
+- URL do extrato na Integração Direta (host `matls-clients` + `/bank-statement/statement`?) — confirmar com o suporte do Cora.
+- Se `transaction.type = "PIX"` no extrato cobre mesmo todo Pix estático recebido — testar no stage.
+- Como simular um Pix recebido no ambiente de stage do Cora, para o primeiro teste de ponta a ponta.
 - Se, no futuro, a chave Pix deixar de ser compartilhada entre os negócios do Alisson, a regra do item 25.2.5 (ignorar o que não fecha aqui) pode ser revista.
+- Frequência da tarefa agendada (o WhatsApp roda a cada 15 minutos; a verificação de Pix pode ter uma janela diferente — a definir com o dono quando for para produção).
