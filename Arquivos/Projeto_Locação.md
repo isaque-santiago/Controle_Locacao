@@ -1403,7 +1403,7 @@ A distinção entre "é da locação" ou "é do cell-pag" não é feita pelo cad
 ### 25.4 Pendências que bloqueiam rodar isso de verdade
 
 - **URL do extrato na Integração Direta não confirmada.** A referência pública do Cora mostra `GET /bank-statement/statement` no host `api.stage.cora.com.br` (sem o prefixo `matls-clients` que as outras APIs da Integração Direta usam); a combinação com mTLS para este endpoint não está documentada. Confirmar com o suporte do Cora (`suporteapi@cora.com.br`) antes de rodar contra o Cora de verdade — por isso `CORA_URL_EXTRATO` é uma URL inteira de configuração, sem nenhum caminho fixo no código.
-- **Certificado é de stage**, não de produção (`cert_key_cora_stage_2026_09_15`, baixado em 02/12/2026) — trocar antes de ir para produção.
+- ~~Certificado é de stage, não de produção~~ **Resolvido em 02/12/2026:** o certificado de produção (`cert_key_cora_production_2026_09_15`) já foi baixado. O de stage continua para testar em desenvolvimento antes de apontar para produção.
 - **Não confirmado que `transaction.type = "PIX"` cobre todo crédito de Pix estático recebido** (a documentação só lista o valor no enum, sem garantir o caso de uso) — testar no stage com um Pix de teste assim que possível.
 - **Sem simulação documentada de Pix recebido no stage** — pode ser preciso pedir ao suporte do Cora, ou fazer um Pix real de baixo valor entre contas de teste, para o primeiro teste de ponta a ponta.
 - **Falta aplicar a migration** `20261202130000_pix_cora.sql` em desenvolvimento e produção, criar o usuário de serviço (`servico_cora`) e configurar as variáveis (`Arquivos/Deploy_VPS.md`, seção 8.2).

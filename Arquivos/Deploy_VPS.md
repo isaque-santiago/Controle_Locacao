@@ -291,15 +291,20 @@ quando o dono liga a chave em Configurações; até lá a rodada termina na hora
 
 **Pendências antes de publicar** (seção 25.3/25.6 do plano): confirmar com o suporte do Cora a URL do extrato na
 Integração Direta (`CORA_URL_EXTRATO` — a combinação de host `matls-clients` com `/bank-statement/statement` não
-está documentada junto) e trocar o certificado de stage por um de produção. Até lá, rode só com as credenciais de
-stage, em dev.
+está documentada junto). O certificado de produção já foi baixado (passo 3 abaixo); até a URL ser confirmada,
+rode só com as credenciais de stage, em dev.
 
 1. **Banco:** aplique `20261202130000_pix_cora.sql`.
 2. **Usuário de serviço:** em Authentication > Users crie um usuário só para o robô (com *Auto Confirm User* e
    senha forte) e, no SQL Editor, `insert into servico_cora (user_id) select id from auth.users where email = 'EMAIL-DO-ROBO';`.
    Ele não enxerga nenhuma tabela: só executa as RPCs `rpc_cora_*`. A `service_role` não é usada.
 3. **Certificado:** o par certificado + chave privada (mTLS) do Cora fica **fora do repositório**, num caminho do
-   servidor (ex.: um volume do Coolify), nunca commitado.
+   servidor (ex.: um volume do Coolify), nunca commitado. O de **produção** (`cert_key_cora_production_2026_09_15`,
+   baixado em 02/12/2026) está guardado fora do repositório, em `~/Documentos/Projetos/LA - Veiculos/Secrets/Cora/`;
+   o de stage (`cert_key_cora_stage_2026_09_15`), na mesma pasta, serve só para testar em desenvolvimento. No
+   Coolify: aba *Storages* do aplicativo, crie um volume (ex. `/app/segredos/cora`), suba `certificate.pem` e
+   `private-key.key` dentro dele pelo próprio Coolify (upload de arquivo, nunca colando o conteúdo numa variável de
+   ambiente) e aponte `CORA_CERTIFICADO_PATH`/`CORA_CHAVE_PATH` (passo 4) para os caminhos dentro do volume.
 4. **Variáveis no Coolify (aplicativo do Locação):**
 
 | Variável | Para quê |
