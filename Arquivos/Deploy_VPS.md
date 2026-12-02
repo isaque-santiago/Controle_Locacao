@@ -287,6 +287,32 @@ quando o dono liga a chave em Configurações; até lá a rodada termina na hora
    política `locatario_envia_comprovantes_documentos` (o locatário só envia para a própria pasta `portal/<cliente_id>/`). O dono confere em
    Documentos (selo «Comprovante a conferir») e o Dashboard avisa; enquanto há comprovante aguardando, o WhatsApp não insiste no documento.
 
+## 8.2 Verificação de Pix pelo Cora (seção 25 do plano; ainda não pronto para produção)
+
+**Pendências antes de publicar** (seção 25.3/25.6 do plano): confirmar com o suporte do Cora a URL do extrato na
+Integração Direta (`CORA_URL_EXTRATO` — a combinação de host `matls-clients` com `/bank-statement/statement` não
+está documentada junto) e trocar o certificado de stage por um de produção. Até lá, rode só com as credenciais de
+stage, em dev.
+
+1. **Banco:** aplique `20261202130000_pix_cora.sql`.
+2. **Usuário de serviço:** em Authentication > Users crie um usuário só para o robô (com *Auto Confirm User* e
+   senha forte) e, no SQL Editor, `insert into servico_cora (user_id) select id from auth.users where email = 'EMAIL-DO-ROBO';`.
+   Ele não enxerga nenhuma tabela: só executa as RPCs `rpc_cora_*`. A `service_role` não é usada.
+3. **Certificado:** o par certificado + chave privada (mTLS) do Cora fica **fora do repositório**, num caminho do
+   servidor (ex.: um volume do Coolify), nunca commitado.
+4. **Variáveis no Coolify (aplicativo do Locação):**
+
+| Variável | Para quê |
+|---|---|
+| `SERVICO_CORA_EMAIL`, `SERVICO_CORA_SENHA` | usuário de serviço do passo 2 |
+| `CORA_URL_TOKEN` | URL completa do token (Integração Direta, mTLS) |
+| `CORA_URL_EXTRATO` | URL completa do extrato (Integração Direta, mTLS) — a confirmar com o suporte do Cora |
+| `CORA_CLIENT_ID` | client_id da Integração Direta |
+| `CORA_CERTIFICADO_PATH`, `CORA_CHAVE_PATH` | caminhos, no servidor, do certificado e da chave privada do passo 3 |
+
+5. **Tarefa agendada** (Coolify > aplicativo > *Scheduled Tasks*): comando `python -m src.consultar_pix_cora`,
+   frequência a definir (é seguro repetir: idempotente por `cora_entry_id`).
+
 ## 9. Problemas comuns
 
 | Sintoma | Causa provável |
