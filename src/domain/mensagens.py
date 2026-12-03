@@ -128,6 +128,11 @@ def cobranca_cancelada(tipo, cliente, valor):
     return _toast(f"Cobrança de {tipo} de {cliente} ({moeda(valor)}) cancelada. O motivo ficou registrado.")
 
 
+def lancamento_chat_desfeito(resumo):
+    """`Pagamento de R$ 150,00 em 02/12/2026 por Pix desfeito.` — apagou o registro; o motivo fica guardado."""
+    return _toast(f"{resumo} desfeito. O motivo ficou registrado.")
+
+
 def parcela_divida_paga(valor, numero, quitada):
     """`Pagamento de R$ 1.000,00 registrado na parcela 7.` + situação da parcela."""
     parte = f" na parcela {numero}" if numero else ""

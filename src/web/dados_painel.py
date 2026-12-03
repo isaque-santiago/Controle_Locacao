@@ -16,6 +16,7 @@ from src.services import (
     cobrancas,
     configuracoes,
     documentos,
+    lancamentos_chat,
     manutencao,
     motos,
     pedidos_senha,
@@ -34,7 +35,7 @@ def _hoje(hoje: date) -> dict:
         atencao = dados["atencao_financeira"]
     itens = painel.agrupar_alertas(
         config, alertas.listar_manutencao(), alertas.listar_documentos(), alertas.listar_cnh()
-    ) + documentos.alertas_de_comprovantes() + pedidos_senha.alertas() + whatsapp_painel.alertas(config) + atencao
+    ) + documentos.alertas_de_comprovantes() + pedidos_senha.alertas() + lancamentos_chat.alertas() + whatsapp_painel.alertas(config) + atencao
     if dados.get("indisponivel"):
         tons = {}
     else:

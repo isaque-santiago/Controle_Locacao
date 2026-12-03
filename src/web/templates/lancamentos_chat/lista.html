@@ -1,0 +1,29 @@
+{% extends "layout_painel.html" %}
+{% from "componentes/macros.html" import cabecalho_pagina, selo, tabela, estado_vazio, botao %}
+{% block conteudo %}
+{{ cabecalho_pagina("Lançamentos do chat", "Pagamentos, despesas, clientes e veículos que o claude.ai gravou direto, sem passar por aprovação.") }}
+
+{% if lancamentos %}
+<section class="cartao" aria-labelledby="t-lancamentos">
+  <div class="cartao-cab"><h2 id="t-lancamentos">Últimos {{ lancamentos|length }}</h2></div>
+  {% call tabela([("Lançamento", ""), ("Origem", ""), ("Gravado em", ""), ("Situação", ""), ("", "c-acao")], "Lançamentos do chat", cartoes=True) %}
+    {% for l in lancamentos %}
+    <tr>
+      <td class="font-medium" data-rotulo="Lançamento">{{ l.resumo }}</td>
+      <td data-rotulo="Origem">{{ l.origem|rotulo_origem_chat }}</td>
+      <td data-rotulo="Gravado em"><span class="mono">{{ l.criado_em|data_hora_br }}</span></td>
+      <td data-rotulo="Situação">
+        {{ selo(l.status|rotulo_status_chat, l.status|tom_status_chat) }}
+        {% if l.status == "desfeita" and l.motivo_desfazer %}<br><small class="text-texto-2">{{ l.motivo_desfazer }}</small>{% endif %}
+      </td>
+      <td class="c-acao" data-rotulo="">
+        {% if l.pode_desfazer %}{{ botao("Desfazer", href="/lancamentos-chat/" ~ l.id ~ "/desfazer", variante="discreto") }}{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  {% endcall %}
+</section>
+{% else %}
+{{ estado_vazio("Nenhum lançamento do chat ainda", "Quando o claude.ai gravar um pagamento, despesa, cliente ou veículo direto pelo conector, ele aparece aqui.", icone_nome="mensagem") }}
+{% endif %}
+{% endblock %}

@@ -22,6 +22,7 @@ from src.web.selos_conector import conector_do_ambiente
 from src.web.limitador import LimitadorTentativas
 from src.web.rotas import autenticacao as rotas_autenticacao
 from src.web.rotas import conector as rotas_conector
+from src.web.rotas import lancamentos_chat as rotas_lancamentos_chat
 from src.web.rotas import esqueci_senha as rotas_esqueci_senha
 from src.web.rotas import componentes as rotas_componentes
 from src.web.rotas import busca as rotas_busca
@@ -157,6 +158,7 @@ def criar_app(
     app.include_router(rotas_motos_formularios.router)
     app.include_router(rotas_motos.router)
     app.include_router(rotas_conector.router)
+    app.include_router(rotas_lancamentos_chat.router)
     app.include_router(rotas_autenticacao.router)
     app.include_router(rotas_esqueci_senha.router)
     if desenvolvimento if desenvolvimento is not None else ambiente_de_desenvolvimento():
