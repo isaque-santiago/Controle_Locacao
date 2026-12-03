@@ -11,6 +11,27 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 03/12/2026: cobrança Pix, verificação pelo Cora em produção (fecha a seção 25 do plano, etapas 1 a 4)
+
+O suporte do Cora (`suporteapi@cora.com.br`) respondeu ao e-mail enviado em 02/12/2026: o endpoint de extrato na
+Integração Direta segue o mesmo padrão de host `matls-clients` do `/token`. Cruzando a resposta com a documentação
+oficial da API, confirmou-se `CORA_URL_EXTRATO = https://matls-clients.api.cora.com.br/bank-statement/statement`,
+configurada no Coolify e reimplantada pelo dono. O suporte não ofereceu simulação de Pix em stage.
+
+**Primeiro teste manual em produção** (`python -m src.consultar_pix_cora`, pelo terminal do Coolify): leu 64
+lançamentos de crédito dos últimos 7 dias (primeira rodada, sem checkpoint) sem nenhum erro de interpretação;
+todos vieram como `ignorados` (nenhum fechou CPF+nome+valor com uma cobrança aberta desta tabela — esperado, sem
+nenhum Pix de teste controlado). Código de saída `0`. Confirma a leitura do extrato, o mTLS e o checkpoint
+funcionando de ponta a ponta; o caminho de baixa automática em si ainda não foi exercitado com um pagamento real.
+
+**Tarefa agendada criada no Coolify:** `verificacao-pix-cora`, comando `python -m src.consultar_pix_cora`, a cada
+10 minutos (`*/10 * * * *`), campo *Container* vazio (mesmo padrão da tarefa `Envio de WhatsApp`, aplicação de
+serviço único). Primeiras execuções automáticas com sucesso; uma delas reprocessou os mesmos lançamentos da rodada
+manual e todos vieram como `repetidos`, confirmando que a idempotência por `cora_entry_id` evita duplicar.
+
+Com isso, as etapas 1 a 4 da seção 25 do plano estão entregues e em produção. Resta só a etapa 5 (tela de
+histórico/auditoria dos pagamentos confirmados pelo Cora).
+
 ### 02/12/2026: cobrança Pix, infraestrutura de produção configurada (continuação da seção 25 do plano)
 
 Depois do código das etapas 1 a 3 (entrada anterior), o dono configurou a infraestrutura de produção no Coolify:
