@@ -11,6 +11,21 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 03/12/2026: tela "Pix Cora" de auditoria (fecha a seção 25 do plano, etapa 5)
+
+Tela só de leitura em `/pix-cora` (menu "Gestão e sistema"), restrita ao dono: lista os eventos de
+`eventos_pix_cora` (data do Pix, nome e CPF mascarado do pagador, cliente identificado ou "Não identificado",
+valor, situação — baixado, baixado em parte ou ignorado — e as cobranças que receberam baixa, com valor e
+vencimento), com filtro por situação e paginação, no mesmo padrão de listagem da tela Mensagens (WhatsApp, seção
+20). Página -> `src/services/pix_cora_painel.py` -> `src/repositories/pix_cora.py` -> `src/domain/pix_cora_painel.py`.
+
+Não foi preciso nenhuma RPC nova: a RLS de `eventos_pix_cora` (migration `20261202130000_pix_cora.sql`) já deixa o
+dono ler a tabela direto (`dono_le`: `is_dono()`); a tela só junta o nome do cliente (`clientes(nome)`) e o
+número/vencimento das cobranças citadas nas alocações (consulta à tabela `cobrancas` pelos ids). Testada contra o
+projeto Supabase de desenvolvimento, mostrando os 64 eventos reais da primeira rodada em produção (todos
+`ignorados`, como já registrado na entrada de 03/12/2026 sobre a verificação em produção). `pytest` com 2863
+testes verdes (suíte completa).
+
 ### 03/12/2026: cobrança Pix, verificação pelo Cora em produção (fecha a seção 25 do plano, etapas 1 a 4)
 
 O suporte do Cora (`suporteapi@cora.com.br`) respondeu ao e-mail enviado em 02/12/2026: o endpoint de extrato na

@@ -1,0 +1,22 @@
+{% extends "layout_painel.html" %}
+{% from "componentes/macros.html" import cabecalho_pagina, tabela, selo, paginacao, estado_vazio, rc_titulo %}
+{% block conteudo %}
+{% call cabecalho_pagina("Pix Cora", "Pagamentos por Pix confirmados pelo extrato do Cora (auditoria, só leitura)") %}{% endcall %}
+<nav class="chips mb-4" aria-label="Filtrar por situação">{% for chave, rotulo, quantidade, url in chips %}<a class="chip" href="{{ url }}"{% if chave == filtro %} aria-current="true"{% endif %}>{{ rotulo }} <b>{{ quantidade }}</b></a>{% endfor %}</nav>
+<p class="so-leitor" role="status" aria-live="polite">{{ pagina.resumo() }}</p>
+{% if itens %}
+{% call tabela([("Pix", ""), ("Pagador", ""), ("Cliente", ""), ("Valor", ""), ("Situação", ""), ("Cobranças com baixa", "")], "Pagamentos Pix confirmados pelo Cora", recolhivel=True) %}
+{% for e in itens %}<tr data-recolhivel>
+{% call rc_titulo() %}<span class="mono">{{ e.data_pagamento|data_br }}</span><br><small class="text-texto-2">verificado em {{ e.processado_em|data_hora_br }}</small>{% endcall %}
+<td data-rotulo="Pagador">{{ e.nome_pagador }}<br><span class="mono text-texto-2">{{ e.cpf_mascarado }}</span></td>
+<td data-rotulo="Cliente">{% if e.cliente_id %}<a href="/clientes/{{ e.cliente_id }}">{{ e.cliente or "—" }}</a>{% else %}<span class="text-texto-2">Não identificado</span>{% endif %}</td>
+<td data-rotulo="Valor" class="mono">{{ e.valor|moeda }}</td>
+<td class="rc-cab" data-rotulo="Situação">{{ selo(status_rotulo[e.status], status_tom[e.status]) }}{% if e.valor_ignorado|float > 0 %}<br><small class="text-texto-2">{{ e.valor_ignorado|moeda }} não bateu com nenhuma cobrança aqui</small>{% endif %}</td>
+<td data-rotulo="Cobranças com baixa">{% if e.alocacoes %}{% for a in e.alocacoes %}<div>{% if a.numero %}Cobrança nº {{ a.numero }}{% if a.vencimento %} (venc. {{ a.vencimento|data_br }}){% endif %}{% else %}Cobrança {{ a.cobranca_id }}{% endif %} — {{ a.valor|moeda }}</div>{% endfor %}{% else %}—{% endif %}</td>
+</tr>{% endfor %}
+{% endcall %}
+{{ paginacao(pagina.inicio + 1, pagina.fim, pagina.total, url_anterior, url_proxima) }}
+{% elif filtro != "todos" and contagem.todos %}{% call estado_vazio("Nada nesta situação", "Nenhum evento se encaixa neste filtro. Veja todos para conferir o histórico.", icone_nome="busca") %}<a class="btn" href="/pix-cora">Ver todos</a>{% endcall %}
+{% else %}{{ estado_vazio("Nenhum Pix verificado ainda", "Quando o script agendado confirmar um Pix recebido pelo Cora, o evento aparece aqui.", icone_nome="cobranca") }}
+{% endif %}
+{% endblock %}

@@ -1377,3 +1377,37 @@ def base_whatsapp(monkeypatch):
     monkeypatch.setattr(dados_whatsapp, "whatsapp_painel", servico)
     monkeypatch.setattr(acoes_whatsapp, "whatsapp_painel", servico)
     return base
+
+
+EVENTO_PIX_BAIXADO = "00000000-0000-0000-0000-0000000000f1"
+EVENTO_PIX_PARCIAL = "00000000-0000-0000-0000-0000000000f2"
+EVENTO_PIX_IGNORADO = "00000000-0000-0000-0000-0000000000f3"
+
+
+class BasePixCora:
+    """Dados fictícios de src/services/pix_cora_painel, usado por src/web/dados_pix_cora."""
+
+    def __init__(self):
+        def evento(id, status, **extra):
+            base = {"id": id, "cora_entry_id": f"entry-{id}", "processado_em": "2026-12-03T10:00:00+00:00",
+                    "data_pagamento": "2026-12-02", "cpf_pagador": "12345678909", "nome_pagador": "Maria Souza",
+                    "valor": "150.00", "cliente_id": CLIENTE_ZAP, "cliente": "Maria Souza", "status": status,
+                    "valor_ignorado": "0.00", "alocacoes": [], "cpf_mascarado": "***.456.***-**"}
+            return {**base, **extra}
+
+        self.eventos = [
+            evento(EVENTO_PIX_BAIXADO, "baixado", alocacoes=[{"cobranca_id": "cob-1", "valor": "150.00", "numero": 12, "vencimento": "2026-11-10"}]),
+            evento(EVENTO_PIX_PARCIAL, "baixado_parcial", valor="200.00", valor_ignorado="50.00",
+                   alocacoes=[{"cobranca_id": "cob-2", "valor": "150.00", "numero": 13, "vencimento": "2026-11-20"}]),
+            evento(EVENTO_PIX_IGNORADO, "ignorado", valor_ignorado="80.00", cliente_id=None, cliente=None, nome_pagador="Carlos Lima"),
+        ]
+
+
+@pytest.fixture(autouse=True)
+def base_pix_cora(monkeypatch):
+    from src.web import dados_pix_cora
+
+    base = BasePixCora()
+    servico = SimpleNamespace(listar=lambda *a, **k: list(base.eventos))
+    monkeypatch.setattr(dados_pix_cora, "pix_cora_painel", servico)
+    return base

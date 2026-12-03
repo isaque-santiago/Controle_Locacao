@@ -1370,7 +1370,7 @@ Os dois chats entregaram (Contratos: 123 registros em 7 lotes; Financeiro: 131 r
 
 ---
 
-## 25. Cobrança Pix: Pix estático do Alisson + verificação pelo Cora (desenho de 02/12/2026; etapas 1 a 3 em produção desde 03/12/2026; falta só a etapa 5)
+## 25. Cobrança Pix: Pix estático do Alisson + verificação pelo Cora (desenho de 02/12/2026; etapas 1 a 5 entregues)
 
 Tira do backlog (seção 12, itens 4 e 5) a cobrança por Pix. O modelo é o mesmo que o colega do dono implementou no cell-pag: **o Pix é estático**, na chave do Alisson (não é gerado um QR code nem uma cobrança dinâmica por API); o **Cora entra só na verificação** de que um Pix daquela chave foi recebido, para o sistema dar baixa sozinho na cobrança do locatário.
 
@@ -1408,7 +1408,7 @@ A distinção entre "é da locação" ou "é do cell-pag" não é feita pelo cad
 - ~~Sem simulação documentada de Pix recebido no stage~~ **Não bloqueia mais:** o suporte não ofereceu simulação em stage; o primeiro teste de ponta a ponta foi feito direto contra o extrato real de produção (sem nenhum Pix de teste controlado — ver 25.5, etapa 3). Resta como item de esclarecimento (25.6) só para uma eventual necessidade futura de testar o caminho de baixa de verdade.
 - ~~Falta aplicar a migration, criar o usuário de serviço e configurar as variáveis~~ **Resolvido em 02/12/2026** (ver 25.5, etapa 3): migration `20261202130000_pix_cora.sql` aplicada em dev e produção; usuário de serviço `servico_cora` criado nos dois projetos Supabase; `SERVICO_CORA_EMAIL`/`SERVICO_CORA_SENHA`, `CORA_CERTIFICADO_PATH`/`CORA_CHAVE_PATH`, `CORA_URL_TOKEN`, `CORA_CLIENT_ID` e `CORA_URL_EXTRATO` (todos de produção) configurados no Coolify.
 
-Nenhuma pendência bloqueante restante para as etapas 1 a 4. A etapa 5 (tela de histórico/auditoria) segue por fazer.
+Nenhuma pendência bloqueante restante para as etapas 1 a 4. A etapa 5 (tela de histórico/auditoria) foi entregue em 03/12/2026.
 
 ### 25.5 Etapas (um PR por etapa; não avançar sem os critérios de aceite)
 
@@ -1416,7 +1416,7 @@ Nenhuma pendência bloqueante restante para as etapas 1 a 4. A etapa 5 (tela de 
 2. **Infraestrutura do Pix estático:** copiar a chave do Coolify do cell-pag e configurar `WHATSAPP_PIX` em produção. **Feito em 02/12/2026** pelo dono.
 3. **Verificação pelo extrato:** leitura do extrato, cliente HTTP, orquestração, migration e script agendado (25.3). *Código entregue em 02/12/2026 (PR 249).* **Infraestrutura de produção aplicada em 02/12/2026** (migration, usuário de serviço, certificado, `CORA_URL_TOKEN`, `CORA_CLIENT_ID`); **`CORA_URL_EXTRATO` confirmada e configurada em 03/12/2026** (`https://matls-clients.api.cora.com.br/bank-statement/statement`, resposta do suporte do Cora + documentação oficial). **Primeiro teste manual de ponta a ponta em 03/12/2026** (`python -m src.consultar_pix_cora` pelo terminal do Coolify): 64 lançamentos de crédito dos últimos 7 dias lidos sem erro, todos ignorados (nenhum fechou com cobrança aberta desta tabela — esperado, nenhum Pix de teste controlado foi usado), checkpoint gravado. **Entregue e em produção.** *Aceite:* uma rodada contra o Cora de verdade lê o extrato sem erro, casa CPF+nome com um cliente quando aplicável e dá baixa; rodar duas vezes não duplica (confirmado pela tarefa agendada, ver etapa 4); CPF+nome sem cliente correspondente ou sem cobrança aberta aqui não gera pagamento.
 4. **Tarefa agendada no Coolify** (`python -m src.consultar_pix_cora`, a cada 10 minutos — `*/10 * * * *`, tarefa `verificacao-pix-cora`). **Entregue em 03/12/2026.** Primeiras execuções automáticas com sucesso, confirmando a idempotência: uma rodada reprocessou os mesmos lançamentos da rodada manual anterior e todos vieram como `"repetidos"` (nenhum duplicado).
-5. **Tela de histórico/auditoria** dos pagamentos confirmados pelo Cora (reaproveitando o padrão de "Lançamentos do chat" da seção 24.7b, se fizer sentido na ocasião). *Por fazer.*
+5. **Tela de histórico/auditoria** dos pagamentos confirmados pelo Cora. **Entregue em 03/12/2026** (`/pix-cora`, menu Gestão e sistema): lista só de leitura, restrita ao dono, com filtro por situação e paginação, no padrão da tela Mensagens (a tela "Lançamentos do chat" da seção 24.7b ainda não existe em código, então o padrão reaproveitado foi o de Mensagens). Sem RPC nova: a RLS de `eventos_pix_cora` já deixa o dono ler a tabela direto. *Aceite:* a tela mostra data, pagador, cliente identificado (ou "Não identificado"), valor, situação e as cobranças com baixa; testada no ambiente de dev contra os eventos reais da primeira rodada em produção.
 
 ### 25.6 Pendências de esclarecimento
 
