@@ -86,11 +86,18 @@ jobs:
         # O mirror do apt às vezes fica lento: cada tentativa vale 5 min e são até 3.
         run: |
           # Um apt-get de inicialização (ou órfão da tentativa anterior) pode segurar o lock do dpkg: o playwright falha com
-          # "Could not get lock /var/lib/dpkg/lock-frontend" (código 100). Espera o lock soltar (até 3 min).
-          timeout 180 bash -c 'while sudo fuser /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock /var/lib/apt/lists/lock >/dev/null 2>&1; do sleep 3; done' || true
+          # "Could not get lock /var/lib/dpkg/lock-frontend" (código 100). Antes só esperava o lock soltar uma vez, no
+          # início; se o lock voltasse a ser tomado entre uma tentativa e outra (visto em 03/12/2026, PRs #254/#257/#259),
+          # a tentativa seguinte batia nele de novo sem esperar. Agora espera (até 2 min) antes de CADA tentativa, com uma
+          # pausa entre elas para dar tempo do processo que está travando o lock terminar.
+          esperar_lock_do_dpkg() {
+            timeout 120 bash -c 'while sudo fuser /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock /var/lib/apt/lists/lock >/dev/null 2>&1; do sleep 3; done' || true
+          }
           for tentativa in 1 2 3; do
+            esperar_lock_do_dpkg
             timeout 300 python -m playwright install --with-deps ${{ startsWith(matrix.perfil, 'chromium') && 'chromium' || matrix.perfil }} && exit 0
             echo "::warning::Instalação do navegador falhou ou expirou (tentativa $tentativa de 3)."
+            sleep 15
           done
           exit 1
       - name: Subir o app web
@@ -147,11 +154,18 @@ jobs:
         # O mirror do apt às vezes fica lento: cada tentativa vale 5 min e são até 3.
         run: |
           # Um apt-get de inicialização (ou órfão da tentativa anterior) pode segurar o lock do dpkg: o playwright falha com
-          # "Could not get lock /var/lib/dpkg/lock-frontend" (código 100). Espera o lock soltar (até 3 min).
-          timeout 180 bash -c 'while sudo fuser /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock /var/lib/apt/lists/lock >/dev/null 2>&1; do sleep 3; done' || true
+          # "Could not get lock /var/lib/dpkg/lock-frontend" (código 100). Antes só esperava o lock soltar uma vez, no
+          # início; se o lock voltasse a ser tomado entre uma tentativa e outra (visto em 03/12/2026, PRs #254/#257/#259),
+          # a tentativa seguinte batia nele de novo sem esperar. Agora espera (até 2 min) antes de CADA tentativa, com uma
+          # pausa entre elas para dar tempo do processo que está travando o lock terminar.
+          esperar_lock_do_dpkg() {
+            timeout 120 bash -c 'while sudo fuser /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock /var/lib/apt/lists/lock >/dev/null 2>&1; do sleep 3; done' || true
+          }
           for tentativa in 1 2 3; do
+            esperar_lock_do_dpkg
             timeout 300 python -m playwright install --with-deps ${{ startsWith(matrix.perfil, 'chromium') && 'chromium' || matrix.perfil }} && exit 0
             echo "::warning::Instalação do navegador falhou ou expirou (tentativa $tentativa de 3)."
+            sleep 15
           done
           exit 1
       - name: Subir o app web
