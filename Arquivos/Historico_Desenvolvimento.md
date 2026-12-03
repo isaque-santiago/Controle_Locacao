@@ -11,6 +11,15 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 03/12/2026: inventário da suíte e2e sem a página "Lançamentos do chat" (quebrava a CI na main)
+
+A tela "Lançamentos do chat" (entrada abaixo, PR #259) entrou em `src/web/navegacao.py` sem ser espelhada em
+`e2e/config.py` (`PAGINAS`), lista que `test_inventario_de_paginas_espelha_o_app` confere item a item contra o menu real.
+A `main` ficou com esse teste vermelho desde o merge da #259 (só não apareceu antes por um problema de infraestrutura
+separado na instalação do navegador na CI, corrigido no PR isaque-santiago/Controle_Locacao#260). Corrigido acrescentando
+a página na posição correta (entre Relatórios e Configurações, a mesma ordem do menu). Suíte completa: 2919 testes
+aprovados.
+
 ### 03/12/2026: tela "Lançamentos do chat" e alerta no Dashboard (seção 24 do plano)
 
 Revisão do conector identificou que o dono só via o que o chat gravava direto (pagamento, despesa, cliente, veículo) abrindo o
