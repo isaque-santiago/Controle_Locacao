@@ -24,6 +24,9 @@ from src.domain.entradas import formatar_telefone
 from src.domain.formatadores import abreviar_endereco, formatar_data_hora, mascarar_cpf
 from src.domain.numero_whatsapp import formatar_numero
 from src.domain.whatsapp_painel import STATUS_ROTULO, STATUS_TOM, TIPO_ROTULO
+from src.domain.lancamentos_chat import ORIGEM_ROTULO as ORIGEM_ROTULO_CHAT
+from src.domain.lancamentos_chat import STATUS_ROTULO as STATUS_ROTULO_CHAT
+from src.domain.lancamentos_chat import STATUS_TOM as STATUS_TOM_CHAT
 
 RAIZ = Path(__file__).resolve().parents[2]
 PASTA_ESTATICOS = RAIZ / "static"
@@ -64,6 +67,9 @@ templates.env.filters["opcoes_de_grupos"] = opcoes_de_grupos
 templates.env.filters["rotulo_assunto"] = lambda tipo: TIPO_ROTULO.get(tipo, tipo)
 templates.env.filters["rotulo_status_zap"] = lambda status: STATUS_ROTULO.get(status, status)
 templates.env.filters["tom_status_zap"] = lambda status: STATUS_TOM.get(status, "neutro")
+templates.env.filters["rotulo_origem_chat"] = lambda origem: ORIGEM_ROTULO_CHAT.get(origem, origem)
+templates.env.filters["rotulo_status_chat"] = lambda status: STATUS_ROTULO_CHAT.get(status, status)
+templates.env.filters["tom_status_chat"] = lambda status: STATUS_TOM_CHAT.get(status, "neutro")
 templates.env.globals["tom_status_moto"] = TOM_STATUS_MOTO
 
 

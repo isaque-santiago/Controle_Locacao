@@ -1411,3 +1411,57 @@ def base_pix_cora(monkeypatch):
     servico = SimpleNamespace(listar=lambda *a, **k: list(base.eventos))
     monkeypatch.setattr(dados_pix_cora, "pix_cora_painel", servico)
     return base
+
+
+class BaseLancamentosChat:
+    """Lançamentos fictícios de `pendencias_lancamento`, usado por src/web/dados_lancamentos_chat."""
+
+    def __init__(self):
+        from datetime import datetime, timedelta, timezone
+
+        agora = datetime.now(timezone.utc)
+
+        def linha(id_, **extra):
+            base = {
+                "id": id_, "tipo": "pagamento", "origem": "chat_financeiro", "resumo": "Pagamento de Ana Souza: R$ 150,00",
+                "status": "aprovada", "decisao_automatica": True, "criado_em": (agora - timedelta(days=1)).isoformat(),
+                "decidido_em": (agora - timedelta(days=1)).isoformat(), "motivo_desfazer": None,
+            }
+            return {**base, **extra}
+
+        self.lancamentos = [
+            linha("l1"),
+            linha("l2", tipo="despesa", origem="chat_contratos", resumo="Despesa (ABC1D23): R$ 90,00"),
+            linha("l3", decidido_em=(agora - timedelta(days=10)).isoformat(), criado_em=(agora - timedelta(days=10)).isoformat()),
+            linha("l4", status="desfeita", motivo_desfazer="Lançado em duplicidade"),
+        ]
+
+
+@pytest.fixture(autouse=True)
+def base_lancamentos_chat(monkeypatch):
+    from src.web import dados_lancamentos_chat
+
+    base = BaseLancamentosChat()
+    monkeypatch.setattr(dados_lancamentos_chat, "lancamentos_chat", SimpleNamespace(listar=lambda: list(base.lancamentos)))
+    return base
+
+
+class AcoesLancamentosChatFalsas:
+    def __init__(self):
+        self.desfeitos = []
+        self.falhar_com = None
+
+    def desfazer(self, lancamento_id, motivo):
+        if self.falhar_com is not None:
+            raise self.falhar_com
+        self.desfeitos.append((lancamento_id, motivo))
+        return {"id": lancamento_id, "status": "desfeita"}
+
+
+@pytest.fixture(autouse=True)
+def acoes_lancamentos_chat_falsas(monkeypatch):
+    from src.web import acoes_lancamentos_chat
+
+    falsas = AcoesLancamentosChatFalsas()
+    monkeypatch.setattr(acoes_lancamentos_chat, "lancamentos_chat", SimpleNamespace(desfazer=falsas.desfazer))
+    return falsas

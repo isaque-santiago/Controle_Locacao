@@ -23,19 +23,20 @@ DOCUMENTOS = ItemNavegacao("documentos", "Documentos", "documento", "/documentos
 VISTORIAS = ItemNavegacao("vistorias", "Vistorias", "vistoria", "/vistorias")
 DIVIDAS = ItemNavegacao("dividas", "Dívidas", "divida", "/dividas")
 RELATORIOS = ItemNavegacao("relatorios", "Relatórios", "relatorio", "/relatorios")
+LANCAMENTOS_CHAT = ItemNavegacao("lancamentos_chat", "Lançamentos do chat", "mensagem", "/lancamentos-chat")
 CONFIGURACOES = ItemNavegacao("configuracoes", "Configurações", "config", "/configuracoes")
 
 GRUPOS: tuple[tuple[str, tuple[ItemNavegacao, ...]], ...] = (
     ("Operação", (DASHBOARD, CONTRATOS, COBRANCAS, MENSAGENS)),
     ("Cadastros", (MOTOS, CLIENTES)),
     ("Frota", (MANUTENCAO, DOCUMENTOS, VISTORIAS)),
-    ("Gestão e sistema", (DIVIDAS, PIX_CORA, RELATORIOS, CONFIGURACOES)),
+    ("Gestão e sistema", (DIVIDAS, PIX_CORA, RELATORIOS, LANCAMENTOS_CHAT, CONFIGURACOES)),
 )
 
 # Destinos frequentes na barra inferior; o restante vai para a folha "Mais".
 BARRA_INFERIOR: tuple[ItemNavegacao, ...] = (DASHBOARD, CONTRATOS, COBRANCAS, MOTOS)
 FOLHA_MAIS: tuple[ItemNavegacao, ...] = (
-    CLIENTES, MANUTENCAO, DOCUMENTOS, VISTORIAS, MENSAGENS, DIVIDAS, PIX_CORA, RELATORIOS, CONFIGURACOES,
+    CLIENTES, MANUTENCAO, DOCUMENTOS, VISTORIAS, MENSAGENS, DIVIDAS, PIX_CORA, RELATORIOS, LANCAMENTOS_CHAT, CONFIGURACOES,
 )
 
 TODOS: tuple[ItemNavegacao, ...] = tuple(i for _, itens in GRUPOS for i in itens)

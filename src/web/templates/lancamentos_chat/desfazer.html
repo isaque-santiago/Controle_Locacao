@@ -1,0 +1,19 @@
+{% extends "layout_painel.html" %}
+{% from "componentes/macros.html" import voltar, cabecalho_pagina, aviso, area_texto %}
+{% block conteudo %}
+{{ voltar("/lancamentos-chat", "Voltar para lançamentos do chat") }}
+{{ cabecalho_pagina("Desfazer lançamento", "Informe o motivo e confirme: o registro gravado pelo chat é apagado.") }}
+<form class="cartao" method="post" action="/lancamentos-chat/{{ l.id }}/desfazer" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {% if erro_geral %}{{ aviso("erro", erro_geral) }}{% elif bloqueio %}{{ aviso("atencao", bloqueio) }}{% endif %}
+  <div class="formulario">
+    <p class="largo"><strong>{{ l.resumo }}</strong></p>
+    <p class="largo text-texto-2">O pagamento, a despesa, o cliente ou o veículo gravado é apagado, e o motivo fica registrado no histórico.</p>
+    {{ area_texto("f-motivo-desfazer", "Motivo para desfazer", nome="motivo", valor=motivo, erro=erros.motivo, largo=True, linhas=3, maximo=maximo) }}
+  </div>
+  <div class="rodape-acoes">
+    <a class="btn" href="/lancamentos-chat">Voltar</a>
+    <button class="btn btn-perigo" type="submit" {% if bloqueio %}disabled{% endif %}>Desfazer lançamento</button>
+  </div>
+</form>
+{% endblock %}
