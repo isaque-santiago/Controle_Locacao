@@ -100,7 +100,15 @@ class TestPagamento:
         assert payload["dados"] == {"cobranca_id": COBRANCA, "valor": "275.00", "multa_juros": "0.00", "data_pagamento": "2026-11-20",
                                     "forma": "pix", "observacoes": None}
         assert payload["chave_operacao"] == chave_operacao_padrao("pagamento", "chat_financeiro", payload["dados"])
+        assert payload["solicitado_por"] is None
         assert r == {"texto": "Gravado: Pagamento de X: R$ 275,00.", "erro": False}
+
+    def test_solicitado_por_vai_para_o_payload_mas_nunca_dos_argumentos_do_chat(self, servico):
+        """`solicitado_por` só chega pelo parâmetro do método (o `sub` do token, repassado pela rota); nunca por um argumento
+        da ferramenta, que nem existe no esquema MCP dela."""
+        with patch(f"{REPO}.registrar_pagamento", return_value=_gravou()) as rpc:
+            servico.executar("registrar_pagamento", self._args(), solicitado_por="id-dono@exemplo.com")
+        assert rpc.call_args.args[0]["solicitado_por"] == "id-dono@exemplo.com"
 
     def test_a_mesma_proposta_gera_a_mesma_chave(self, servico):
         with patch(f"{REPO}.registrar_pagamento", return_value=_gravou()) as rpc:
@@ -132,10 +140,12 @@ class TestPagamento:
 class TestDemaisFerramentas:
     def test_despesa(self, servico):
         with patch(f"{REPO}.registrar_despesa", return_value=_gravou("Despesa: R$ 95,00")) as rpc:
-            r = servico.executar("registrar_despesa", {"valor": 95, "descricao": "Pastilha", "categoria": "Manutenção", "moto_id": MOTO})
+            r = servico.executar("registrar_despesa", {"valor": 95, "descricao": "Pastilha", "categoria": "Manutenção", "moto_id": MOTO},
+                                  solicitado_por="id-dono@exemplo.com")
         p = rpc.call_args.args[0]
         assert p["origem"] == "chat_financeiro" and p["dados"]["categoria"] == "manutencao" and p["dados"]["observacoes"] == "Pastilha"
         assert p["dados"]["data"] == "2026-11-24" and p["dados"]["moto_id"] == MOTO and r["erro"] is False
+        assert p["solicitado_por"] == "id-dono@exemplo.com"
 
     def test_cliente_com_cpf_e_com_cpf_provisorio(self, servico):
         with patch(f"{REPO}.cadastrar_cliente", return_value=_gravou("Cliente cadastrado")) as rpc:

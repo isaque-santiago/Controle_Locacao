@@ -172,11 +172,14 @@ class ServicoConector:
                 self._expira_em = tokens.expira_em
             return self._cliente
 
-    def executar(self, nome: str, argumentos: dict) -> dict:
-        """{"texto", "erro"}. Nunca levanta: o que der errado vira uma resposta que o chat consegue entender."""
+    def executar(self, nome: str, argumentos: dict, solicitado_por: str | None = None) -> dict:
+        """{"texto", "erro"}. Nunca levanta: o que der errado vira uma resposta que o chat consegue entender.
+
+        `solicitado_por` é o `sub` do token (quem autorizou o Claude), repassado só pelo servidor (nunca vem dos
+        argumentos da ferramenta); fica registrado em `pendencias_lancamento.solicitado_por` nas gravações diretas."""
         try:
             with db.usar_cliente(self._cliente_do_banco()):
-                resposta = self._despachar(nome, argumentos)
+                resposta = self._despachar(nome, argumentos, solicitado_por)
             log.info("Conector: ferramenta %s %s", nome, "com erro" if resposta["erro"] else "ok")
             return resposta
         except ValueError as erro:  # validação dos argumentos, em português
@@ -193,7 +196,7 @@ class ServicoConector:
             log.exception("Conector: erro inesperado na ferramenta %s", nome)
             return _resposta(MENSAGEM_FALHA, erro=True)
 
-    def _despachar(self, nome: str, a: dict) -> dict:
+    def _despachar(self, nome: str, a: dict, solicitado_por: str | None = None) -> dict:
         if nome == "consultar_cobrancas_abertas":
             return texto_das_cobrancas(repositorio.cobrancas_abertas(a["busca"]))
         if nome == "buscar_veiculos":
@@ -210,20 +213,23 @@ class ServicoConector:
         if nome == "listar_ultimos_lancamentos":
             return texto_dos_lancamentos(repositorio.ultimos_lancamentos(_inteiro(a.get("limite"), 10)))
         if nome == "registrar_pagamento":
-            return self._gravar(repositorio.registrar_pagamento, "pagamento", "chat_financeiro", normalizar_pagamento(a, self._hoje()), a)
+            return self._gravar(repositorio.registrar_pagamento, "pagamento", "chat_financeiro", normalizar_pagamento(a, self._hoje()), a,
+                                 solicitado_por)
         if nome == "registrar_despesa":
-            return self._gravar(repositorio.registrar_despesa, "despesa", "chat_financeiro", normalizar_despesa(a, self._hoje()), a)
+            return self._gravar(repositorio.registrar_despesa, "despesa", "chat_financeiro", normalizar_despesa(a, self._hoje()), a,
+                                 solicitado_por)
         if nome == "cadastrar_cliente":
-            return self._gravar(repositorio.cadastrar_cliente, "cliente", "chat_contratos", normalizar_cliente(a), a)
+            return self._gravar(repositorio.cadastrar_cliente, "cliente", "chat_contratos", normalizar_cliente(a), a, solicitado_por)
         if nome == "cadastrar_veiculo":
-            return self._gravar(repositorio.cadastrar_veiculo, "veiculo", "chat_contratos", normalizar_veiculo(a), a)
+            return self._gravar(repositorio.cadastrar_veiculo, "veiculo", "chat_contratos", normalizar_veiculo(a), a, solicitado_por)
         raise ValueError("Ferramenta desconhecida.")
 
     @staticmethod
-    def _gravar(rpc, tipo: str, origem: str, dados: dict, argumentos: dict) -> dict:
+    def _gravar(rpc, tipo: str, origem: str, dados: dict, argumentos: dict, solicitado_por: str | None = None) -> dict:
         """Sem `chave_operacao` do chat, a chave sai dos dados: a mesma proposta repetida não grava duas vezes."""
         chave = str(argumentos.get("chave_operacao") or "").strip() or chave_operacao_padrao(tipo, origem, dados)
-        payload = {"origem": origem, "chave_operacao": chave, "trecho_origem": argumentos.get("trecho_origem"), "dados": dados}
+        payload = {"origem": origem, "chave_operacao": chave, "trecho_origem": argumentos.get("trecho_origem"), "dados": dados,
+                   "solicitado_por": solicitado_por}
         return texto_da_gravacao(rpc(payload))
 
 
