@@ -11,6 +11,17 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 03/12/2026: ferramenta "listar_atrasados" no conector do claude.ai (seção 24 do plano)
+
+Revisão do conector identificou que o Claude só achava uma cobrança em atraso se já soubesse o nome, o CPF parcial ou a
+placa do cliente, e não tinha como ver os encargos (multa e adicional diário) já calculados, tendo que perguntar ou
+calcular por conta própria. Migration `20261203130000_conector_atrasados.sql`: RPC `rpc_conector_atrasados` lista as
+cobranças vencidas e com saldo (mesma regra de `src/domain/encargos.py`), com busca **opcional** por nome, CPF parcial
+e/ou placa (considerando moto vinculada); sem busca, lista todos os atrasados. Nova ferramenta `listar_atrasados` em
+`src/domain/conector_mcp.py`, `src/services/conector.py` e `src/repositories/conector.py`, com testes em
+`tests/test_servico_conector.py` e `tests/test_conector_oauth.py`. Roteiro `supabase/verificar_conector_atrasados.sql`
+(só em dev, termina em ROLLBACK). Falta aplicar a migration no dev e rodar o roteiro lá, depois em produção.
+
 ### 03/12/2026: tela "Pix Cora" de auditoria (fecha a seção 25 do plano, etapa 5)
 
 Tela só de leitura em `/pix-cora` (menu "Gestão e sistema"), restrita ao dono: lista os eventos de
