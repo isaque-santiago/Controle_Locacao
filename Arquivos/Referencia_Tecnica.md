@@ -465,6 +465,8 @@ lançamento automático em até **7 dias** (`rpc_pendencia_desfazer`). As regras
   `cadastrar_cliente` e `cadastrar_veiculo` (gravam, nunca editam nem apagam), além do `ping`. Cada ferramenta valida os argumentos
   (`src/domain/pendencias.py`), chama a RPC do banco (`src/services/conector.py`, `src/repositories/conector.py`) e devolve ao Claude um texto:
   **«Gravado: ...»** ou **«NÃO GRAVADO (motivo): ... Pergunte ao usuário o que falta e tente de novo.»**, que o Claude resolve na conversa.
+  `consultar_cobrancas_abertas` acha a cobrança pela placa de qualquer moto do contrato, a principal ou uma **vinculada**
+  (`contrato_motos`; `rpc_conector_cobrancas_abertas`), e devolve a placa efetivamente encontrada na busca.
   `listar_atrasados` lista as cobranças vencidas e com saldo sem precisar de nome, CPF nem placa (busca opcional), com os encargos (multa e
   adicional diário, mesma regra de `src/domain/encargos.py`) já somados ao saldo (`rpc_conector_atrasados`). O app
   entra no Supabase como o **usuário de serviço do conector** (`SERVICO_CONECTOR_EMAIL` e `SERVICO_CONECTOR_SENHA`; ele só executa as RPCs `rpc_conector_*`

@@ -56,6 +56,7 @@ PAGINAS = (
     Pagina("Documentos", "/documentos"),
     Pagina("Vistorias", "/vistorias"),
     Pagina("Dívidas", "/dividas"),
+    Pagina("Pix Cora", "/pix-cora"),
     Pagina("Relatórios", "/relatorios"),
     Pagina("Configurações", "/configuracoes"),
 )
