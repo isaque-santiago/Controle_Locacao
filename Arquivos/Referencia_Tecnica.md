@@ -464,7 +464,9 @@ lançamento automático em até **7 dias** (`rpc_pendencia_desfazer`). As regras
   `consultar_cobrancas_abertas`, `buscar_veiculos` e `listar_ultimos_lancamentos` (só leitura) e `registrar_pagamento`, `registrar_despesa`,
   `cadastrar_cliente` e `cadastrar_veiculo` (gravam, nunca editam nem apagam), além do `ping`. Cada ferramenta valida os argumentos
   (`src/domain/pendencias.py`), chama a RPC do banco (`src/services/conector.py`, `src/repositories/conector.py`) e devolve ao Claude um texto:
-  **«Gravado: ...»** ou **«NÃO GRAVADO (motivo): ... Pergunte ao usuário o que falta e tente de novo.»**, que o Claude resolve na conversa. O app
+  **«Gravado: ...»** ou **«NÃO GRAVADO (motivo): ... Pergunte ao usuário o que falta e tente de novo.»**, que o Claude resolve na conversa.
+  `consultar_cobrancas_abertas` acha a cobrança pela placa de qualquer moto do contrato, a principal ou uma **vinculada**
+  (`contrato_motos`; `rpc_conector_cobrancas_abertas`), e devolve a placa efetivamente encontrada na busca. O app
   entra no Supabase como o **usuário de serviço do conector** (`SERVICO_CONECTOR_EMAIL` e `SERVICO_CONECTOR_SENHA`; ele só executa as RPCs `rpc_conector_*`
   e fica registrado em `servico_conector`); sem essas variáveis só o `ping` funciona. Erros inesperados nunca vão em detalhe para o chat. As gravações
   descartam o cache de leituras das telas. Criar o usuário: Supabase > Authentication > Users (com «Auto Confirm User»), depois
