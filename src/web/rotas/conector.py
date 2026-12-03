@@ -279,14 +279,17 @@ def _nao_autenticado(request: Request, conector, invalido: bool) -> Response:
     return Response(status_code=401, headers={"WWW-Authenticate": desafio, **_SEM_CACHE})
 
 
-def _executor_seguro(servico):
-    """O executor das ferramentas, que nunca deixa uma falha inesperada virar erro HTTP nem vazar detalhe para o chat."""
+def _executor_seguro(servico, solicitado_por: str | None):
+    """O executor das ferramentas, que nunca deixa uma falha inesperada virar erro HTTP nem vazar detalhe para o chat.
+
+    `solicitado_por` é o `sub` do token já verificado (o usuário dono que autorizou o Claude): a ferramenta do chat
+    nunca o informa nos argumentos, só o servidor o repassa, para o histórico registrar quem pediu a gravação."""
     if servico is None:
         return None
 
     def executar(nome, argumentos):
         try:
-            return servico.executar(nome, argumentos)
+            return servico.executar(nome, argumentos, solicitado_por=solicitado_por)
         except Exception:
             logger.exception("Conector: falha inesperada na ferramenta %s", nome)
             return {"texto": "Não foi possível falar com o sistema agora. Nada foi gravado; tente de novo em instantes.", "erro": True}
@@ -316,7 +319,8 @@ async def mcp(request: Request):
     bearer = autorizacao[7:].strip() if autorizacao.lower().startswith("bearer ") else ""
     if not bearer:
         return _nao_autenticado(request, conector, invalido=False)
-    if not conector.abrir("acc", bearer):
+    carga = conector.abrir("acc", bearer)
+    if not carga:
         _falha(request, "mcp")
         return _nao_autenticado(request, conector, invalido=True)
     try:
@@ -326,7 +330,7 @@ async def mcp(request: Request):
     mensagens = corpo if isinstance(corpo, list) else [corpo]
     if not mensagens or len(mensagens) > 20:
         return JSONResponse({"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Lote inválido."}}, status_code=400)
-    executar = _executor_seguro(request.app.state.conector_servico)
+    executar = _executor_seguro(request.app.state.conector_servico, carga.get("sub"))
     respostas = []
     for m in mensagens:
         resposta = await run_in_threadpool(responder, m, executar)  # as ferramentas falam com o banco (chamadas síncronas)
