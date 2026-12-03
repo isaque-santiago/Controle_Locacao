@@ -100,8 +100,8 @@ class TestMcp:
     def test_ferramentas_do_chat_so_criam_e_consultam(self):
         r = responder(self._req("tools/list"))
         nomes = [f["name"] for f in r["result"]["tools"]]
-        assert nomes == ["ping", "consultar_cobrancas_abertas", "buscar_veiculos", "registrar_pagamento", "registrar_despesa",
-                         "cadastrar_cliente", "cadastrar_veiculo", "entregar_lote_historico", "resumo_do_historico",
+        assert nomes == ["ping", "consultar_cobrancas_abertas", "buscar_veiculos", "listar_atrasados", "registrar_pagamento",
+                         "registrar_despesa", "cadastrar_cliente", "cadastrar_veiculo", "entregar_lote_historico", "resumo_do_historico",
                          "listar_historico_a_conferir", "listar_ultimos_lancamentos"]
         for nome in nomes:  # nenhuma ferramenta edita, apaga ou aprova
             assert not any(p in nome for p in ("apagar", "excluir", "editar", "aprovar", "desfazer", "atualizar", "remover"))
