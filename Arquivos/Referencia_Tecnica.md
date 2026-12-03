@@ -417,6 +417,30 @@ Migration `20261109120000_portal_eventos_senha.sql` (compatível com a versão a
 - O registro é o melhor possível: se falhar, a senha já trocada continua valendo e o erro só vai para o log. Senha recusada pelo Supabase não registra nada.
 - O texto ao locatário diz que a senha foi alterada e pede que avise o dono se não foi ele (a nova senha nunca vai na mensagem). Acesso novo continua sendo avisado a partir da criação do login. Só o dono lê `portal_eventos`. Roteiro: `supabase/verificar_portal_eventos_senha.sql` (só em dev, termina em ROLLBACK).
 
+## Cobrança Pix: verificação pelo Cora
+
+Desenho e decisões: seção 25 de [Projeto_Locação.md](Projeto_Locação.md). O Pix é **estático**, na chave do Alisson
+(`WHATSAPP_PIX`); o Cora só confirma que um Pix daquela chave chegou, por **consulta periódica ao extrato**, não
+por webhook.
+
+- **Casamento e alocação** (`src/domain/pix_cora.py`, puro): casa CPF + nome do pagador com um `clientes` ativo e
+  aloca o valor contra as cobranças abertas dele, a mais antiga primeiro, inclusive em parte. O que não fecha com
+  nenhuma cobrança aqui é **ignorado**, sem pendência (a chave é compartilhada com outros negócios do Alisson).
+- **Leitura do extrato** (`src/domain/extrato_cora.py`) e **cliente HTTP do Cora** (`src/services/cora.py`, mTLS).
+- **Orquestração** (`src/services/pix_cora_verificacao.py`) e script agendado (`python -m src.consultar_pix_cora`,
+  tarefa `verificacao-pix-cora` no Coolify, a cada 10 min).
+- **Banco** (migration `20261202130000_pix_cora.sql`): `servico_cora`/`is_servico_cora()` (usuário de serviço sem
+  acesso a tabela nenhuma); `eventos_pix_cora` (auditoria e idempotência por `cora_entry_id`; RLS `dono_le`: só o
+  dono lê a tabela direto, sem RPC); `rpc_cora_dados` (leitura para o script casar e alocar em Python);
+  `rpc_cora_registrar_evento` (grava o evento e dá baixa — um `pagamentos` por alocação — numa transação só);
+  `rpc_cora_registrar_rodada` (checkpoint da rodada).
+- **Tela "Pix Cora"** (menu Gestão e sistema, `/pix-cora`, só o dono): auditoria só de leitura dos eventos, no
+  mesmo padrão de listagem da tela Mensagens — filtro por situação (baixado, baixado em parte, ignorado),
+  paginação, pagador (nome e CPF mascarado), cliente identificado (ou "Não identificado") e as cobranças que
+  receberam baixa (número, vencimento e valor). Página -> `src/services/pix_cora_painel.py` ->
+  `src/repositories/pix_cora.py` -> `src/domain/pix_cora_painel.py`; sem RPC nova (a RLS `dono_le` já permite a
+  leitura direta da tabela).
+
 ## Backup manual
 
 - **Backup completo (17/11/2026).** O backup manual passou de 15 para 29 tabelas (32 desde 25/11/2026, com a caixa do histórico dos chats): além das originais, traz `despesas`, `multas_transito`, `dividas`, `dividas_vencimentos`, `pagamentos_divida`, `movimentos_socio`, `contas`, `fornecedores`, `contrato_motos`, `documento_comprovantes`, `importacoes_lote`, `whatsapp_grupos`, `pedidos_senha_portal` e `portal_eventos`. Ficam de fora só `administradores`, `servico_mensagens` (nem o dono as lê) e a fila `mensagens_whatsapp*`. Antes, conferir multas, despesas e dívidas contra planilha ou chats não era possível. O ZIP agora tem mais dados pessoais e financeiros: guarde-o em local privado.
