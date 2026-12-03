@@ -6,6 +6,7 @@ argumentos com as regras de `src/domain/pendencias.py`, chama a RPC e devolve um
 motivo, para ele perguntar ao usuário na conversa e tentar de novo. Erros inesperados nunca vão em detalhe para o chat."""
 
 import logging
+from decimal import Decimal
 from threading import Lock
 from time import time
 
@@ -71,6 +72,19 @@ def texto_dos_veiculos(linhas: list[dict]) -> dict:
     if not linhas:
         return _resposta("Nenhum veículo combina com a busca.")
     return _resposta("\n".join(f"- moto_id={v['moto_id']} | {v['placa']} | {v['descricao']} | {v['status']}" for v in linhas))
+
+
+def texto_dos_atrasados(linhas: list[dict]) -> dict:
+    """Cobranças em atraso, com os encargos (multa + adicional diário) já somados ao saldo."""
+    if not linhas:
+        return _resposta("Nenhuma cobrança em atraso.")
+    itens = [
+        f"- cobranca_id={c['cobranca_id']} | {c['cliente_nome']} (CPF final {c['cpf_final']}) | placa {c['placa']} | "
+        f"vencimento {formatar_data(c['vencimento'])} | {c['dias_atraso']} dia(s) de atraso | saldo {formatar_moeda(Decimal(c['saldo']))} | "
+        f"encargos até hoje {formatar_moeda(Decimal(c['encargos']))} | total com encargos {formatar_moeda(Decimal(c['total']))}"
+        for c in linhas
+    ]
+    return _resposta(f"{len(linhas)} cobrança(s) em atraso:\n" + "\n".join(itens))
 
 
 def texto_dos_lancamentos(linhas: list[dict]) -> dict:
@@ -184,6 +198,8 @@ class ServicoConector:
             return texto_das_cobrancas(repositorio.cobrancas_abertas(a["busca"]))
         if nome == "buscar_veiculos":
             return texto_dos_veiculos(repositorio.veiculos(a["busca"]))
+        if nome == "listar_atrasados":
+            return texto_dos_atrasados(repositorio.atrasados(a.get("busca") or None, _inteiro(a.get("limite"), 30)))
         if nome == "entregar_lote_historico":
             return texto_do_lote(repositorio.entregar_lote_historico(normalizar_lote(a, self._hoje())))
         if nome == "resumo_do_historico":

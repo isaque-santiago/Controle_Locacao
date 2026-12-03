@@ -172,10 +172,29 @@ class TestDemaisFerramentas:
         assert "mais de um cliente" not in com_um["texto"]
 
     def test_listas_vazias(self, servico):
-        with patch(f"{REPO}.cobrancas_abertas", return_value=[]), patch(f"{REPO}.veiculos", return_value=[]), patch(f"{REPO}.ultimos_lancamentos", return_value=[]):
+        with patch(f"{REPO}.cobrancas_abertas", return_value=[]), patch(f"{REPO}.veiculos", return_value=[]), \
+             patch(f"{REPO}.ultimos_lancamentos", return_value=[]), patch(f"{REPO}.atrasados", return_value=[]):
             assert "Nenhuma cobrança" in servico.executar("consultar_cobrancas_abertas", {"busca": "x"})["texto"]
             assert "Nenhum veículo" in servico.executar("buscar_veiculos", {"busca": "x"})["texto"]
             assert "ainda não gravou" in servico.executar("listar_ultimos_lancamentos", {})["texto"]
+            assert "Nenhuma cobrança em atraso" in servico.executar("listar_atrasados", {})["texto"]
+
+    def test_atrasados_em_texto_com_encargos(self, servico):
+        linhas = [
+            {"cobranca_id": "c1", "cliente_nome": "Edite Testeatraso", "cpf_final": "0233", "placa": "ATR1A11",
+             "vencimento": "2026-11-21", "dias_atraso": 3, "saldo": "275.00", "multa": "15.00", "adicional_diario": "21.00",
+             "encargos": "36.00", "total": "311.00"},
+        ]
+        with patch(f"{REPO}.atrasados", return_value=linhas) as rpc:
+            r = servico.executar("listar_atrasados", {"busca": "Edite", "limite": 5})
+        assert rpc.call_args.args == ("Edite", 5) and r["erro"] is False
+        assert "3 dia(s) de atraso" in r["texto"] and "saldo R$ 275,00" in r["texto"]
+        assert "encargos até hoje R$ 36,00" in r["texto"] and "total com encargos R$ 311,00" in r["texto"]
+
+    def test_atrasados_sem_busca_lista_todos(self, servico):
+        with patch(f"{REPO}.atrasados", return_value=[]) as rpc:
+            servico.executar("listar_atrasados", {})
+        assert rpc.call_args.args == (None, 30)
 
     def test_ultimos_lancamentos(self, servico):
         linhas = [{"resumo": "Pagamento X", "status": "desfeita", "decisao_automatica": True, "criado_em": "2026-11-24T15:30:00+00:00"},
