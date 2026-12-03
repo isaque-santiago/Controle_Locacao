@@ -11,6 +11,16 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 03/12/2026: CI espera o lock do dpkg antes de cada tentativa de instalar o navegador
+
+Os PRs #254, #257 e #259 (ferramentas do conector) tiveram o job `navegador-login` falhando de forma instável, sempre no
+mesmo ponto: `E: Could not get lock /var/lib/dpkg/lock-frontend. It is held by process ... (apt-get)`. O workflow já esperava
+esse lock soltar, mas só uma vez, antes da primeira tentativa de `playwright install --with-deps`; se o lock voltasse a ser
+tomado entre uma tentativa e a seguinte (por outro processo do runner, como uma atualização automática de pacotes), as
+tentativas 2 e 3 bateriam nele de novo sem esperar — como aconteceu nos três PRs, com as 3 tentativas se esgotando em menos de
+5 segundos. `.github/workflows/ci.yml` passou a esperar o lock (até 2 min) antes de **cada** tentativa, nos dois jobs que
+instalam o navegador (`navegador-login` e `navegador-autenticado`), com uma pausa de 15s entre tentativas falhas.
+
 ### 03/12/2026: tela "Lançamentos do chat" e alerta no Dashboard (seção 24 do plano)
 
 Revisão do conector identificou que o dono só via o que o chat gravava direto (pagamento, despesa, cliente, veículo) abrindo o
