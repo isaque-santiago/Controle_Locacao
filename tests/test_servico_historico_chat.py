@@ -34,6 +34,15 @@ class TestAAplicar:
             servico.a_aplicar("chat_financeiro")
         repo.conferencia.assert_called_once_with("chat_financeiro")
 
+    def test_acrescenta_rotulos_para_a_tela(self):
+        with patch(REPO) as repo:
+            repo.conferencia.return_value = {"linhas": [_linha(tipo="cliente", situacao="diverge", data="2026-10-05")]}
+            resultado = servico.a_aplicar()
+        assert len(resultado) == 1
+        linha = resultado[0]
+        assert linha["fonte_nome"] == "Acompanhamento Financeiro" and linha["tipo_nome"] == "Cliente" and linha["situacao_nome"] == "Diverge"
+        assert linha["data_br"] == "05/10/2026"
+
 
 class TestAplicar:
     def test_sem_ajuste_chama_a_rpc_com_none(self):
