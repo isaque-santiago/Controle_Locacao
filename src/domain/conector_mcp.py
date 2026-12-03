@@ -47,6 +47,16 @@ FERRAMENTAS = (
         "inputSchema": _objeto({"busca": {"type": "string", "description": "Placa ou parte do modelo."}}, ("busca",)), "annotations": _LEITURA,
     },
     {
+        "name": "listar_atrasados", "title": "Listar cobranças em atraso",
+        "description": "Lista as cobranças vencidas e com saldo, com os dias de atraso e os encargos (multa e adicional diário) já calculados até "
+                       "hoje, somados ao saldo. Não precisa de nome, CPF nem placa: sem busca, lista todos os atrasados. Use para responder "
+                       "'quem está atrasado?' ou para saber o valor total que um cliente deve hoje, sem calcular os encargos por conta própria.",
+        "inputSchema": _objeto({
+            "busca": {"type": "string", "description": "Opcional. Nome, CPF parcial e/ou placa para filtrar; sem isso, lista todos os atrasados."},
+            "limite": {"type": "integer", "description": "Quantos listar (1 a 50). Padrão: 30."},
+        }), "annotations": _LEITURA,
+    },
+    {
         "name": "registrar_pagamento", "title": "Registrar pagamento",
         "description": "Registra o pagamento de uma cobrança, de qualquer valor. Grava na hora se a cobrança foi identificada, o valor é igual ao "
                        "saldo, não há pagamento igual e a data não é futura. Pagamento parcial, valor acima do saldo e cobrança paga ou cancelada "

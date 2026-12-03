@@ -35,6 +35,29 @@ em vez de o `entregar_lote_historico` gravar direto (o que pularia a comparaçã
 - `pytest` com 2877 testes verdes (suíte completa, antes desta entrada ser escrita). Falta: aplicar a migration no banco de
   desenvolvimento e testar o fluxo "Listar/Aplicar" contra dados reais do rascunho; abrir o PR.
 
+### 03/12/2026: ferramenta "listar_atrasados" no conector do claude.ai (seção 24 do plano)
+
+Revisão do conector identificou que o Claude só achava uma cobrança em atraso se já soubesse o nome, o CPF parcial ou a
+placa do cliente, e não tinha como ver os encargos (multa e adicional diário) já calculados, tendo que perguntar ou
+calcular por conta própria. Migration `20261203130000_conector_atrasados.sql`: RPC `rpc_conector_atrasados` lista as
+cobranças vencidas e com saldo (mesma regra de `src/domain/encargos.py`), com busca **opcional** por nome, CPF parcial
+e/ou placa (considerando moto vinculada); sem busca, lista todos os atrasados. Nova ferramenta `listar_atrasados` em
+`src/domain/conector_mcp.py`, `src/services/conector.py` e `src/repositories/conector.py`, com testes em
+`tests/test_servico_conector.py` e `tests/test_conector_oauth.py`. Roteiro `supabase/verificar_conector_atrasados.sql`
+(só em dev, termina em ROLLBACK). Falta aplicar a migration no dev e rodar o roteiro lá, depois em produção.
+
+### 03/12/2026: conector do claude.ai acha cobrança pela placa de moto vinculada (seção 24 do plano)
+
+Revisão do conector identificou que `rpc_conector_cobrancas_abertas` só casava a placa com a moto **principal** do contrato
+(`contratos.moto_id`); a placa de uma moto **vinculada** (`contrato_motos`, ex.: Plano Conquista com duas motos) não achava a
+cobrança na ferramenta `consultar_cobrancas_abertas`. Migration `20261203120000_conector_busca_placa_vinculada.sql` recria a RPC
+com o mesmo padrão já usado nas RPCs do WhatsApp (moto principal OU vinculada); a placa devolvida passa a ser a que de fato casou
+com a busca. Roteiro `supabase/verificar_conector_busca_placa_vinculada.sql` (só em dev, termina em ROLLBACK): cobre placa
+principal, placa vinculada, busca por nome, por CPF parcial e placa inexistente. Falta aplicar a migration no dev e rodar o
+roteiro lá, depois em produção. Mais quatro lacunas do conector identificadas na mesma revisão (planejadas e aprovadas pelo
+dono em 03/12/2026, cada uma em sua própria branch/PR): consultas de atrasados/encargos, registrar quem pediu cada gravação,
+tela "Lançamentos do chat" com o alerta do Dashboard, e revogação de token por pessoa.
+
 ### 03/12/2026: tela "Pix Cora" de auditoria (fecha a seção 25 do plano, etapa 5)
 
 Tela só de leitura em `/pix-cora` (menu "Gestão e sistema"), restrita ao dono: lista os eventos de
