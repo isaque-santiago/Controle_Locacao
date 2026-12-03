@@ -263,6 +263,11 @@ def configuracoes_salvas(alterados):
     return _toast("Configurações salvas: " + ", ".join(alterados) + ".")
 
 
+def historico_aplicado(resumo):
+    """`Aplicado: Despesa ... .` depois de gravar um registro do histórico no financeiro."""
+    return _toast(f"Aplicado: {resumo}.")
+
+
 # ------------------------------------------------------------------- portal --
 
 

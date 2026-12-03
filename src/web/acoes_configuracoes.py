@@ -1,6 +1,6 @@
 """Fronteira de escrita da página Configurações."""
 
-from src.services import arquivos_orfaos, configuracoes, portal_locatario
+from src.services import arquivos_orfaos, configuracoes, historico_chat, portal_locatario
 
 
 def atualizar(dados):
@@ -16,3 +16,8 @@ def apagar_arquivos_orfaos():
 def padronizar_acessos_locatarios():
     """Redefine e-mail e senha de todos os acessos de locatário para o padrão. Devolve {total, itens, falhas}."""
     return portal_locatario.padronizar_todos_acessos()
+
+
+def aplicar_historico(historico_id, ajustes_texto):
+    """Aplica um registro do rascunho do histórico no financeiro (RPC `rpc_historico_aplicar`). Devolve {resumo, ...}."""
+    return historico_chat.aplicar(historico_id, ajustes_texto)

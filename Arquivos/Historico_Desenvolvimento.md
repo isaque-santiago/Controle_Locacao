@@ -22,6 +22,30 @@ testes em `tests/test_lancamentos_chat.py`; repositório, serviço e as camadas 
 seguem o padrão das demais telas. O Dashboard (aba Hoje) ganhou um item de atenção «N lançamentos do chat» quando há algum nos
 últimos 7 dias, levando direto para a tela.
 
+### 03/12/2026: aplicar o histórico dos chats direto no financeiro (revisão da seção 24.9 do plano)
+
+O dono pediu para trocar a carga SQL manual (sessão de sincronização externa) por algo que grave de verdade no financeiro, para os
+dados do histórico entregue pelos chats ficarem fáceis de consultar. Decisão (seção 24.9.2 do plano): manter a caixa de rascunho e a
+comparação automática (`ja_existe`/`nova`/`diverge`) como estão, e acrescentar uma RPC de aplicar, acionada pelo dono na própria tela,
+em vez de o `entregar_lote_historico` gravar direto (o que pularia a comparação).
+
+- **Migration `20261203120000_aplicar_historico.sql`:** `rpc_historico_aplicar(id, ajustes)`, só dono, transação única por registro.
+  Reaproveita as RPCs de negócio existentes: cliente e veículo (mesma validação de `rpc_conector_cadastrar_cliente`/`veiculo`), contrato
+  (`rpc_criar_contrato`, com cliente e veículo já resolvidos), pagamento (resolve uma cobrança **aberta** do contrato do cliente numa
+  janela de datas; sem achar, recusa) e despesa (mesma validação da gravação direta do chat, sem o teto de R$ 5.000,00, que só vale
+  para a gravação automática). Multa, dívida, movimento de sócio e "outro" não são suportados (sem RPC de negócio para eles ainda). Um
+  registro `diverge` só aplica com `ajustes`; sem ajuste, a RPC recusa. `pendencias_lancamento` ganhou o tipo `'contrato'` e a coluna
+  `historico_registro_id`, para dar um rastro único à aplicação (`decisao_automatica = false`).
+- **Domínio:** `normalizar_ajustes` e `TIPOS_APLICAVEIS` em `src/domain/historico_chat.py`, com testes.
+- **Tela:** Configurações > «Histórico dos chats» ganhou o botão «Listar o que falta aplicar» (nova/diverge, tipos aplicáveis) e,
+  por linha, o botão «Aplicar» com um campo de ajuste (JSON) só nos registros que divergem. Rotas `POST
+  /configuracoes/historico-chats/listar` e `/aplicar`, com testes de rota.
+- **`Arquivos/dados/Sincronizacao_Chats.md` foi retirado** (decisão explícita do dono: não ficou nem como alternativa para casos
+  complexos). Um caso que a RPC recusar — contrato antigo já encerrado, saldo anterior sem cobrança correspondente — fica como
+  pendência para o app ganhar, no futuro, a regra que falta, sem caminho de SQL manual.
+- `pytest` com 2877 testes verdes (suíte completa, antes desta entrada ser escrita). Falta: aplicar a migration no banco de
+  desenvolvimento e testar o fluxo "Listar/Aplicar" contra dados reais do rascunho; abrir o PR.
+
 ### 03/12/2026: conector do claude.ai registra quem pediu cada gravação (seção 24 do plano)
 
 Revisão do conector identificou que o token OAuth já carrega o `sub` (o administrador que autorizou o Claude), mas esse

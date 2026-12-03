@@ -4,6 +4,15 @@ Protocolo de trabalho para que uma **sessão dedicada do Claude Code** leia os d
 compare o que está neles com o sistema e, **quando o dono pedir**, atualize o sistema. Desenho de 17/11/2026 (item 7 da seção 23 do
 [plano](../Projeto_Locação.md)). Nada aqui roda sozinho: é um procedimento, não uma funcionalidade do app.
 
+**Retirado em 03/12/2026 (revisão da seção 24.9 do plano): este protocolo deixou de ser usado.** Decisão do dono: a sincronização por
+SQL manual — tanto a carga aprovada do rascunho do histórico (seções 12 e 13) quanto a leitura das pastas compartilhadas comparada a
+um backup (seções 1 a 11) — **não continua nem como alternativa para casos complexos**. O dono decide e aplica cada registro `nova`
+ou `diverge` do rascunho direto na tela (Configurações > «Histórico dos chats» > «Listar o que falta aplicar»), que grava pelas RPCs
+de negócio do sistema (`rpc_historico_aplicar`; ver `Arquivos/Referencia_Tecnica.md`). Um caso que essa RPC recusar (por exemplo, um
+contrato antigo já encerrado ou um saldo anterior sem cobrança correspondente) **não tem mais um caminho de SQL manual**: fica
+registrado como pendência para o app ganhar, no futuro, a regra que falta — não é feito por fora. O resto deste documento segue abaixo
+só como **registro histórico** de como a sincronização era feita antes desta mudança.
+
 ## 1. Decisões do dono (17/11/2026)
 
 1. Os dois chats **continuam sendo usados**. O sistema não os substitui; ele se atualiza a partir deles.
@@ -135,9 +144,10 @@ Contratos não guardava a data das mensagens antes de 02/11). O histórico antig
 **A planilha de conferência é do sistema.** Em Configurações > «Histórico dos chats» > «Baixar a conferência (xlsx)»: Resumo (períodos, buracos e contagens), Conferência (um registro por
 linha, com id, motivo da comparação, trecho do chat e a coluna **Decisão**: Aplicar, Ignorar, Corrigir ou Perguntar ao dono) e Lotes. O id de cada linha liga a sua decisão ao registro.
 
-**Depois:** conferir com o dono os buracos e as contagens; o que for novo ou divergente entra por uma carga SQL gerada numa sessão de sincronização (dev antes de
-produção, backup antes, transação única e SQL para desfazer), marcando os registros como `aplicada`. O backup passa a trazer `historico_chat_lotes` e
-`historico_chat_registros`, para essa sessão comparar sem acessar o banco.
+**Depois (retirado em 03/12/2026):** conferir com o dono os buracos e as contagens; o que fosse novo ou divergente entrava por uma carga SQL gerada numa
+sessão de sincronização (dev antes de produção, backup antes, transação única e SQL para desfazer), marcando os registros como `aplicada`. **Isso não é
+mais o caminho:** o dono aplica cada registro direto na tela, pela RPC `rpc_historico_aplicar` (ver a nota no topo deste documento e
+`Arquivos/Referencia_Tecnica.md`). O backup continua trazendo `historico_chat_lotes` e `historico_chat_registros`.
 
 ## 13. Histórico antigo pela exportação oficial do claude.ai (25/11/2026)
 

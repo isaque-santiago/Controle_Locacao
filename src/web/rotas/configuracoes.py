@@ -75,6 +75,52 @@ async def planilha_historico(_: Sessao = Depends(exigir_dono)):
                     headers={"Content-Disposition": f'attachment; filename="historico-chats-{hoje_br().isoformat()}.xlsx"'})
 
 
+def _listar_historico_a_aplicar(request):
+    """Mesma página, com a lista do que falta aplicar (nova/diverge, nos tipos que a ferramenta sabe gravar)."""
+    config = dados_configuracoes.obter()
+    contexto = _contexto(config, formulario.valores_iniciais(config))
+    try:
+        contexto["historico_a_aplicar"] = dados_configuracoes.historico_a_aplicar()
+        status = 200
+    except HTTPException:
+        raise
+    except Exception as erro:
+        falha = classificacao.classificar_erro(erro)
+        if falha.categoria == classificacao.SESSAO_EXPIRADA:
+            raise
+        logger.exception("Falha ao listar o histórico a aplicar")
+        contexto["historico_erro"], status = falha.mensagem, (503 if falha.recuperavel else 500)
+    return renderizar(request, _PAGINA, contexto, status=status)
+
+
+@router.post("/configuracoes/historico-chats/listar", dependencies=[Depends(validar_csrf)])
+async def listar_historico_a_aplicar(request: Request, _: Sessao = Depends(exigir_dono)):
+    return await run_in_threadpool(_listar_historico_a_aplicar, request)
+
+
+def _aplicar_historico(request, sessao, historico_id, ajustes_texto):
+    """Aplica um registro do rascunho no financeiro. Fica sempre na mesma seção da página, com sucesso ou erro."""
+    try:
+        resultado = acoes_configuracoes.aplicar_historico(historico_id, ajustes_texto)
+    except ValueError as erro:
+        return _concluir(request, sessao, "/configuracoes#cfg-historico", tipo="erro", texto=str(erro))
+    except HTTPException:
+        raise
+    except Exception as erro:
+        falha = classificacao.classificar_erro(erro)
+        if falha.categoria == classificacao.SESSAO_EXPIRADA:
+            raise
+        logger.exception("Falha ao aplicar o registro %s do histórico", historico_id)
+        return _concluir(request, sessao, "/configuracoes#cfg-historico", tipo="erro", texto=falha.mensagem)
+    return _concluir(request, sessao, "/configuracoes#cfg-historico", mensagens.historico_aplicado(resultado["resumo"]))
+
+
+@router.post("/configuracoes/historico-chats/aplicar", dependencies=[Depends(validar_csrf)])
+async def aplicar_historico(request: Request, sessao: Sessao = Depends(exigir_dono)):
+    entrada = await _entrada(request)
+    return await run_in_threadpool(_aplicar_historico, request, sessao, entrada.get("historico_id"), entrada.get("ajustes"))
+
+
 def _procurar_orfaos(request):
     """Mesma página, com a lista dos arquivos órfãos para o dono conferir (formulário comum: funciona sem JavaScript)."""
     config = dados_configuracoes.obter()

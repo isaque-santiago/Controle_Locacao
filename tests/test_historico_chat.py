@@ -7,6 +7,7 @@ import pytest
 from src.domain.historico_chat import (
     MAXIMO_REGISTROS_POR_LOTE,
     lacunas,
+    normalizar_ajustes,
     normalizar_dados,
     normalizar_lote,
     normalizar_registro,
@@ -48,6 +49,30 @@ class TestNormalizarDados:
 
     def test_texto_longo_e_cortado(self):
         assert len(normalizar_dados({"descricao": "x" * 500})["descricao"]) == 200
+
+
+class TestNormalizarAjustes:
+    @pytest.mark.parametrize("bruto", [None, "", "   "])
+    def test_vazio_devolve_none(self, bruto):
+        assert normalizar_ajustes(bruto) is None
+
+    def test_aceita_dict_direto(self):
+        assert normalizar_ajustes({"valor": "150.00"}) == {"valor": "150.00"}
+
+    def test_aceita_json_em_texto(self):
+        assert normalizar_ajustes('{"valor": "150.00", "placa": "abc-1d23"}') == {"valor": "150.00", "placa": "ABC1D23"}
+
+    def test_json_invalido(self):
+        with pytest.raises(ValueError, match="JSON de objeto"):
+            normalizar_ajustes("{valor: 150}")
+
+    def test_json_nao_objeto_ou_vazio(self):
+        assert normalizar_ajustes("[]") is None
+        assert normalizar_ajustes("{}") is None
+
+    def test_mesmas_validacoes_de_normalizar_dados(self):
+        with pytest.raises(ValueError, match="placa inválida"):
+            normalizar_ajustes({"placa": "123"})
 
 
 class TestCamposDaVersao2:

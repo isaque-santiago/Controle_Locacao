@@ -1338,7 +1338,7 @@ O dono achou a fila de aprovação trabalhosa (aprovar no chat e de novo no app)
 
 **Pedido do dono:** os chats «Locadora - Acompanhamento Financeiro» e «Contratos Locadora» entregarem o **histórico completo, desde o início**, para os dados serem verificados e incluídos no sistema, que ainda tem lacunas e dados incompletos.
 
-**Decisão:** uma **caixa de rascunho com conferência** (e não gravação direta). O Claude de cada chat tem o histórico no próprio contexto: ele o extrai e o entrega em lotes pelo conector, o que contorna o link de compartilhamento que exige login. **Nada entra no financeiro**; o dono confere e a carga continua aprovada por ele (sessão de sincronização, dev antes de produção, ver [Sincronizacao_Chats.md](dados/Sincronizacao_Chats.md)).
+**Decisão:** uma **caixa de rascunho com conferência** (e não gravação direta). O Claude de cada chat tem o histórico no próprio contexto: ele o extrai e o entrega em lotes pelo conector, o que contorna o link de compartilhamento que exige login. **Nada entra no financeiro** até o dono conferir; a partir de 03/12/2026 (seção 24.9.2) o dono aplica cada registro conferido direto na tela do app, sem carga SQL.
 
 **Como funciona:**
 - Ferramentas: `entregar_lote_historico` (até 50 registros por vez; cada registro com tipo, data, dados e o **trecho do chat** que o originou; cada lote declara o **período que cobre**), `resumo_do_historico` (lotes, períodos, **buracos** entre eles e contagens por tipo e situação) e `listar_historico_a_conferir` (só novos e divergentes, sem trecho nem CPF inteiro).
@@ -1350,7 +1350,7 @@ O dono achou a fila de aprovação trabalhosa (aprovar no chat e de novo no app)
 **Etapas:**
 1. **Caixa e conferência (código entregue em 25/11/2026 na branch `feat/historico-chats`; falta aplicar a migration no dev e rodar o roteiro lá, depois em produção, e remover e adicionar o conector no claude.ai).** *Aceite:* o chat entrega um lote, o resumo mostra o período e os buracos, e os registros aparecem como já existe, nova ou diverge.
 2. **Entregar o histórico** dos dois chats, lote a lote, e conferir as contagens com o dono.
-3. **Aplicar** o que for novo ou divergente por carga SQL aprovada (sessão de sincronização), marcando os registros como `aplicada`. Contratos, saldo anterior e pagamentos antigos exigem desenho próprio.
+3. **Aplicar** o que for novo ou divergente: desde 03/12/2026 (seção 24.9.2), direto na tela do app, sem carga SQL. Contratos antigos já encerrados e saldo anterior sem cobrança correspondente continuam exigindo desenho próprio (a ferramenta recusa; ver 24.9.2).
 
 #### 24.9.1 Versão 2 (25/11/2026), depois da primeira entrega real
 
@@ -1361,6 +1361,32 @@ Os dois chats entregaram (Contratos: 123 registros em 7 lotes; Financeiro: 131 r
 - **Pedido v2** para os chats ([Sincronizacao_Chats.md](dados/Sincronizacao_Chats.md), seção 12): não montar planilha, dividir pagamento composto, marcar estimativas e inferências, não inventar o que o chat só tem em resumo.
 - **Código:** branch `feat/historico-v2` (migration `20261125130000`, ferramentas, planilha do app e script da exportação). Falta aplicar a migration no dev e em produção, ligar o conector de novo e pedir os lotes pelo pedido v2.
 - **Decisões do dono ainda abertas, apontadas pelos chats:** os 58 contratos antigos entram ou não; Alfredo (TIA1B71 no chat, RID4D62 na planilha); Leonardo (PSG0C86 ou HYF1F47); placa do Erivaldo (deduzida); possíveis duplicados do Cícero Anderson (R$ 67); pagamentos de seguros e de Cabeça, Jhonatan e Otávio sem valor.
+
+#### 24.9.2 Aplicar direto na tela, sem carga SQL (decisão do dono, 03/12/2026)
+
+**Pedido do dono:** a carga manual (sessão de sincronização externa, SQL colado à mão) é lenta e deixa o que foi aprovado invisível no
+financeiro até alguém rodar o SQL. Ele quer gravar os dados do histórico de verdade, para ficarem fáceis de consultar.
+
+**Decisão:** manter a caixa de rascunho e a comparação automática (`ja_existe`/`nova`/`diverge`) como estão — não foi escolhida a
+alternativa de o próprio `entregar_lote_historico` gravar direto, que pularia essa comparação. Em vez disso, uma nova RPC,
+`rpc_historico_aplicar(id, ajustes)`, aplicada **dentro do app** (Configurações > «Histórico dos chats»), grava cada registro
+`nova`/`diverge` reaproveitando as RPCs de negócio já existentes (nunca `insert` fora de RPC): `rpc_conector_cadastrar_cliente`/`veiculo`
+(mesma validação), `rpc_criar_contrato` (cliente e veículo já aplicados/cadastrados) e, para pagamento/despesa, a mesma validação da
+gravação direta do chat (seção 24.7b), sem o teto de R$ 5.000,00 da despesa (aqui é decisão do dono, não automática). Um registro
+`diverge` só aplica com `ajustes` (o dado corrigido, digitado na tela). Pagamento resolve uma **cobrança aberta** do contrato do cliente
+dentro de uma janela de datas; sem achar, recusa — não cria cobrança nova. Cada aplicação grava uma linha em `pendencias_lancamento`
+(`decisao_automatica = false`, coluna nova `historico_registro_id`) e marca o registro como `aplicada`: o mesmo rastro da gravação
+automática do chat e das pendências manuais.
+
+**A "sessão de sincronização" externa deixa de existir, mesmo para casos complexos** (decisão explícita do dono: não ficou como
+alternativa). Multa, dívida, movimento de sócio e "outro" não são suportados por `rpc_historico_aplicar` (não há RPC de negócio para
+eles ainda) e um contrato antigo já encerrado ou um saldo anterior sem cobrança correspondente também não têm caminho de SQL manual:
+ficam como pendência para o app ganhar, no futuro, a regra que falta. `Arquivos/dados/Sincronizacao_Chats.md` foi marcado como
+retirado (fica só como registro histórico do procedimento anterior).
+
+*Aceite:* um registro `nova` de cliente/veículo/despesa se aplica direto da tela e aparece em `pendencias_lancamento` e como
+`aplicada`; um `diverge` recusa aplicar sem ajuste e aceita com ajuste; um pagamento sem cobrança aberta correspondente recusa com o
+motivo, sem gravar nada; nenhum caminho usa `insert` direto fora de RPC. Migration `20261203120000_aplicar_historico.sql`.
 
 ### 24.8 Pendências de esclarecimento
 

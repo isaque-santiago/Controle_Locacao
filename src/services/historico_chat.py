@@ -8,10 +8,12 @@ from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 
 from src.domain.formatadores import formatar_data
+from src.domain.historico_chat import TIPOS_APLICAVEIS, normalizar_ajustes
 from src.domain.historico_planilha import (
     COLUNAS,
     COLUNA_DA_DECISAO,
     DECISOES,
+    NOME_DA_FONTE,
     ROTULO_DA_SITUACAO,
     ROTULO_DO_TIPO,
     linha_da_planilha,
@@ -106,3 +108,21 @@ def planilha_de_conferencia(fonte: str | None = None) -> bytes:
     conferencia = repositorio.conferencia(fonte)
     lotes = [x for x in repositorio.lotes() if fonte is None or x["fonte"] == fonte]
     return montar_planilha(conferencia, lotes)
+
+
+def _com_rotulos(linha: dict) -> dict:
+    return {**linha, "fonte_nome": NOME_DA_FONTE.get(linha["fonte"], linha["fonte"]), "tipo_nome": ROTULO_DO_TIPO.get(linha["tipo"], linha["tipo"]),
+            "situacao_nome": ROTULO_DA_SITUACAO.get(linha["situacao"], linha["situacao"]), "data_br": formatar_data(linha["data"]) if linha.get("data") else None}
+
+
+def a_aplicar(fonte: str | None = None) -> list[dict]:
+    """Registros `nova` ou `diverge`, dos tipos que a ferramenta sabe aplicar (`TIPOS_APLICAVEIS`), para a tela de conferência."""
+    linhas = repositorio.conferencia(fonte).get("linhas") or []
+    candidatos = [x for x in linhas if x["situacao"] in ("nova", "diverge") and x["tipo"] in TIPOS_APLICAVEIS]
+    return [_com_rotulos(x) for x in ordenar(candidatos)]
+
+
+def aplicar(historico_id: str, ajustes_texto: str | None = None) -> dict:
+    """Aplica um registro do rascunho no financeiro. `ajustes_texto` é o JSON que o dono digitou (pode vir vazio)."""
+    ajustes = normalizar_ajustes(ajustes_texto)
+    return repositorio.aplicar(historico_id, ajustes)

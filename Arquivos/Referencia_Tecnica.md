@@ -488,8 +488,8 @@ motivo) só enquanto a regra acima permitir; o Dashboard mostra um item de aten�
   `20261125120000_historico_chats.sql` (roteiro `supabase/verificar_historico_chats.sql`, só em dev, termina em ROLLBACK): tabelas
   `historico_chat_lotes` e `historico_chat_registros` (só o dono lê; ninguém grava direto; o backup as inclui, junto com `pendencias_lancamento`) e as
   RPCs `rpc_conector_entregar_lote_historico`, `rpc_conector_resumo_historico`, `rpc_conector_historico_a_conferir` e `rpc_historico_descartar_lote`
-  (só dono, não apaga lote com registro aplicado). **Aplicar** o que for novo ou divergente continua sendo uma carga SQL aprovada pelo dono (sessão de
-  sincronização, dev antes de produção, ver `Arquivos/dados/Sincronizacao_Chats.md`).
+  (só dono, não apaga lote com registro aplicado). **Aplicar** o que for novo ou divergente é feito pelo próprio dono, na tela (ver
+  "Aplicar o histórico no financeiro" abaixo); não há mais carga SQL manual.
 - **Histórico dos chats, versão 2 (25/11/2026).** Depois da primeira entrega real dos dois chats: a lista `listar_historico_a_conferir` ganhou **página e total** (cortava em 50
   de 55 sem avisar) e filtro por tipo; a comparação de **multa** olha também o valor atualizado e reconhece o valor com **20% de desconto** (as 8 «divergências» eram isso); `dados.data_estimada`
   abre uma janela de datas (±7 dias; ±30 no contrato); `dados.finalidade` (semana, caução, multa...) faz o pagamento composto casar com o tipo da cobrança; `inferido`, `faltando` e
@@ -497,6 +497,20 @@ motivo) só enquanto a regra acima permitir; o Dashboard mostra um item de aten�
   `20261125130000_historico_v2.sql` (o roteiro `verificar_historico_chats.sql` cobre as duas). **A planilha de conferência é gerada pelo app** (Configurações > «Histórico dos chats»; só o
   dono; `src/services/historico_chat.py`): Resumo, Conferência (id, motivo, trecho e coluna Decisão com lista) e Lotes. O histórico anterior ao que o chat enxerga vem da **exportação oficial**
   do claude.ai: `python scripts/extrair_chat_exportado.py EXPORTACAO.zip PASTA_FORA_DO_REPOSITORIO --titulo "..."` (ver `Arquivos/dados/Sincronizacao_Chats.md`, seções 12 e 13).
+- **Aplicar o histórico no financeiro (03/12/2026; revisão da seção 24.9 do plano).** Em Configurações > «Histórico dos chats», o botão «Listar o que
+  falta aplicar» mostra os registros `nova` e `diverge` dos tipos que a ferramenta sabe gravar: **cliente, veículo, contrato, pagamento e despesa**
+  (`TIPOS_APLICAVEIS`, `src/domain/historico_chat.py`). Multa, dívida, movimento de sócio e "outro" ficam fora (não há RPC de negócio para eles ainda).
+  O botão «Aplicar» de cada linha chama `rpc_historico_aplicar(id, ajustes)` (migration `20261203120000_aplicar_historico.sql`), numa transação única
+  por registro, **reaproveitando as mesmas RPCs de negócio** da gravação direta do dia a dia: `fn_hist_aplicar_cliente`/`veiculo` (validação igual a
+  `rpc_conector_cadastrar_cliente`/`veiculo`), `fn_hist_aplicar_contrato` (resolve cliente e veículo já aplicados/cadastrados e chama
+  `rpc_criar_contrato`), `fn_hist_aplicar_pagamento` (resolve uma cobrança **aberta** do contrato do cliente dentro da janela de datas; sem achar,
+  recusa — não cria cobrança nova) e `fn_hist_aplicar_despesa` (mesma validação da gravação direta, sem o teto de R$ 5.000,00, que só vale para a
+  gravação automática do chat). Um registro **`diverge`** só aplica com `ajustes` (JSON com o dado corrigido, campo "Ajuste" da tela,
+  `normalizar_ajustes` em `src/domain/historico_chat.py`); sem ajuste, a RPC recusa. Cada aplicação marca
+  `historico_chat_registros.situacao = 'aplicada'` e grava uma linha em `pendencias_lancamento` (`decisao_automatica = false`, coluna
+  `historico_registro_id`): o mesmo rastro da gravação automática do chat e das pendências manuais. A "sessão de sincronização" externa (SQL colado à
+  mão) deixou de ser o caminho para isso; `Arquivos/dados/Sincronizacao_Chats.md` descreve o que ainda sobra para ela (contratos antigos complexos,
+  saldo anterior).
 
 ## Testes de navegador (UI/UX)
 
