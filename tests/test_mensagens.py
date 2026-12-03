@@ -34,6 +34,10 @@ def test_arquivos_orfaos_apagados_avisa_quantos_e_se_algum_falhou():
     assert parcial.tom == ALERTA and parcial.atencao and "2 arquivo(s)" in parcial.texto and "1 arquivo(s) não puderam" in parcial.texto
 
 
+def test_historico_aplicado_cita_o_resumo():
+    assert mensagens.historico_aplicado("Despesa (ABC1D23): R$ 150,00 em 10/10/2026, manutencao").texto == \
+        "Aplicado: Despesa (ABC1D23): R$ 150,00 em 10/10/2026, manutencao."
+
 
 def test_cadastro_e_edicao_tem_textos_distintos_e_citam_o_registro():
     assert mensagens.moto_salva("ABC-1D23", nova=True).texto == "Veículo ABC-1D23 cadastrado."

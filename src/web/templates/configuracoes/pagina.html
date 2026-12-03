@@ -1,5 +1,5 @@
 {% extends "layout_painel.html" %}
-{% from "componentes/macros.html" import cabecalho_pagina, campo, botao, aviso, caixa, tabela %}
+{% from "componentes/macros.html" import cabecalho_pagina, campo, botao, aviso, caixa, tabela, area_texto %}
 {% block conteudo %}
 {% call cabecalho_pagina("Configurações", "Parâmetros do sistema") %}
 <span class="so-desktop">{{ botao("Salvar alterações", tipo="submit", variante="primario", extra='form="form-config"') }}</span>
@@ -68,11 +68,42 @@
 </section>
 <section class="cartao mb-4" aria-labelledby="cfg-historico" id="cfg-historico">
   <h2 id="cfg-historico">Histórico dos chats</h2>
-  <p class="text-texto-2 mb-4">Os chats «Acompanhamento Financeiro» e «Contratos Locadora» entregam o histórico deles pelo conector, em lotes, para um rascunho; nada vai para o financeiro. Esta planilha reúne tudo o que foi entregue, com o motivo da comparação com o sistema, o trecho do chat e uma coluna <strong>Decisão</strong> (aplicar, ignorar, corrigir ou perguntar) para você marcar. O id de cada linha liga a decisão ao registro. Contém dados pessoais (CPF, telefone, trechos do chat); guarde em local privado.</p>
-  <form method="post" action="/configuracoes/historico-chats/planilha">
+  <p class="text-texto-2 mb-4">Os chats «Acompanhamento Financeiro» e «Contratos Locadora» entregam o histórico deles pelo conector, em lotes, para um rascunho. O sistema compara cada registro com o que já existe (já existe, novo ou diverge). Os que forem <strong>novos</strong> ou <strong>divergentes</strong>, dos tipos que esta tela sabe gravar (cliente, veículo, contrato, pagamento e despesa), você aplica abaixo, um a um: a gravação passa pelas mesmas regras do cadastro comum, nunca direto no banco. Um registro que <strong>diverge</strong> só é aplicado depois de você preencher o ajuste com o dado correto. Multa, dívida, movimento de sócio e "outro" continuam fora desta ferramenta. A planilha reúne tudo o que foi entregue, com o trecho do chat e uma coluna <strong>Decisão</strong> para suas anotações; contém dados pessoais (CPF, telefone), guarde em local privado.</p>
+  <form method="post" action="/configuracoes/historico-chats/planilha" class="acoes mb-4">
     <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
     <button class="btn" type="submit">Baixar a conferência (xlsx)</button>
   </form>
+  <form method="post" action="/configuracoes/historico-chats/listar" class="acoes">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="btn" type="submit">Listar o que falta aplicar</button>
+  </form>
+  {% if historico_erro %}<div class="mt-4">{{ aviso("erro", historico_erro) }}</div>{% endif %}
+  {% if historico_a_aplicar is defined %}
+  {% if historico_a_aplicar %}
+  <p class="mt-4" role="status"><strong>{{ historico_a_aplicar|length }} registro(s)</strong> novo(s) ou divergente(s), prontos para você decidir.</p>
+  {% call tabela([("Chat", ""), ("Tipo", ""), ("Data", ""), ("Resumo", ""), ("Situação", ""), ("", "")], "Histórico a aplicar", recolhivel=True) %}
+  {% for r in historico_a_aplicar %}<tr data-recolhivel>
+    <td data-rotulo="Chat">{{ r.fonte_nome }}</td>
+    <td data-rotulo="Tipo">{{ r.tipo_nome }}</td>
+    <td class="mono" data-rotulo="Data">{{ r.data_br or "—" }}</td>
+    <td data-rotulo="Resumo">{{ r.resumo }}</td>
+    <td data-rotulo="Situação">{{ r.situacao_nome }}{% if r.detalhe %} <span class="text-texto-2">— {{ r.detalhe }}</span>{% endif %}</td>
+    <td data-rotulo="Aplicar">
+      <form method="post" action="/configuracoes/historico-chats/aplicar">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="historico_id" value="{{ r.id }}">
+        {% if r.situacao == "diverge" %}
+        {{ area_texto("ajuste-" ~ r.id, "Ajuste (obrigatório: diverge)", nome="ajustes", linhas=2, ajuda='JSON com o dado correto, por exemplo {"valor": "150.00"}') }}
+        {% endif %}
+        <button class="btn btn-primario" type="submit">Aplicar</button>
+      </form>
+    </td>
+  </tr>{% endfor %}
+  {% endcall %}
+  {% else %}
+  {{ aviso("sucesso", "Nada a aplicar: nenhum registro novo ou divergente, dos tipos que esta ferramenta sabe gravar.") }}
+  {% endif %}
+  {% endif %}
 </section>
 <section class="cartao" aria-labelledby="cfg-orfaos-titulo" id="cfg-orfaos">
   <h2 id="cfg-orfaos-titulo">Arquivos órfãos do portal</h2>

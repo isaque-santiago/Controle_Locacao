@@ -5,6 +5,7 @@ banco compara cada registro com o que já existe (já existe, novo ou diverge) e
 puras normalizam e validam o lote, montam o resumo de cada registro e calculam a **cobertura por período** (quais dias do chat já foram
 entregues e onde há buracos), porque um chat longo pode não ter sido lido inteiro. O banco repete as conferências estruturais."""
 
+import json
 import re
 import unicodedata
 from datetime import date, datetime, timedelta
@@ -18,6 +19,9 @@ from src.domain.validadores import validar_placa
 FONTES = ("chat_financeiro", "chat_contratos")
 TIPOS = ("pagamento", "despesa", "multa", "divida", "movimento_socio", "cliente", "veiculo", "contrato", "outro")
 SITUACOES = ("nova", "ja_existe", "diverge", "sem_comparacao", "descartada", "aplicada")
+# Tipos que `rpc_historico_aplicar` sabe gravar (reaproveitando as RPCs de negócio já existentes). Os demais (multa, dívida,
+# movimento de sócio, outro) não têm hoje uma RPC de negócio para reaproveitar: continuam fora da aplicação pelo app.
+TIPOS_APLICAVEIS = ("cliente", "veiculo", "contrato", "pagamento", "despesa")
 ROTULO_SITUACAO = {"nova": "nova (não existe no sistema)", "ja_existe": "já existe", "diverge": "diverge do sistema",
                    "sem_comparacao": "sem comparação automática", "descartada": "descartada", "aplicada": "aplicada"}
 
@@ -122,6 +126,26 @@ def normalizar_dados(bruto) -> dict:
     if len(str(dados)) > TAMANHO_DADOS:
         raise ValueError(f"os dados passam de {TAMANHO_DADOS} caracteres: divida em campos menores")
     return dados
+
+
+def normalizar_ajustes(bruto) -> dict | None:
+    """Ajustes que o dono digita na tela antes de aplicar um registro `diverge` (ou para corrigir um `nova`/`sem_comparacao`).
+
+    `bruto` é o texto do formulário (pode vir vazio: sem ajuste nenhum) ou já um dict. Mesmas regras de `normalizar_dados`,
+    porque os ajustes se mesclam sobre `dados` do registro."""
+    if bruto is None:
+        return None
+    if isinstance(bruto, str):
+        texto = bruto.strip()
+        if not texto:
+            return None
+        try:
+            bruto = json.loads(texto)
+        except ValueError:
+            raise ValueError('Os ajustes precisam ser um JSON de objeto, por exemplo {"valor": "150.00"}.') from None
+    if not bruto:
+        return None
+    return normalizar_dados(bruto)
 
 
 def resumo_do_registro(tipo: str, dados: dict, data: date | None) -> str:
