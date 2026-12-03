@@ -58,6 +58,7 @@ PAGINAS = (
     Pagina("Dívidas", "/dividas"),
     Pagina("Pix Cora", "/pix-cora"),
     Pagina("Relatórios", "/relatorios"),
+    Pagina("Lançamentos do chat", "/lancamentos-chat"),
     Pagina("Configurações", "/configuracoes"),
 )
 
