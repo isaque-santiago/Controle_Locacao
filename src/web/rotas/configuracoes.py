@@ -34,6 +34,7 @@ def _contexto(config, valores, erros=None, erro_geral=None):
         "w": formulario_whatsapp.valores_iniciais(config), "werros": {}, "werro_geral": None,
         "zap": {"estado": estado_da_instancia(config.get("whatsapp_ultimo_estado")),
                 "ultima_rodada": config.get("whatsapp_ultima_rodada_em")},
+        "historico_a_aplicar": dados_configuracoes.historico_a_aplicar(),
     }
 
 
@@ -73,6 +74,29 @@ async def planilha_historico(_: Sessao = Depends(exigir_dono)):
     arquivo = await run_in_threadpool(dados_configuracoes.planilha_historico)
     return Response(arquivo, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     headers={"Content-Disposition": f'attachment; filename="historico-chats-{hoje_br().isoformat()}.xlsx"'})
+
+
+def _aplicar_historico(request, sessao, historico_id, ajustes_texto):
+    """Aplica um registro do rascunho no financeiro. Fica sempre na mesma seção da página, com sucesso ou erro."""
+    try:
+        resultado = acoes_configuracoes.aplicar_historico(historico_id, ajustes_texto)
+    except ValueError as erro:
+        return _concluir(request, sessao, "/configuracoes#cfg-historico", tipo="erro", texto=str(erro))
+    except HTTPException:
+        raise
+    except Exception as erro:
+        falha = classificacao.classificar_erro(erro)
+        if falha.categoria == classificacao.SESSAO_EXPIRADA:
+            raise
+        logger.exception("Falha ao aplicar o registro %s do histórico", historico_id)
+        return _concluir(request, sessao, "/configuracoes#cfg-historico", tipo="erro", texto=falha.mensagem)
+    return _concluir(request, sessao, "/configuracoes#cfg-historico", mensagens.historico_aplicado(resultado["resumo"]))
+
+
+@router.post("/configuracoes/historico-chats/aplicar", dependencies=[Depends(validar_csrf)])
+async def aplicar_historico(request: Request, sessao: Sessao = Depends(exigir_dono)):
+    entrada = await _entrada(request)
+    return await run_in_threadpool(_aplicar_historico, request, sessao, entrada.get("historico_id"), entrada.get("ajustes"))
 
 
 def _procurar_orfaos(request):

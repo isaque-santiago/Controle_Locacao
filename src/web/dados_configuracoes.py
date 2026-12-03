@@ -26,3 +26,8 @@ def procurar_arquivos_orfaos():
 def planilha_historico():
     """Planilha (xlsx) de conferência do histórico dos chats: todos os registros do rascunho, com a coluna Decisão. Contém dados pessoais."""
     return historico_chat.planilha_de_conferencia()
+
+
+def historico_a_aplicar():
+    """Registros `nova`/`diverge`, dos tipos que a ferramenta sabe aplicar, para o dono decidir na própria tela."""
+    return historico_chat.a_aplicar()
