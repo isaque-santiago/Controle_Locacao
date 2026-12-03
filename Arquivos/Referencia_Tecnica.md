@@ -457,10 +457,14 @@ O chat **grava direto** o que está limpo e, na dúvida, **não grava** e devolv
 teto** (decisão do dono em 02/12/2026): grava em qualquer valor, desde que a cobrança esteja identificada, o valor seja igual ao saldo, sem
 duplicidade nem data futura (só uma trava de R$ 1.000.000,00 contra erro de digitação). A **despesa** continua com teto de **R$ 5.000,00**
 (exige o veículo ou a descrição dele). Tudo o que o chat grava fica em `pendencias_lancamento` (histórico e auditoria), e o dono pode desfazer um
-lançamento automático em até **7 dias** (`rpc_pendencia_desfazer`). As regras completas estão em `src/domain/pendencias.py`; a evolução, no
-[histórico](Historico_Desenvolvimento.md). A tela **Lançamentos do chat** (`/lancamentos-chat`, menu «Gestão e sistema») lista esses
-lançamentos (mais recente primeiro) e tem o botão **Desfazer** (pede o motivo) só enquanto a regra acima permitir; o Dashboard mostra um
-item de atenção com quantos lançamentos o chat gravou direto nos últimos 7 dias (`src/domain/lancamentos_chat.py`).
+lançamento automático em até **7 dias** (`rpc_pendencia_desfazer`). `pendencias_lancamento.solicitado_por` guarda **quem autorizou o Claude**
+que disparou a gravação (o `sub` do token OAuth, repassado pela rota `/mcp`; nunca um argumento da ferramenta, que nem existe no esquema
+MCP); fica `null` para propostas manuais ou se o administrador foi removido depois. `rpc_administradores_listar()` devolve o nome
+(`administradores.nome`) de cada administrador, para as telas mostrarem "Pedido por: ...". As regras completas estão em
+`src/domain/pendencias.py`; a evolução, no [histórico](Historico_Desenvolvimento.md). A tela **Lançamentos do chat**
+(`/lancamentos-chat`, menu «Gestão e sistema») lista esses lançamentos (mais recente primeiro) e tem o botão **Desfazer** (pede o
+motivo) só enquanto a regra acima permitir; o Dashboard mostra um item de atenção com quantos lançamentos o chat gravou direto nos
+últimos 7 dias (`src/domain/lancamentos_chat.py`).
 
 - **Ferramentas do chat.** O claude.ai usa 9 ferramentas (`src/domain/conector_mcp.py`):
   `consultar_cobrancas_abertas`, `buscar_veiculos`, `listar_atrasados` e `listar_ultimos_lancamentos` (só leitura) e `registrar_pagamento`, `registrar_despesa`,
