@@ -135,8 +135,11 @@ Quem está na tabela `administradores` tem o mesmo acesso do dono (`is_dono()` c
 Crie o usuário em Authentication > Users (com "Auto Confirm User") e rode:
 
 ```sql
-insert into administradores (user_id) select id from auth.users where email = 'fulano@exemplo.com';
+insert into administradores (user_id, nome) select id, 'Nome da pessoa' from auth.users where email = 'fulano@exemplo.com';
 ```
+
+O `nome` é opcional, mas sem ele as telas que mostram "quem fez X" (ex.: quem pediu um lançamento pelo conector) exibem só o
+identificador. Para quem já está na tabela sem `nome`, preencha com `update administradores set nome = 'Nome da pessoa' where user_id = ...`.
 
 Para remover o acesso:
 

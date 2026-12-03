@@ -11,6 +11,22 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 03/12/2026: conector do claude.ai registra quem pediu cada gravação (seção 24 do plano)
+
+Revisão do conector identificou que o token OAuth já carrega o `sub` (o administrador que autorizou o Claude), mas esse
+dado nunca chegava a `pendencias_lancamento`: as RPCs gravavam `criado_por = auth.uid()`, que é sempre o usuário de
+serviço do conector, não quem autorizou — e hoje há mais de um administrador (seção 24.7a do plano), sem como saber
+quem disparou qual lançamento pelo chat. Migration `20261203140000_conector_quem_pediu.sql`: `administradores.nome`
+(para exibir "Pedido por: ..."), `pendencias_lancamento.solicitado_por` (o administrador, ou `null` se não informado ou
+já não for administrador), `rpc_administradores_listar()` (nome e user_id de todos, sem email) e as quatro RPCs de
+gravação direta passam a gravar `solicitado_por`. Em `src/web/rotas/conector.py`, a rota `/mcp` passa a repassar o `sub`
+do token já verificado até `ServicoConector.executar`/`_despachar`/`_gravar` (`src/services/conector.py`); esse valor
+nunca é um argumento da ferramenta do chat (não existe no esquema MCP), só o servidor o preenche. Testes em
+`tests/test_servico_conector.py` e `tests/web/test_conector.py` (inclusive que o esquema recusa um `solicitado_por`
+vindo dos argumentos). README atualizado ("Administradores") com o `nome` opcional no `insert`. Roteiro
+`supabase/verificar_conector_quem_pediu.sql` (só em dev, termina em ROLLBACK). Falta aplicar a migration no dev e rodar
+o roteiro lá, depois em produção.
+
 ### 03/12/2026: conector do claude.ai acha cobrança pela placa de moto vinculada (seção 24 do plano)
 
 Revisão do conector identificou que `rpc_conector_cobrancas_abertas` só casava a placa com a moto **principal** do contrato
