@@ -30,11 +30,13 @@ class ExecutorFalso:
 
     def __init__(self):
         self.chamadas = []
+        self.solicitados_por = []
         self.resposta = {"texto": "Gravado: teste.", "erro": False}
         self.levantar = None
 
-    def executar(self, nome, argumentos):
+    def executar(self, nome, argumentos, solicitado_por=None):
         self.chamadas.append((nome, argumentos))
+        self.solicitados_por.append(solicitado_por)
         if self.levantar:
             raise self.levantar
         return self.resposta
@@ -382,6 +384,15 @@ def test_ferramenta_executa_pelo_servico_depois_do_login(cli_com_banco, executor
     r = _chamar_ferramenta(cli_com_banco, token, "registrar_pagamento", {"cobranca_id": "c", "valor": 275})["result"]
     assert r == {"content": [{"type": "text", "text": "Gravado: teste."}], "isError": False}
     assert executor.chamadas == [("registrar_pagamento", {"cobranca_id": "c", "valor": 275})]
+
+
+def test_repassa_quem_autorizou_sem_o_chat_poder_informar(cli_com_banco, executor):
+    """O `sub` do token (quem autorizou o Claude) chega ao serviço; não é um argumento que o esquema da ferramenta aceite."""
+    token = _tokens_de(cli_com_banco)["access_token"]
+    _chamar_ferramenta(cli_com_banco, token, "registrar_pagamento", {"cobranca_id": "c", "valor": 275})
+    assert executor.solicitados_por == ["id-dono@exemplo.com"]
+    r = _chamar_ferramenta(cli_com_banco, token, "registrar_pagamento", {"cobranca_id": "c", "valor": 1, "solicitado_por": "outro"})["result"]
+    assert r["isError"] and "Argumento desconhecido: solicitado_por" in r["content"][0]["text"]
 
 
 def test_erro_do_servico_chega_como_isError(cli_com_banco, executor):
