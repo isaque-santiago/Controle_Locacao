@@ -287,12 +287,13 @@ quando o dono liga a chave em Configurações; até lá a rodada termina na hora
    política `locatario_envia_comprovantes_documentos` (o locatário só envia para a própria pasta `portal/<cliente_id>/`). O dono confere em
    Documentos (selo «Comprovante a conferir») e o Dashboard avisa; enquanto há comprovante aguardando, o WhatsApp não insiste no documento.
 
-## 8.2 Verificação de Pix pelo Cora (seção 25 do plano; falta só a URL do extrato para ir ao ar)
+## 8.2 Verificação de Pix pelo Cora (seção 25 do plano; em produção desde 03/12/2026)
 
-**Estado em 02/12/2026:** passos 1 a 4 abaixo já feitos em produção. **Falta só confirmar `CORA_URL_EXTRATO`
-com o suporte do Cora** (e-mail enviado a `suporteapi@cora.com.br` em 02/12/2026 — a combinação de host
-`matls-clients` com `/bank-statement/statement` não está documentada junto; aguardando resposta) e, depois, o
-passo 5 (tarefa agendada).
+**Estado em 03/12/2026:** os 5 passos abaixo estão feitos em produção. `CORA_URL_EXTRATO` foi confirmada pelo
+suporte do Cora (resposta ao e-mail enviado a `suporteapi@cora.com.br` em 02/12/2026) e pela documentação oficial
+da API: segue o mesmo padrão de host `matls-clients` do `/token`. O primeiro teste manual
+(`python -m src.consultar_pix_cora` pelo terminal do Coolify) rodou sem erro, e a tarefa agendada já está ativa
+a cada 10 minutos.
 
 1. **Banco:** aplique `20261202130000_pix_cora.sql`. ✅ Aplicada em dev e produção.
 2. **Usuário de serviço:** em Authentication > Users crie um usuário só para o robô (com *Auto Confirm User* e
@@ -305,20 +306,21 @@ passo 5 (tarefa agendada).
    ao Coolify pelo recurso de *File mount* (Storages do aplicativo): `certificate.pem` em
    `/app/segredos/cora/certificate.pem` e `private-key.key` em `/app/segredos/cora/private-key.key`, colados como
    texto pela própria tela do Coolify (nunca numa variável de ambiente nem commitado no repositório).
-4. **Variáveis no Coolify (aplicativo do Locação):** ✅ todas configuradas, exceto `CORA_URL_EXTRATO`.
+4. **Variáveis no Coolify (aplicativo do Locação):** ✅ todas configuradas.
 
 | Variável | Para quê | Valor em produção |
 |---|---|---|
 | `SERVICO_CORA_EMAIL`, `SERVICO_CORA_SENHA` | usuário de serviço do passo 2 | configurado |
 | `CORA_URL_TOKEN` | URL completa do token (Integração Direta, mTLS) | `https://matls-clients.api.cora.com.br/token` (confirmado na documentação pública do Cora; stage: `https://matls-clients.api.stage.cora.com.br/token`) |
-| `CORA_URL_EXTRATO` | URL completa do extrato (Integração Direta, mTLS) | **pendente** — aguardando o suporte do Cora |
+| `CORA_URL_EXTRATO` | URL completa do extrato (Integração Direta, mTLS) | `https://matls-clients.api.cora.com.br/bank-statement/statement` (confirmado pelo suporte do Cora em 03/12/2026 e pela documentação oficial da API) |
 | `CORA_CLIENT_ID` | client_id da Integração Direta | configurado (gerado no app do Cora, em Conta → Integrações → Integração Direta → Ambiente de produção) |
 | `CORA_CERTIFICADO_PATH`, `CORA_CHAVE_PATH` | caminhos, no servidor, do certificado e da chave privada do passo 3 | `/app/segredos/cora/certificate.pem`, `/app/segredos/cora/private-key.key` |
 
-5. **Tarefa agendada** (Coolify > aplicativo > *Scheduled Tasks*): comando `python -m src.consultar_pix_cora`,
-   frequência a definir (é seguro repetir: idempotente por `cora_entry_id`). *Pendente*: só criar depois que
-   `CORA_URL_EXTRATO` entrar e um teste manual (`python -m src.consultar_pix_cora` rodado uma vez à mão) confirmar
-   que a consulta ao extrato funciona.
+5. **Tarefa agendada** (Coolify > aplicativo > *Scheduled Tasks*): tarefa `verificacao-pix-cora`, comando
+   `python -m src.consultar_pix_cora`, a cada 10 minutos (`*/10 * * * *`), campo *Container* vazio (aplicação de
+   serviço único — mesmo padrão da tarefa `Envio de WhatsApp`). ✅ Criada e ativa em produção desde 03/12/2026;
+   primeiras execuções automáticas com sucesso, idempotência confirmada (lançamentos já processados voltam
+   como `"repetidos"`, sem duplicar).
 
 ## 9. Problemas comuns
 
