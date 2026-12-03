@@ -8,6 +8,7 @@ from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 
 from src.domain.formatadores import formatar_data
+from src.domain.historico_chat import TIPOS_APLICAVEIS, normalizar_ajustes
 from src.domain.historico_planilha import (
     COLUNAS,
     COLUNA_DA_DECISAO,
@@ -106,3 +107,16 @@ def planilha_de_conferencia(fonte: str | None = None) -> bytes:
     conferencia = repositorio.conferencia(fonte)
     lotes = [x for x in repositorio.lotes() if fonte is None or x["fonte"] == fonte]
     return montar_planilha(conferencia, lotes)
+
+
+def a_aplicar(fonte: str | None = None) -> list[dict]:
+    """Registros `nova` ou `diverge`, dos tipos que a ferramenta sabe aplicar (`TIPOS_APLICAVEIS`), para a tela de conferência."""
+    linhas = repositorio.conferencia(fonte).get("linhas") or []
+    candidatos = [x for x in linhas if x["situacao"] in ("nova", "diverge") and x["tipo"] in TIPOS_APLICAVEIS]
+    return ordenar(candidatos)
+
+
+def aplicar(historico_id: str, ajustes_texto: str | None = None) -> dict:
+    """Aplica um registro do rascunho no financeiro. `ajustes_texto` é o JSON que o dono digitou (pode vir vazio)."""
+    ajustes = normalizar_ajustes(ajustes_texto)
+    return repositorio.aplicar(historico_id, ajustes)
