@@ -11,6 +11,17 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 03/12/2026: tela "Lançamentos do chat" e alerta no Dashboard (seção 24 do plano)
+
+Revisão do conector identificou que o dono só via o que o chat gravava direto (pagamento, despesa, cliente, veículo) abrindo o
+Supabase e lendo `pendencias_lancamento` na mão; não havia tela nem aviso no app. Nova tela `/lancamentos-chat` (menu «Gestão e
+sistema»): lista os lançamentos automáticos (mais recente primeiro) com o botão **Desfazer**, que pede o motivo e usa a RPC já
+existente `rpc_pendencia_desfazer` (nenhuma migration nova: a tela só lê a tabela, que a RLS já restringe ao dono, e chama a RPC de
+sempre). Regras novas em `src/domain/lancamentos_chat.py` (quando dá para desfazer, o motivo da recusa e o item do alerta), com
+testes em `tests/test_lancamentos_chat.py`; repositório, serviço e as camadas `dados_lancamentos_chat.py`/`acoes_lancamentos_chat.py`
+seguem o padrão das demais telas. O Dashboard (aba Hoje) ganhou um item de atenção «N lançamentos do chat» quando há algum nos
+últimos 7 dias, levando direto para a tela.
+
 ### 03/12/2026: ferramenta "listar_atrasados" no conector do claude.ai (seção 24 do plano)
 
 Revisão do conector identificou que o Claude só achava uma cobrança em atraso se já soubesse o nome, o CPF parcial ou a
