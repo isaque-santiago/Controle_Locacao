@@ -34,7 +34,6 @@ def _contexto(config, valores, erros=None, erro_geral=None):
         "w": formulario_whatsapp.valores_iniciais(config), "werros": {}, "werro_geral": None,
         "zap": {"estado": estado_da_instancia(config.get("whatsapp_ultimo_estado")),
                 "ultima_rodada": config.get("whatsapp_ultima_rodada_em")},
-        "historico_a_aplicar": dados_configuracoes.historico_a_aplicar(),
     }
 
 
@@ -74,6 +73,29 @@ async def planilha_historico(_: Sessao = Depends(exigir_dono)):
     arquivo = await run_in_threadpool(dados_configuracoes.planilha_historico)
     return Response(arquivo, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     headers={"Content-Disposition": f'attachment; filename="historico-chats-{hoje_br().isoformat()}.xlsx"'})
+
+
+def _listar_historico_a_aplicar(request):
+    """Mesma página, com a lista do que falta aplicar (nova/diverge, nos tipos que a ferramenta sabe gravar)."""
+    config = dados_configuracoes.obter()
+    contexto = _contexto(config, formulario.valores_iniciais(config))
+    try:
+        contexto["historico_a_aplicar"] = dados_configuracoes.historico_a_aplicar()
+        status = 200
+    except HTTPException:
+        raise
+    except Exception as erro:
+        falha = classificacao.classificar_erro(erro)
+        if falha.categoria == classificacao.SESSAO_EXPIRADA:
+            raise
+        logger.exception("Falha ao listar o histórico a aplicar")
+        contexto["historico_erro"], status = falha.mensagem, (503 if falha.recuperavel else 500)
+    return renderizar(request, _PAGINA, contexto, status=status)
+
+
+@router.post("/configuracoes/historico-chats/listar", dependencies=[Depends(validar_csrf)])
+async def listar_historico_a_aplicar(request: Request, _: Sessao = Depends(exigir_dono)):
+    return await run_in_threadpool(_listar_historico_a_aplicar, request)
 
 
 def _aplicar_historico(request, sessao, historico_id, ajustes_texto):
