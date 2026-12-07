@@ -475,15 +475,22 @@ MCP); fica `null` para propostas manuais ou se o administrador foi removido depo
 motivo) só enquanto a regra acima permitir; o Dashboard mostra um item de atenção com quantos lançamentos o chat gravou direto nos
 últimos 7 dias (`src/domain/lancamentos_chat.py`).
 
-- **Ferramentas do chat.** O claude.ai usa 9 ferramentas (`src/domain/conector_mcp.py`):
-  `consultar_cobrancas_abertas`, `buscar_veiculos`, `listar_atrasados` e `listar_ultimos_lancamentos` (só leitura) e `registrar_pagamento`, `registrar_despesa`,
-  `cadastrar_cliente` e `cadastrar_veiculo` (gravam, nunca editam nem apagam), além do `ping`. Cada ferramenta valida os argumentos
+- **Ferramentas do chat.** O claude.ai usa 11 ferramentas (`src/domain/conector_mcp.py`):
+  `consultar_cobrancas_abertas`, `buscar_veiculos`, `buscar_clientes`, `listar_atrasados` e `listar_ultimos_lancamentos` (só leitura) e
+  `registrar_pagamento`, `registrar_despesa`, `cadastrar_cliente`, `cadastrar_veiculo` e `cadastrar_contrato` (gravam, nunca editam nem apagam),
+  além do `ping`. Cada ferramenta valida os argumentos
   (`src/domain/pendencias.py`), chama a RPC do banco (`src/services/conector.py`, `src/repositories/conector.py`) e devolve ao Claude um texto:
   **«Gravado: ...»** ou **«NÃO GRAVADO (motivo): ... Pergunte ao usuário o que falta e tente de novo.»**, que o Claude resolve na conversa.
   `consultar_cobrancas_abertas` acha a cobrança pela placa de qualquer moto do contrato, a principal ou uma **vinculada**
   (`contrato_motos`; `rpc_conector_cobrancas_abertas`), e devolve a placa efetivamente encontrada na busca.
   `listar_atrasados` lista as cobranças vencidas e com saldo sem precisar de nome, CPF nem placa (busca opcional), com os encargos (multa e
-  adicional diário, mesma regra de `src/domain/encargos.py`) já somados ao saldo (`rpc_conector_atrasados`). O app
+  adicional diário, mesma regra de `src/domain/encargos.py`) já somados ao saldo (`rpc_conector_atrasados`).
+  `buscar_clientes` acha o cliente por nome ou CPF parcial mesmo sem cobrança aberta (`rpc_conector_buscar_clientes`), para obter o `cliente_id`
+  de um contrato. `cadastrar_contrato` (07/12/2026) cria o contrato direto, **sem vistoria e sem motos vinculadas** — o mesmo caminho simplificado
+  que `fn_hist_aplicar_contrato` já usa para aplicar o histórico — e **sem teto de valor** (só a trava de digitação de R$ 1.000.000, igual ao
+  pagamento); cliente e veículo já precisam existir (`rpc_conector_cadastrar_contrato`, que chama `rpc_criar_contrato` internamente). Desfazer um
+contrato criado pelo chat (`rpc_pendencia_desfazer`) apaga as cobranças geradas e o contrato, e libera a moto; se já houver pagamento numa
+cobrança, a chave estrangeira recusa com a mesma mensagem genérica dos demais tipos ("corrija pelo app"). O app
   entra no Supabase como o **usuário de serviço do conector** (`SERVICO_CONECTOR_EMAIL` e `SERVICO_CONECTOR_SENHA`; ele só executa as RPCs `rpc_conector_*`
   e fica registrado em `servico_conector`); sem essas variáveis só o `ping` funciona. Erros inesperados nunca vão em detalhe para o chat. As gravações
   descartam o cache de leituras das telas. Criar o usuário: Supabase > Authentication > Users (com «Auto Confirm User»), depois
