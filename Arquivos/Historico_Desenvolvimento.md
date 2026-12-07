@@ -31,7 +31,7 @@ Auth, grava o administrador e marca o convite como usado, com reversão se algo 
 Telas: `GET/POST /administradores` (dono/financeiro, link "Usuários do sistema" no menu da conta, não no menu lateral) e
 `GET/POST /convite-administrador` (pública, CSRF por cookie próprio e limite por IP, como `/login/esqueci-senha`). Testes
 novos: `tests/web/test_administradores_web.py` e `tests/web/test_convite_administrador_web.py`; `test_seguranca_rotas.py`
-atualizado com as rotas públicas do convite. `pytest` verde; a única falha é
+atualizado com as rotas públicas do convite. `pytest` verde (2996 testes); a única falha é
 `test_conector.py::test_sem_servico_do_banco_so_o_ping_funciona`, pré-existente e sem relação com esta tarefa.
 
 ### 07/12/2026: tela de Ajuda
