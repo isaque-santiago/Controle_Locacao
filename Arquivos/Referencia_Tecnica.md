@@ -87,8 +87,9 @@ Validados na migração do frontend; reutilize nas telas novas.
 - **Atalhos de teclado** (`static/js/app.js` e `static/js/interativo.js`): `/` foca a busca da página (e, em páginas sem busca própria, abre a busca global),
   `n` aciona o botão marcado com `data-atalho-novo` (o "Novo ..." das listas; `aria-keyshortcuts="n"`), `Ctrl+K` abre a busca global, `g` e depois uma letra
   vai a uma página (`g i` Dashboard, `g o` Contratos, `g b` Cobranças, `g v` Veículos, `g c` Clientes, `g m` Manutenção, `g d` Documentos, `g r` Relatórios; a lista
-  fica em `navegacao.ATALHOS_IR` e é lida da própria janela de atalhos) e `?` abre essa janela (também no menu da conta). Só valem sem Ctrl/Alt/Cmd, fora de
-  campos de texto e com nenhum diálogo aberto (exceto `Ctrl+K`, que funciona até dentro de um campo).
+  fica em `navegacao.ATALHOS_IR`, lida por uma `<ul hidden>` em `layout_painel.html`, presente em toda página do painel) e `?` leva à página de Ajuda, categoria
+  "Atalhos de teclado" (também no menu da conta). Só valem sem Ctrl/Alt/Cmd, fora de campos de texto e com nenhum diálogo aberto (exceto `Ctrl+K`, que funciona
+  até dentro de um campo).
 - **Interatividade** (redesign, Fase 4; JS novo em `static/js/interativo.js`, carregado só no layout do painel; tudo é melhoria progressiva):
   - **Busca global** (`Ctrl+K`, `/` ou o botão "Buscar"): paleta em `<dialog id="dlg-busca">` que consulta `GET /busca?q=` (rota -> `dados_busca` -> serviços;
     regra pura em `src/domain/busca_global.py`: placa com ou sem hífen, modelo, nome e CPF; arquivados ficam de fora; até 5 por grupo; mínimo 2 letras).
@@ -236,6 +237,22 @@ Cada aba lê só o que mostra, e todas leem das mesmas fontes (`src/services/fin
   e **Motos paradas** (em manutenção desde a ordem aberta mais antiga, ou disponíveis desde o último contrato encerrado). Regras em `domain/frota_parada.py` e `domain/cobrar_agora.py`.
 - **Saiu do Dashboard na Fase 1:** o cálculo antigo (`services/dashboard`), que dava números diferentes dos do financeiro (receita, manutenção, atraso). Com ele saiu a
   variação mês a mês dos cartões, que voltou na Fase 2 com a base certa (só mês fechado).
+
+## Ajuda
+
+`GET /ajuda` (`src/web/rotas/ajuda.py` -> `src/web/dados_ajuda.py` -> `templates/ajuda/pagina.html`), no estilo da tela de
+ajuda do cell-pag: busca no topo e, abaixo, a lista de categorias (uma por tela do menu, reaproveitando rótulo, ícone e
+caminho de `navegacao.TODOS`) à esquerda e, à direita, o conteúdo da categoria escolhida (`?cat=<chave>`; sem uma válida,
+abre a primeira). `?busca=termo` filtra as categorias cujo texto (rótulo, resumo e seções) contém o termo, sem diferenciar
+maiúsculas/minúsculas; sem nenhuma, mostra o estado vazio. O conteúdo de cada categoria é texto fixo em
+`dados_ajuda._CONTEUDO` (sem fonte única de verdade a importar: foi escrito à mão, tela por tela). O rodapé da coluna de
+categorias mostra "Falar no WhatsApp" quando `SUPORTE_WHATSAPP` está configurada (`config.get_suporte_whatsapp`; aceita um
+número com DDI ou um link `wa.me` pronto); sem a variável, o botão não aparece.
+
+**Atalhos de teclado** não é mais um diálogo: é a categoria `atalhos` (sem "Abrir a tela"), com a mesma lista de
+`navegacao.ATALHOS_IR` e os atalhos fixos que antes viviam em `#dlg-atalhos`. O `?` e o item "Atalhos de teclado" do menu
+da conta levam a `/ajuda?cat=atalhos`; os links com `data-atalho-ir` (que o `g` + letra usa) continuam presentes, ocultos,
+em `layout_painel.html`, pois precisam existir em toda página do painel.
 
 ## Dívidas (telas)
 
