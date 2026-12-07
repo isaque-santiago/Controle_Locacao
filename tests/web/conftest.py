@@ -1024,6 +1024,9 @@ class BaseConfiguracoes:
         self.orfaos_apagados = 0
         self.falhas_ao_apagar = 0
         self.erro_orfaos = None
+        self.autorizacoes_conector = []  # [{usuario_id, nome, emitido_em, expira_em}]
+        self.revogados_conector = []
+        self.erro_conector = None
 
 
 @pytest.fixture(autouse=True)
@@ -1055,10 +1058,22 @@ def base_configuracoes(monkeypatch):
         base.orfaos_apagados += 1
         return {"apagados": len(base.orfaos) - base.falhas_ao_apagar, "tamanho": "5,0 KB", "falhas": base.falhas_ao_apagar}
 
+    def autorizacoes_conector():
+        if base.erro_conector:
+            raise base.erro_conector
+        return base.autorizacoes_conector
+
+    def revogar_conector(usuario_id):
+        if base.erro_conector:
+            raise base.erro_conector
+        base.revogados_conector.append(usuario_id)
+
     monkeypatch.setattr(dados_configuracoes, "configuracoes", SimpleNamespace(obter=lambda: base.config, backup=backup))
     monkeypatch.setattr(dados_configuracoes, "arquivos_orfaos", SimpleNamespace(procurar=procurar))
+    monkeypatch.setattr(dados_configuracoes, "conector", SimpleNamespace(autorizacoes=autorizacoes_conector))
     monkeypatch.setattr(acoes_configuracoes, "configuracoes", SimpleNamespace(atualizar=atualizar))
     monkeypatch.setattr(acoes_configuracoes, "arquivos_orfaos", SimpleNamespace(apagar=apagar))
+    monkeypatch.setattr(acoes_configuracoes, "conector", SimpleNamespace(revogar=revogar_conector))
     return base
 
 

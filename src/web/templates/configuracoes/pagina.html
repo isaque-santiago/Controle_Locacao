@@ -141,4 +141,33 @@
     <button class="btn btn-perigo" type="submit">Padronizar acessos de todos os locatários</button>
   </form>
 </section>
+<section class="cartao mt-4" aria-labelledby="cfg-conector-titulo" id="cfg-conector">
+  <h2 id="cfg-conector-titulo">Conector do claude.ai</h2>
+  <p class="text-texto-2 mb-4">Quem autorizou o Claude a falar com o sistema pelo chat. Revogar tira o acesso dessa pessoa na hora (código, token de acesso e de renovação); ela precisa autorizar de novo para voltar a usar.</p>
+  {% if conector_erro %}{{ aviso("erro", conector_erro) }}{% endif %}
+  {% if autorizacoes_conector is defined %}
+  {% if autorizacoes_conector %}
+  {% call tabela([("Administrador", ""), ("Autorizado em", ""), ("Renovação válida até", ""), ("", "")], "Quem autorizou o conector") %}
+  {% for a in autorizacoes_conector %}<tr>
+    <td data-rotulo="Administrador">{{ a.nome or "(sem nome)" }}</td>
+    <td class="mono" data-rotulo="Autorizado em">{{ a.emitido_em|data_hora_br }}</td>
+    <td class="mono" data-rotulo="Renovação válida até">{{ a.expira_em|data_hora_br }}</td>
+    <td data-rotulo="Revogar">
+      <form method="post" action="/configuracoes/conector/revogar" data-confirmar="Revogar o acesso de {{ a.nome or "esse administrador" }} ao conector do claude.ai? Essa pessoa precisa autorizar de novo para voltar a usar." data-confirmar-titulo="Revogar acesso" data-confirmar-rotulo="Revogar">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="usuario_id" value="{{ a.usuario_id }}">
+        <button class="btn btn-perigo" type="submit">Revogar</button>
+      </form>
+    </td>
+  </tr>{% endfor %}
+  {% endcall %}
+  {% else %}
+  {{ aviso("sucesso", "Nenhum administrador tem o conector autorizado agora.") }}
+  {% endif %}
+  {% endif %}
+  <form method="post" action="/configuracoes/conector/listar" class="acoes mt-4">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="btn" type="submit">Ver quem autorizou o conector</button>
+  </form>
+</section>
 {% endblock %}

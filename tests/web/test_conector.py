@@ -447,3 +447,87 @@ def test_todas_as_ferramentas_aparecem_no_tools_list(cli_com_banco):
     assert {"registrar_pagamento", "registrar_despesa", "cadastrar_cliente", "cadastrar_veiculo", "consultar_cobrancas_abertas",
             "buscar_veiculos", "listar_atrasados", "listar_ultimos_lancamentos", "ping", "entregar_lote_historico", "resumo_do_historico",
             "listar_historico_a_conferir"} == nomes
+
+
+# ---------- revogação por pessoa (etapa 2, lacuna 2) ----------
+
+class PersistenciaFalsa:
+    """Imita `conector_tokens` em memória: cada jti sabe de quem é, o tipo, se foi usado e se foi revogado."""
+
+    def __init__(self):
+        self.selos: dict[str, dict] = {}
+
+    def selar_token(self, jti, usuario_id, tipo, expira_em):
+        self.selos[jti] = {"usuario_id": usuario_id, "tipo": tipo, "expira_em": expira_em, "usado": False, "revogado": False}
+
+    def selo_valido(self, jti):
+        selo = self.selos.get(jti)
+        return bool(selo and not selo["revogado"])
+
+    def consumir_token(self, jti):
+        selo = self.selos.get(jti)
+        if not selo or selo["usado"] or selo["revogado"]:
+            return False
+        selo["usado"] = True
+        return True
+
+    def revogar(self, usuario_id):
+        """Não é do Protocol: só o teste usa, para simular o que `rpc_conector_revogar` faz no banco."""
+        for selo in self.selos.values():
+            if selo["usuario_id"] == usuario_id:
+                selo["revogado"] = True
+
+
+@pytest.fixture
+def persistencia():
+    return PersistenciaFalsa()
+
+
+@pytest.fixture
+def cli_com_persistencia(servico, relogio, persistencia):
+    """O mesmo app, com a revogação por pessoa ligada no Conector (ao contrário de `app.state`, os testes ligam na mão)."""
+    conector = Conector(CHAVE, relogio, BASE, False)
+    conector.usar_persistencia(persistencia)
+    app = criar_app(servico=servico, relogio=relogio, desenvolvimento=False, conector=conector)
+    return TestClient(app, follow_redirects=False, raise_server_exceptions=False)
+
+
+def test_selar_grava_o_jti_de_quem_autorizou(cli_com_persistencia, persistencia):
+    _tokens_de(cli_com_persistencia)
+    assert any(s["usuario_id"] == "id-dono@exemplo.com" and s["tipo"] == "acesso" for s in persistencia.selos.values())
+    assert any(s["tipo"] == "renovacao" for s in persistencia.selos.values())
+    assert any(s["tipo"] == "codigo" for s in persistencia.selos.values())
+
+
+def test_token_revogado_para_de_funcionar(cli_com_persistencia, persistencia):
+    tokens = _tokens_de(cli_com_persistencia)
+    assert _mcp(cli_com_persistencia, {"jsonrpc": "2.0", "id": 1, "method": "ping"}, tokens["access_token"]).status_code == 200
+    persistencia.revogar("id-dono@exemplo.com")
+    r = _mcp(cli_com_persistencia, {"jsonrpc": "2.0", "id": 1, "method": "ping"}, tokens["access_token"])
+    assert r.status_code == 401
+
+
+def test_revogar_nao_afeta_outra_pessoa(cli_com_persistencia, persistencia):
+    tokens = _tokens_de(cli_com_persistencia)
+    persistencia.revogar("outra-pessoa@exemplo.com")
+    assert _mcp(cli_com_persistencia, {"jsonrpc": "2.0", "id": 1, "method": "ping"}, tokens["access_token"]).status_code == 200
+
+
+def test_token_de_renovacao_revogado_nao_renova(cli_com_persistencia, persistencia):
+    entrar(cli_com_persistencia)
+    client_id = _registrar(cli_com_persistencia)
+    codigo = _codigo(_autorizar(cli_com_persistencia, client_id))["code"][0]
+    tokens = _trocar(cli_com_persistencia, client_id, codigo).json()
+    persistencia.revogar("id-dono@exemplo.com")
+    r = cli_com_persistencia.post("/oauth/token", data={
+        "grant_type": "refresh_token", "refresh_token": tokens["refresh_token"], "client_id": client_id})
+    assert r.status_code == 400 and r.json()["error"] == "invalid_grant"
+
+
+def test_codigo_revogado_antes_de_trocar_nao_emite_token(cli_com_persistencia, persistencia):
+    entrar(cli_com_persistencia)
+    client_id = _registrar(cli_com_persistencia)
+    codigo = _codigo(_autorizar(cli_com_persistencia, client_id))["code"][0]
+    persistencia.revogar("id-dono@exemplo.com")
+    r = _trocar(cli_com_persistencia, client_id, codigo)
+    assert r.status_code == 400 and r.json()["error"] == "invalid_grant"

@@ -1,6 +1,6 @@
 """Fronteira de escrita da página Configurações."""
 
-from src.services import arquivos_orfaos, configuracoes, historico_chat, portal_locatario
+from src.services import arquivos_orfaos, conector, configuracoes, historico_chat, portal_locatario
 
 
 def atualizar(dados):
@@ -21,3 +21,8 @@ def padronizar_acessos_locatarios():
 def aplicar_historico(historico_id, ajustes_texto):
     """Aplica um registro do rascunho do histórico no financeiro (RPC `rpc_historico_aplicar`). Devolve {resumo, ...}."""
     return historico_chat.aplicar(historico_id, ajustes_texto)
+
+
+def revogar_conector(usuario_id):
+    """Revoga de uma vez todos os selos do conector daquele administrador (etapa 2, lacuna 2)."""
+    conector.revogar(usuario_id)

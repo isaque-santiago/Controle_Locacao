@@ -268,6 +268,11 @@ def historico_aplicado(resumo):
     return _toast(f"Aplicado: {resumo}.")
 
 
+def conector_revogado(nome):
+    """Depois de revogar o acesso de alguém ao conector do claude.ai (etapa 2, lacuna 2)."""
+    return _toast(f"Acesso do conector revogado para {nome}.")
+
+
 # ------------------------------------------------------------------- portal --
 
 
