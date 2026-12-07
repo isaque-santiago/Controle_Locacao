@@ -500,7 +500,7 @@ motivo) só enquanto a regra acima permitir; o Dashboard mostra um item de aten�
 - **Aplicar o histórico no financeiro (03/12/2026; revisão da seção 24.9 do plano).** Em Configurações > «Histórico dos chats», o botão «Listar o que
   falta aplicar» mostra os registros `nova` e `diverge` dos tipos que a ferramenta sabe gravar: **cliente, veículo, contrato, pagamento e despesa**
   (`TIPOS_APLICAVEIS`, `src/domain/historico_chat.py`). Multa, dívida, movimento de sócio e "outro" ficam fora (não há RPC de negócio para eles ainda).
-  O botão «Aplicar» de cada linha chama `rpc_historico_aplicar(id, ajustes)` (migration `20261203120000_aplicar_historico.sql`), numa transação única
+  O botão «Aplicar» de cada linha chama `rpc_historico_aplicar(id, ajustes)` (migration `20261203150000_aplicar_historico.sql`), numa transação única
   por registro, **reaproveitando as mesmas RPCs de negócio** da gravação direta do dia a dia: `fn_hist_aplicar_cliente`/`veiculo` (validação igual a
   `rpc_conector_cadastrar_cliente`/`veiculo`), `fn_hist_aplicar_contrato` (resolve cliente e veículo já aplicados/cadastrados e chama
   `rpc_criar_contrato`), `fn_hist_aplicar_pagamento` (resolve uma cobrança **aberta** do contrato do cliente dentro da janela de datas; sem achar,

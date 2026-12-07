@@ -48,7 +48,7 @@ dados do histórico entregue pelos chats ficarem fáceis de consultar. Decisão 
 comparação automática (`ja_existe`/`nova`/`diverge`) como estão, e acrescentar uma RPC de aplicar, acionada pelo dono na própria tela,
 em vez de o `entregar_lote_historico` gravar direto (o que pularia a comparação).
 
-- **Migration `20261203120000_aplicar_historico.sql`:** `rpc_historico_aplicar(id, ajustes)`, só dono, transação única por registro.
+- **Migration `20261203150000_aplicar_historico.sql`:** `rpc_historico_aplicar(id, ajustes)`, só dono, transação única por registro.
   Reaproveita as RPCs de negócio existentes: cliente e veículo (mesma validação de `rpc_conector_cadastrar_cliente`/`veiculo`), contrato
   (`rpc_criar_contrato`, com cliente e veículo já resolvidos), pagamento (resolve uma cobrança **aberta** do contrato do cliente numa
   janela de datas; sem achar, recusa) e despesa (mesma validação da gravação direta do chat, sem o teto de R$ 5.000,00, que só vale
