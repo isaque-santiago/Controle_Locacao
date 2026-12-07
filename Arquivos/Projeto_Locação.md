@@ -1386,7 +1386,7 @@ retirado (fica só como registro histórico do procedimento anterior).
 
 *Aceite:* um registro `nova` de cliente/veículo/despesa se aplica direto da tela e aparece em `pendencias_lancamento` e como
 `aplicada`; um `diverge` recusa aplicar sem ajuste e aceita com ajuste; um pagamento sem cobrança aberta correspondente recusa com o
-motivo, sem gravar nada; nenhum caminho usa `insert` direto fora de RPC. Migration `20261203120000_aplicar_historico.sql`.
+motivo, sem gravar nada; nenhum caminho usa `insert` direto fora de RPC. Migration `20261203150000_aplicar_historico.sql`.
 
 ### 24.8 Pendências de esclarecimento
 
