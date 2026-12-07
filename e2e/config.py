@@ -60,6 +60,7 @@ PAGINAS = (
     Pagina("Relatórios", "/relatorios"),
     Pagina("Lançamentos do chat", "/lancamentos-chat"),
     Pagina("Configurações", "/configuracoes"),
+    Pagina("Ajuda", "/ajuda"),
 )
 
 # Estados de dados possíveis (ver e2e/README.md e supabase/seed_e2e.sql).
