@@ -134,8 +134,8 @@
     if (avisos && avisos.scrollIntoView) avisos.scrollIntoView({ block: 'nearest' });
   });
 
-  // ---- Atalhos de teclado: "g" e depois uma letra vai a uma página ("g v" Veículos, "g c" Clientes, "g o" Contratos...); "?" lista os atalhos ----
-  // Os destinos vêm da janela de atalhos (links com data-atalho-ir), a mesma lista que o dono lê: uma fonte só.
+  // ---- Atalhos de teclado: "g" e depois uma letra vai a uma página ("g v" Veículos, "g c" Clientes, "g o" Contratos...); "?" abre a Ajuda ----
+  // Os destinos vêm da lista oculta em layout_painel.html (links com data-atalho-ir), a mesma que a página de Ajuda lê.
   // Só sem modificadores, fora de campos de texto e sem diálogo aberto. A segunda tecla tem 1,5 s para chegar.
   var esperandoG = null;
   function cancelarG() { window.clearTimeout(esperandoG); esperandoG = null; }
@@ -154,8 +154,8 @@
     if (e.key === 'g') {
       esperandoG = window.setTimeout(cancelarG, 1500);
     } else if (e.key === '?') {
-      var janela = document.getElementById('dlg-atalhos');
-      if (janela && janela.showModal) { e.preventDefault(); janela.showModal(); }
+      e.preventDefault();
+      location.assign('/ajuda?cat=atalhos');
     }
   });
 })();
