@@ -214,7 +214,8 @@ async def confirmar_autorizacao(request: Request, sessao: Sessao = Depends(exigi
         return _voltar_com_erro(uri, p, *falha)
     if p.get("decisao") != "autorizar":
         return _voltar_com_erro(uri, p, "access_denied", "O proprietário negou o acesso.")
-    codigo = conector.selar("cod", {
+    # Com a persistência ligada, selar() grava o selo em conector_tokens (chamada ao banco): fora do laço de eventos.
+    codigo = await run_in_threadpool(conector.selar, "cod", {
         "sub": sessao.usuario_id, "cid": p["client_id"], "ru": uri, "cc": p["code_challenge"], "sc": escopos_pedidos(p.get("scope")),
     }, VALIDADE_CODIGO)
     logger.info("Conector: autorização concedida ao Claude.")
@@ -234,6 +235,29 @@ def _emitir(conector, sub: str, cid: str, escopo: str) -> JSONResponse:
     }, headers=_SEM_CACHE)
 
 
+def _trocar(conector, p: dict):
+    """A parte síncrona de /oauth/token: abrir, consumir e emitir podem gravar/conferir em conector_tokens.
+
+    Devolve (resposta, None) quando emite os tokens, ou (None, (codigo, descricao, status)) na recusa."""
+    client_id = p.get("client_id", "")
+    if not conector.abrir("cli", client_id):
+        return None, ("invalid_client", "Cliente desconhecido.", 401)
+    concessao = p.get("grant_type")
+    if concessao == "authorization_code":
+        carga = conector.abrir("cod", p.get("code"))
+        if not carga or carga["cid"] != client_id or carga["ru"] != p.get("redirect_uri") or not pkce_confere(p.get("code_verifier", ""), carga["cc"]):
+            return None, ("invalid_grant", "Código inválido, vencido ou já usado.", 400)
+    elif concessao == "refresh_token":
+        carga = conector.abrir("ref", p.get("refresh_token"))
+        if not carga or carga["cid"] != client_id:
+            return None, ("invalid_grant", "Token de renovação inválido ou vencido.", 400)
+    else:
+        return None, ("unsupported_grant_type", "Só authorization_code e refresh_token são aceitos.", 400)
+    if not conector.consumir(carga):  # código e token de renovação valem uma vez só (o novo par substitui o antigo)
+        return None, ("invalid_grant", "Código ou token de renovação já usado.", 400)
+    return _emitir(conector, carga["sub"], carga["cid"], carga["sc"]), None
+
+
 @router.post("/oauth/token")
 async def token(request: Request):
     conector = _ligado(request)
@@ -245,28 +269,11 @@ async def token(request: Request):
         return _erro_json("invalid_request", "Use Content-Type: application/x-www-form-urlencoded.")
     form = await request.form()
     p = {k: str(v) for k, v in form.items()}
-
-    def recusar(codigo: str, descricao: str, status: int = 400):
+    resposta, erro = await run_in_threadpool(_trocar, conector, p)
+    if erro is not None:
         _falha(request, "token")
-        return _erro_json(codigo, descricao, status)
-
-    client_id = p.get("client_id", "")
-    if not conector.abrir("cli", client_id):
-        return recusar("invalid_client", "Cliente desconhecido.", 401)
-    concessao = p.get("grant_type")
-    if concessao == "authorization_code":
-        carga = conector.abrir("cod", p.get("code"))
-        if not carga or carga["cid"] != client_id or carga["ru"] != p.get("redirect_uri") or not pkce_confere(p.get("code_verifier", ""), carga["cc"]):
-            return recusar("invalid_grant", "Código inválido, vencido ou já usado.")
-    elif concessao == "refresh_token":
-        carga = conector.abrir("ref", p.get("refresh_token"))
-        if not carga or carga["cid"] != client_id:
-            return recusar("invalid_grant", "Token de renovação inválido ou vencido.")
-    else:
-        return recusar("unsupported_grant_type", "Só authorization_code e refresh_token são aceitos.")
-    if not conector.consumir(carga):  # código e token de renovação valem uma vez só (o novo par substitui o antigo)
-        return recusar("invalid_grant", "Código ou token de renovação já usado.")
-    return _emitir(conector, carga["sub"], carga["cid"], carga["sc"])
+        return _erro_json(*erro)
+    return resposta
 
 
 # ---------------------------------------------------------------- MCP
@@ -319,7 +326,7 @@ async def mcp(request: Request):
     bearer = autorizacao[7:].strip() if autorizacao.lower().startswith("bearer ") else ""
     if not bearer:
         return _nao_autenticado(request, conector, invalido=False)
-    carga = conector.abrir("acc", bearer)
+    carga = await run_in_threadpool(conector.abrir, "acc", bearer)  # com a persistência ligada, confere a revogação no banco
     if not carga:
         _falha(request, "mcp")
         return _nao_autenticado(request, conector, invalido=True)
