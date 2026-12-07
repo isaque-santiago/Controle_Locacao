@@ -380,3 +380,41 @@ class TestHistorico:
             assert repo.resumo_historico("chat_financeiro") == {"lotes": [], "contagens": []}
             assert repo.historico_a_conferir() == {"total": 0, "pagina": 1, "por_pagina": 30, "linhas": []}
         cliente.rpc.assert_any_call("rpc_conector_historico_a_conferir", {"p_fonte": None, "p_situacao": None, "p_limite": 30, "p_pagina": 1, "p_tipo": None})
+
+
+class TestRevogacaoToken:
+    """ServicoConector implementa PersistenciaDeSelos (etapa 2, lacuna 2): usa o mesmo cliente autenticado do serviço."""
+
+    def test_selar_token_converte_a_validade_para_iso_utc(self, servico):
+        with patch(f"{REPO}.selar_token") as rpc:
+            servico.selar_token("jti-1", "dono-1", "acesso", 1000.0 + 3600)
+        rpc.assert_called_once_with("jti-1", "dono-1", "acesso", "1970-01-01T01:16:40+00:00")
+        assert servico.clientes_usados == ["cliente(tok-1)"]
+
+    def test_selo_valido_repassa_o_resultado_da_rpc(self, servico):
+        with patch(f"{REPO}.selo_valido", return_value=True) as rpc:
+            assert servico.selo_valido("jti-1") is True
+        rpc.assert_called_once_with("jti-1")
+
+    def test_consumir_token_repassa_o_resultado_da_rpc(self, servico):
+        with patch(f"{REPO}.consumir_token", return_value=False) as rpc:
+            assert servico.consumir_token("jti-1") is False
+        rpc.assert_called_once_with("jti-1")
+
+    def test_repositorio_de_revogacao(self):
+        from src.repositories import conector as repo
+
+        cliente = MagicMock()
+        cliente.rpc.return_value.execute.return_value.data = True
+        with patch.object(repo, "get_client", return_value=cliente):
+            assert repo.selo_valido("jti-1") is True
+            cliente.rpc.assert_called_with("rpc_conector_selo_valido", {"p_jti": "jti-1"})
+            assert repo.consumir_token("jti-1") is True
+            cliente.rpc.assert_called_with("rpc_conector_consumir_token", {"p_jti": "jti-1"})
+            repo.selar_token("jti-1", "dono-1", "acesso", "2026-11-24T00:00:00+00:00")
+            cliente.rpc.assert_called_with(
+                "rpc_conector_selar_token", {"p_jti": "jti-1", "p_usuario_id": "dono-1", "p_tipo": "acesso", "p_expira_em": "2026-11-24T00:00:00+00:00"})
+            cliente.rpc.return_value.execute.return_value.data = None
+            assert repo.autorizacoes() == []
+            repo.revogar("dono-1")
+            cliente.rpc.assert_called_with("rpc_conector_revogar", {"p_usuario_id": "dono-1"})
