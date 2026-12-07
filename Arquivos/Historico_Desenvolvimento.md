@@ -11,6 +11,46 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 07/12/2026: revogação de token por pessoa no conector do claude.ai (lacuna 2 da revisão de 03/12/2026)
+
+Antes, o conector era sem estado: código, token de acesso e de renovação eram só a cifra (Fernet), sem nada gravado no
+banco — então só dava para "desligar tudo de uma vez" (trocar `CONECTOR_CHAVE`), nunca revogar uma pessoa só. O dono pediu
+para arrumar isso ("Primeiro, arrume a colisão de nomes das migrations... depois quero decidir o desenho [da revogação]
+com calma"; decidido num planejamento com três perguntas: conferir a revogação no banco a cada chamada ao `/mcp`, sem
+cache; qualquer dono revoga o de qualquer administrador; a tela revoga por pessoa, não por token individual).
+
+Migration `20261207120000_conector_revogacao_token.sql`: tabela `conector_tokens` (uma linha por selo emitido, por `jti`)
+e as RPCs `rpc_conector_selar_token`/`selo_valido`/`consumir_token` (usadas pelo próprio `Conector`, via o usuário de
+serviço) e `rpc_conector_revogar`/`autorizacoes` (só dono). `Conector.usar_persistencia()` (`src/web/selos_conector.py`)
+liga essa checagem em `abrir()` e a gravação do uso único em `consumir()`; sem ela (testes, ou se faltar o usuário de
+serviço), o conector continua sem estado como antes. `src/web/app.py` só liga a persistência quando nem `conector` nem
+`servico_conector` foram injetados (produção de verdade). As rotas `/oauth/authorize`, `/oauth/token` e `/mcp` passaram a
+rodar essa parte síncrona pelo `run_in_threadpool`, como o `/mcp` já fazia para as ferramentas do chat.
+
+Em Configurações > "Conector do claude.ai", o botão "Ver quem autorizou o conector" lista cada administrador com selo
+válido (busca no clique, não a cada carregamento da página) e "Revogar" tira o acesso dela na hora. Roteiro
+`verificar_conector_revogacao_token.sql`. Suíte completa: 2936 testes aprovados.
+
+### 07/12/2026: renomeia migration que colidia de horário com a do mesmo dia (sem efeito prático)
+
+`20261203120000_aplicar_historico.sql` e `20261203120000_conector_busca_placa_vinculada.sql` nasceram com o mesmo
+timestamp em worktrees paralelas (sessões diferentes, lacunas distintas do conector, no mesmo dia). Não quebrava nada em
+uso normal (o Supabase ordena pelo nome completo do arquivo), mas violava a convenção de um timestamp por migration.
+Renomeada para `20261203150000_aplicar_historico.sql` (depois de `20261203140000_conector_quem_pediu.sql`, a última das
+quatro migrations do conector a ser mesclada na `main`, pelo horário real dos merges). Só o nome do arquivo mudou; as três
+referências na documentação foram atualizadas. O dono já tinha aplicado manualmente as duas migrations colidentes em
+produção e em desenvolvimento antes do PR; como o SQL das duas é idempotente (`create or replace function`, `add column
+if not exists`, `create index if not exists`), o rename não corria risco mesmo se alguma integração reaplicasse a
+migration sob o nome novo. PR isaque-santiago/Controle_Locacao#262. Suíte completa: 2919 testes aprovados.
+
+Na conferência pós-merge, descobrimos que não existe (ou não está configurada) nenhuma integração GitHub ↔ Supabase: o
+banco de produção estava com as migrations aplicadas manualmente até a última, sem duplicata, mas o de desenvolvimento
+tinha ficado **14 migrations atrasado** (parado em `20261112160000_arquivos_orfaos_portal.sql`). Geramos o SQL
+consolidado das 14 pendentes para o dono colar no SQL Editor de dev; as tabelas e funções novas (`pendencias_lancamento`,
+`historico_chat_lotes`, `rpc_historico_aplicar` etc.) foram confirmadas direto no painel do Supabase depois de aplicado —
+o painel de Migrations em dev só não refletia porque ele só rastreia o que passa pela CLI (`supabase db push`), não o que
+é colado no SQL Editor.
+
 ### 03/12/2026: inventário da suíte e2e sem a página "Lançamentos do chat" (quebrava a CI na main)
 
 A tela "Lançamentos do chat" (entrada abaixo, PR #259) entrou em `src/web/navegacao.py` sem ser espelhada em

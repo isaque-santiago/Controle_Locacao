@@ -449,9 +449,18 @@ por webhook.
 
 `POST /mcp` é um servidor MCP remoto (JSON-RPC sobre HTTP) com OAuth 2.1: registro dinâmico de cliente (`/oauth/register`), PKCE S256 e callback
 fixo do claude.ai (`src/web/rotas/conector.py`, regras puras em `src/domain/conector_oauth.py` e `conector_mcp.py`). O dono entra com o login do
-app e autoriza o Claude numa tela de consentimento (só donos; o CSP libera o destino do Claude apenas nessa tela). Os tokens são **sem estado**
-(Fernet com `CONECTOR_CHAVE`; trocar a chave revoga tudo; sem a chave o conector fica desligado e todas as rotas dão 404). Variáveis e como
+app e autoriza o Claude numa tela de consentimento (só donos; o CSP libera o destino do Claude apenas nessa tela). Os tokens são cifrados
+(Fernet com `CONECTOR_CHAVE`; sem a chave o conector fica desligado e todas as rotas dão 404). Variáveis e como
 conectar: [README](../README.md#conector-do-claudeai).
+
+- **Revogação de token por pessoa (07/12/2026; revisão de 03/12/2026, lacuna 2).** Cada selo emitido (código, acesso e renovação; nunca o do
+  cliente OAuth, que não é de uma pessoa) grava uma linha em `conector_tokens` por `jti` (migration `20261207120000_conector_revogacao_token.sql`,
+  roteiro `verificar_conector_revogacao_token.sql`): `Conector.usar_persistencia()` (`src/web/selos_conector.py`) passa a conferir a revogação em
+  `abrir()` e a gravar o uso único em `consumir()` pelo banco, em vez de só num dict em memória do processo — ligado em `src/web/app.py` quando há
+  usuário de serviço configurado. Em Configurações > «Conector do claude.ai», o botão «Ver quem autorizou o conector» lista cada administrador com
+  selo válido (`rpc_conector_autorizacoes`) e «Revogar» tira o acesso dele na hora — código, token de acesso e de renovação, todos de uma vez
+  (`rpc_conector_revogar`; só dono, qualquer um pode revogar o de qualquer outro). Sem essa revogação, só restava trocar `CONECTOR_CHAVE`, o que
+  desconectava todo mundo.
 
 O chat **grava direto** o que está limpo e, na dúvida, **não grava** e devolve o motivo; ele nunca edita nem apaga. O **pagamento não tem
 teto** (decisão do dono em 02/12/2026): grava em qualquer valor, desde que a cobrança esteja identificada, o valor seja igual ao saldo, sem
