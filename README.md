@@ -203,6 +203,11 @@ padrão: revise-o com um advogado antes de usar.
 Usa a Evolution API e nasce desligado; o dono o liga em Configurações. Variáveis e tarefa agendada estão na seção 8.1 do
 [Deploy na VPS](Arquivos/Deploy_VPS.md).
 
+### Tela de Ajuda
+
+`SUPORTE_WHATSAPP` (opcional) mostra o botão "Falar no WhatsApp" na tela de Ajuda; aceita um número com DDI/DDD
+(ex.: `5588999999999`) ou um link `wa.me` pronto. Sem ela, o botão não aparece.
+
 ### Conector do claude.ai
 
 | Variável | Uso |

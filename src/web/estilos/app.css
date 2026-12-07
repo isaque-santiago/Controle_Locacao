@@ -408,6 +408,25 @@ html:not(.com-marcador) .nav-item[aria-current="page"]::before {content: ""; pos
 .pendencia strong {display: block; font-weight: 600;}
 .pendencia span.det {color: var(--texto-2); font-size: 13px;}
 
+/* ---------- Tela de Ajuda: busca, categorias à esquerda e conteúdo à direita ---------- */
+.ajuda-busca {max-width: 520px; margin-bottom: var(--e4);}
+.ajuda-layout {display: grid; grid-template-columns: minmax(220px, 280px) minmax(0, 1fr); gap: var(--e4); align-items: start;}
+.ajuda-categorias {display: grid; gap: var(--e4); background: var(--superficie); border: 1px solid var(--linha); border-radius: var(--raio-lg); padding: var(--e3); box-shadow: var(--sombra-1);}
+.ajuda-categorias .nav-lista {list-style: none; margin: 0; padding: 0; display: grid; gap: 2px;}
+.ajuda-categorias .nav-item {position: relative; display: flex; align-items: center; gap: .75rem; font-size: 14.5px; min-height: var(--alvo); padding: 0 var(--e3); border-radius: var(--raio-campo); color: var(--texto-2); text-decoration: none; font-weight: 500;}
+.ajuda-categorias .nav-item:hover {background: var(--superficie-hover); color: var(--texto);}
+.ajuda-categorias .nav-item[aria-current="page"] {background: var(--marca-a14); color: var(--texto); font-weight: 600;}
+.ajuda-categorias .nav-item .i {width: 20px; height: 20px; flex: none; opacity: .85;}
+.ajuda-suporte {padding-top: var(--e3); border-top: 1px solid var(--linha); display: grid; gap: var(--e3); text-align: center;}
+.ajuda-suporte p {color: var(--texto-2); font-size: 13.5px; margin: 0;}
+.ajuda-conteudo-cab {display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e3); margin-bottom: var(--e3);}
+.ajuda-conteudo-cab h2 {margin: 0;}
+.ajuda-conteudo h3 {margin: var(--e4) 0 var(--e2); font-size: 11.5px; font-weight: 600; letter-spacing: .025em; text-transform: uppercase; color: var(--texto-3);}
+.ajuda-conteudo h3:first-of-type {margin-top: var(--e3);}
+@media (max-width: 860px) {
+  .ajuda-layout {grid-template-columns: minmax(0, 1fr);}
+}
+
 /* ---------- Lista de motos: tabela no desktop, cartões no celular ---------- */
 .barra-filtros {display: grid; grid-template-columns: minmax(200px, 1fr) auto; gap: var(--e3); margin-bottom: var(--e3);}
 .chips {display: flex; gap: var(--e2); overflow-x: auto; padding-bottom: var(--e1); margin-bottom: var(--e4); scrollbar-width: thin;}
@@ -1458,10 +1477,7 @@ dialog.gaveta::backdrop {background: var(--veu);}
   @keyframes gaveta-fundo {from {opacity: 0;}}
 }
 
-/* ---------- Janela de atalhos de teclado ---------- */
-dialog.atalhos {width: min(30rem, calc(100vw - 32px));}
-.atalhos h3 {margin: var(--e4) 0 var(--e2); font-size: 11.5px; font-weight: 600; letter-spacing: .025em; text-transform: uppercase; color: var(--texto-3);}
-.atalhos h3:first-of-type {margin-top: var(--e3);}
+/* ---------- Lista de atalhos de teclado (tela de Ajuda) ---------- */
 .atalhos-aviso {color: var(--texto-2); font-size: 13.5px;}
 .atalhos-lista {list-style: none; margin: 0; padding: 0;}
 .atalhos-lista li, .atalhos-lista a {display: flex; align-items: center; justify-content: space-between; gap: var(--e4); min-height: 40px;}

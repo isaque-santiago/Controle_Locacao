@@ -1,0 +1,62 @@
+{% extends "layout_painel.html" %}
+{% from "componentes/macros.html" import cabecalho_pagina, icone, botao, estado_vazio %}
+{% block conteudo %}
+{% call cabecalho_pagina("Como podemos ajudar?", "Explicações de cada parte do sistema em linguagem simples") %}{% endcall %}
+
+<form class="ajuda-busca entrada-icone" role="search" method="get" action="/ajuda">
+  {{ icone("busca") }}
+  <label class="so-leitor" for="ajuda-busca-campo">Procurar uma dúvida</label>
+  <input class="entrada" id="ajuda-busca-campo" type="search" name="busca" value="{{ busca }}" maxlength="80" autocomplete="off" placeholder="Procure uma dúvida, por exemplo: juros, Pix, documento">
+</form>
+
+<div class="ajuda-layout">
+  <aside class="ajuda-categorias" aria-label="Categorias de ajuda">
+    <nav>
+      <ul class="nav-lista">
+        {% for c in categorias %}
+        <li><a class="nav-item" href="/ajuda?cat={{ c.chave }}{% if busca %}&busca={{ busca|urlencode }}{% endif %}"{% if c == selecionada %} aria-current="page"{% endif %}>{{ icone(c.icone) }}<span class="rotulo">{{ c.rotulo }}</span></a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+    <div class="ajuda-suporte">
+      <p>Não achou sua dúvida?<br>Fale direto com o suporte.</p>
+      {% if suporte_whatsapp %}{{ botao("Falar no WhatsApp", href=suporte_whatsapp, variante="primario", extra='target="_blank" rel="noopener"') }}{% endif %}
+    </div>
+  </aside>
+
+  <section class="ajuda-conteudo" aria-live="polite">
+    {% if not categorias %}
+    {% call estado_vazio("Nenhuma dúvida encontrada", "Tente outra palavra ou fale direto com o suporte.") %}{% endcall %}
+    {% elif selecionada %}
+    <article class="cartao">
+      <div class="ajuda-conteudo-cab">
+        <h2>{{ selecionada.rotulo }}</h2>
+        {% if selecionada.caminho %}{{ botao("Abrir a tela", href=selecionada.caminho, icone_nome="seta") }}{% endif %}
+      </div>
+      {% if selecionada.resumo %}<p class="text-texto-2">{{ selecionada.resumo }}</p>{% endif %}
+      {% if selecionada.chave == "atalhos" %}
+      <p class="atalhos-aviso">Os atalhos não funcionam enquanto você digita em um campo.</p>
+      <h3>Ir para</h3>
+      <ul class="atalhos-lista">
+        {% for letra, item in atalhos_ir %}<li><a href="{{ item.caminho }}"><span>{{ item.rotulo }}</span><span><kbd>g</kbd> <kbd>{{ letra }}</kbd></span></a></li>{% endfor %}
+      </ul>
+      <h3>Em qualquer página</h3>
+      <ul class="atalhos-lista">
+        <li><span>Buscar veículo, cliente ou contrato</span><span><kbd>Ctrl</kbd> <kbd>K</kbd></span></li>
+        <li><span>Ir para a busca da página (ou abrir a busca global)</span><span><kbd>/</kbd></span></li>
+        <li><span>Novo cadastro da lista aberta</span><span><kbd>n</kbd></span></li>
+        <li><span>Mostrar esta ajuda</span><span><kbd>?</kbd></span></li>
+        <li><span>Fechar janela ou gaveta</span><span><kbd>Esc</kbd></span></li>
+      </ul>
+      {% else %}
+      {% for s in selecionada.secoes %}
+      <h3>{{ s.titulo }}</h3>
+      {% for p in s.paragrafos %}<p class="text-texto-2">{{ p }}</p>{% endfor %}
+      {% if s.itens %}<ul class="text-texto-2 list-disc pl-5 grid gap-1">{% for i in s.itens %}<li>{{ i }}</li>{% endfor %}</ul>{% endif %}
+      {% endfor %}
+      {% endif %}
+    </article>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
