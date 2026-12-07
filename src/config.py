@@ -134,6 +134,17 @@ def get_servico_cora() -> tuple[str, str]:
     return email, senha
 
 
+def get_suporte_whatsapp() -> str | None:
+    """Link do WhatsApp do suporte (`SUPORTE_WHATSAPP`), mostrado na tela de Ajuda. Aceita um número
+    (só dígitos, com DDI) ou um link `https://wa.me/...` já pronto; sem a variável, o botão não aparece."""
+    valor = (_ler("SUPORTE_WHATSAPP") or "").strip()
+    if not valor:
+        return None
+    if valor.startswith("http://") or valor.startswith("https://"):
+        return valor
+    return f"https://wa.me/{valor}"
+
+
 EMPRESA_NOS_TEXTOS = "LA Locadora"
 
 

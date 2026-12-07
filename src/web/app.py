@@ -59,6 +59,7 @@ from src.web.rotas import vistorias as rotas_vistorias
 from src.web.rotas import vistorias_fotos as rotas_vistorias_fotos
 from src.web.rotas import vistorias_registro as rotas_vistorias_registro
 from src.web.rotas import paginas as rotas_paginas
+from src.web.rotas import ajuda as rotas_ajuda
 from src.web.seguranca import CabecalhosSeguranca, LimiteDeCorpo
 from src.web.sessao import ArmazemSessoes
 from src.web.templates import PASTA_ESTATICOS
@@ -125,6 +126,7 @@ def criar_app(
                             headers={"Cache-Control": "public, max-age=86400"})
 
     app.include_router(rotas_paginas.router)
+    app.include_router(rotas_ajuda.router)
     app.include_router(rotas_busca.router)
     app.include_router(rotas_previa.router)
     app.include_router(rotas_clientes_formularios.router)

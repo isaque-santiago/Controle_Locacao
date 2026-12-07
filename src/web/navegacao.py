@@ -15,7 +15,7 @@ DASHBOARD = ItemNavegacao("dashboard", "Dashboard", "painel", "/")
 CONTRATOS = ItemNavegacao("contratos", "Contratos", "contrato", "/contratos")
 COBRANCAS = ItemNavegacao("cobrancas", "Cobranças", "cobranca", "/cobrancas")
 MENSAGENS = ItemNavegacao("mensagens", "Mensagens", "mensagem", "/mensagens")
-PIX_CORA = ItemNavegacao("pix_cora", "Pix Cora", "cobranca", "/pix-cora")
+PIX_CORA = ItemNavegacao("pix_cora", "Pix Cora", "check", "/pix-cora")
 MOTOS = ItemNavegacao("motos", "Veículos", "carro", "/motos")
 CLIENTES = ItemNavegacao("clientes", "Clientes", "cliente", "/clientes")
 MANUTENCAO = ItemNavegacao("manutencao", "Manutenção", "manutencao", "/manutencao")
@@ -23,20 +23,21 @@ DOCUMENTOS = ItemNavegacao("documentos", "Documentos", "documento", "/documentos
 VISTORIAS = ItemNavegacao("vistorias", "Vistorias", "vistoria", "/vistorias")
 DIVIDAS = ItemNavegacao("dividas", "Dívidas", "divida", "/dividas")
 RELATORIOS = ItemNavegacao("relatorios", "Relatórios", "relatorio", "/relatorios")
-LANCAMENTOS_CHAT = ItemNavegacao("lancamentos_chat", "Lançamentos do chat", "mensagem", "/lancamentos-chat")
+LANCAMENTOS_CHAT = ItemNavegacao("lancamentos_chat", "Lançamentos do chat", "alerta", "/lancamentos-chat")
 CONFIGURACOES = ItemNavegacao("configuracoes", "Configurações", "config", "/configuracoes")
+AJUDA = ItemNavegacao("ajuda", "Ajuda", "info", "/ajuda")
 
 GRUPOS: tuple[tuple[str, tuple[ItemNavegacao, ...]], ...] = (
     ("Operação", (DASHBOARD, CONTRATOS, COBRANCAS, MENSAGENS)),
     ("Cadastros", (MOTOS, CLIENTES)),
     ("Frota", (MANUTENCAO, DOCUMENTOS, VISTORIAS)),
-    ("Gestão e sistema", (DIVIDAS, PIX_CORA, RELATORIOS, LANCAMENTOS_CHAT, CONFIGURACOES)),
+    ("Gestão e sistema", (DIVIDAS, PIX_CORA, RELATORIOS, LANCAMENTOS_CHAT, CONFIGURACOES, AJUDA)),
 )
 
 # Destinos frequentes na barra inferior; o restante vai para a folha "Mais".
 BARRA_INFERIOR: tuple[ItemNavegacao, ...] = (DASHBOARD, CONTRATOS, COBRANCAS, MOTOS)
 FOLHA_MAIS: tuple[ItemNavegacao, ...] = (
-    CLIENTES, MANUTENCAO, DOCUMENTOS, VISTORIAS, MENSAGENS, DIVIDAS, PIX_CORA, RELATORIOS, LANCAMENTOS_CHAT, CONFIGURACOES,
+    CLIENTES, MANUTENCAO, DOCUMENTOS, VISTORIAS, MENSAGENS, DIVIDAS, PIX_CORA, RELATORIOS, LANCAMENTOS_CHAT, CONFIGURACOES, AJUDA,
 )
 
 TODOS: tuple[ItemNavegacao, ...] = tuple(i for _, itens in GRUPOS for i in itens)

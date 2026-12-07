@@ -73,10 +73,10 @@ def test_layout_tem_a_paleta_acessivel(cliente, base_busca):
     assert 'id="dlg-busca"' in html and 'role="combobox"' in html and 'data-abrir="dlg-busca"' in html
 
 
-def test_layout_tem_a_janela_de_atalhos_com_os_destinos_do_g(cliente, base_busca):
+def test_layout_tem_os_destinos_do_g_e_leva_a_ajuda_para_ver_os_atalhos(cliente, base_busca):
     entrar(cliente)
     html = cliente.get("/motos").text
-    assert 'id="dlg-atalhos"' in html and 'data-abrir="dlg-atalhos"' in html
+    assert 'href="/ajuda?cat=atalhos"' in html
     for letra, caminho in (("v", "/motos"), ("c", "/clientes"), ("o", "/contratos"), ("b", "/cobrancas"), ("i", "/")):
         assert f'href="{caminho}" data-atalho-ir="{letra}"' in html
 

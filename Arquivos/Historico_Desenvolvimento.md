@@ -11,6 +11,28 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 07/12/2026: tela de Ajuda
+
+Pedido do dono (com o PDF "Implementação: Tela de Ajuda" anexado): uma tela de "Ajuda", no estilo da tela de
+ajuda do cell-pag, para tirar qualquer dúvida sobre o sistema; extra do pedido: mover a tela "Atalhos de
+teclado" para dentro da página de Ajuda. Pergunta feita ao dono (link do botão "Falar no WhatsApp" do
+rodapé, que o PDF mostra mas o projeto não tinha configurado): decidiu por variável de ambiente.
+
+`GET /ajuda` (`rotas/ajuda.py` -> `dados_ajuda.py` -> `templates/ajuda/pagina.html`): busca no topo, categorias
+à esquerda (uma por tela do menu, reaproveitando `navegacao.TODOS`) e o conteúdo da categoria à direita
+(`?cat=`), com texto fixo escrito à mão tela por tela (sem fonte única de verdade a importar). `?busca=termo`
+filtra as categorias pelo texto. Nova variável `SUPORTE_WHATSAPP` (opcional; `config.get_suporte_whatsapp`)
+mostra o botão de contato; documentada no `.env.example`, no README e no guia de deploy.
+
+"Atalhos de teclado" deixou de ser um `<dialog>` em `layout_painel.html` e virou a categoria `atalhos` da
+Ajuda (mesma lista de `navegacao.ATALHOS_IR` e os atalhos fixos); o `?` e o item do menu da conta agora levam
+a `/ajuda?cat=atalhos`. Os links `data-atalho-ir` (que o atalho "g" + letra usa) continuam em toda página,
+ocultos, numa `<ul hidden>`. Teste ajustado: `test_busca_web.py::test_layout_tem_os_destinos_do_g_e_leva_a_ajuda_para_ver_os_atalhos`
+(antes verificava o diálogo). Novo `tests/web/test_ajuda_web.py`. `pytest` verde: a primeira rodada completa
+também apontou `test_conector.py::test_sem_servico_do_banco_so_o_ping_funciona`, mas ele já falhava antes desta
+tarefa e sem relação com ela (confirmado rodando o mesmo teste com as alterações desta tarefa guardadas em
+`git stash`).
+
 ### 07/12/2026: contratos pelo chat do claude.ai
 
 O dono pediu para seguir com "contratos pelo chat e demais entidades"; o escopo ficou em contratos (as demais

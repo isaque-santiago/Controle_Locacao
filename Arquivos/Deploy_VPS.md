@@ -81,6 +81,7 @@ Marque **todas** como *Runtime only* (não entram no build) e não marque *Is Bu
 | `SERVICO_CONECTOR_EMAIL` e `SERVICO_CONECTOR_SENHA` | usuário de serviço do conector (criado em Authentication > Users com "Auto Confirm User" e registrado em `servico_conector`). Sem eles, só o `ping` do conector funciona. **Nunca** use a `service_role` | Para o chat gravar |
 | `CONECTOR_URL_BASE` | endereço público do app, sem barra final (ex.: `https://SEU-SUBDOMINIO.duckdns.org`) | Com o conector |
 | `FORWARDED_ALLOW_IPS` | IP do Traefik (ver "Restringir o proxy confiável"). Sem ela, a imagem usa `10.0.0.0/8,172.16.0.0/12,192.168.0.0/16` (provisório) | Sim, após o 1º deploy |
+| `SUPORTE_WHATSAPP` | número com DDI/DDD (ex.: `5588999999999`) ou link `wa.me` pronto, para o botão "Falar no WhatsApp" na tela de Ajuda. Sem ela, o botão não aparece | Não |
 
 Regras: **nunca** `service_role`; **nunca** definir `LOCACAO_AMBIENTE=dev` nem `LOCACAO_SESSOES_ARQUIVO`; nada de `.env` na
 VPS. O app não exige outras variáveis. **Nunca** troque `SESSAO_CHAVE` sem necessidade: todos precisariam entrar de novo.
