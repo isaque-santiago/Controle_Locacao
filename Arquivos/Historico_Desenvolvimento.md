@@ -11,6 +11,23 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 07/12/2026: contratos pelo chat do claude.ai
+
+O dono pediu para seguir com "contratos pelo chat e demais entidades"; o escopo ficou em contratos (as demais
+entidades — dívidas, manutenções, locatários — continuam fora). Decisões do dono por pergunta: **sem teto** de
+valor do período (igual ao pagamento hoje, só a trava de digitação de R$ 1.000.000) e **com desfazer** (mais
+trabalhoso que pagamento/despesa, mas implementado).
+
+O contrato criado pelo chat segue o mesmo caminho simplificado que `fn_hist_aplicar_contrato` já usa para aplicar
+o histórico: sem vistoria de entrada e sem motos vinculadas, só a moto principal — cliente e veículo já
+precisam existir no sistema. Migration `20261207130000_conector_contratos.sql`: `rpc_conector_buscar_clientes`
+(achar o `cliente_id`, mesmo sem cobrança aberta), `rpc_conector_cadastrar_contrato` (chama `rpc_criar_contrato`
+internamente) e `rpc_pendencia_desfazer` ganha o ramo `'contrato'` (apaga as cobranças geradas e o contrato,
+libera a moto; recusa com a mesma mensagem genérica dos outros tipos se já houver pagamento numa cobrança, pela
+chave estrangeira). Duas ferramentas novas no conector (`buscar_clientes`, `cadastrar_contrato`), a normalização
+pura em `src/domain/pendencias.py` (`normalizar_contrato`) e o rótulo "Contrato criado" na tela Lançamentos do
+chat. Roteiro `verificar_conector_contratos.sql`. `pytest` verde.
+
 ### 07/12/2026: revogação de token por pessoa no conector do claude.ai (lacuna 2 da revisão de 03/12/2026)
 
 Antes, o conector era sem estado: código, token de acesso e de renovação eram só a cifra (Fernet), sem nada gravado no
