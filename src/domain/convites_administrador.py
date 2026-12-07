@@ -9,6 +9,7 @@ import re
 import secrets
 
 from src.domain.acesso_locatario import TAMANHO_MINIMO_SENHA, validar_nova_senha  # noqa: F401 (reexportado)
+from src.domain.formulario_moto import ErroDeCampos  # noqa: F401 (reexportado)
 
 PAPEIS = ("dono", "financeiro")
 ROTULOS_PAPEL = {"dono": "Dono", "financeiro": "Financeiro"}
@@ -16,12 +17,6 @@ VALIDADE_HORAS = 48
 _ALFABETO_CODIGO = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # sem 0/O, 1/I/L: não dá para confundir ao digitar
 _TAMANHO_CODIGO = 8
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-
-
-class ErroDeCampos(ValueError):
-    def __init__(self, erros: dict):
-        super().__init__("Campos inválidos")
-        self.erros = erros
 
 
 def rotulo_papel(papel: str) -> str:
