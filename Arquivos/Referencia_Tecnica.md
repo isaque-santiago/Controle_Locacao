@@ -254,6 +254,24 @@ número com DDI ou um link `wa.me` pronto); sem a variável, o botão não apare
 da conta levam a `/ajuda?cat=atalhos`; os links com `data-atalho-ir` (que o `g` + letra usa) continuam presentes, ocultos,
 em `layout_painel.html`, pois precisam existir em toda página do painel.
 
+## Administradores
+
+`GET/POST /administradores` (`src/web/rotas/administradores.py` -> `dados_/acoes_administradores.py` -> `src/services/administradores.py`
+-> `src/repositories/administradores.py`, só dono/financeiro) lista os administradores (Dono e Financeiro — o papel é só um
+rótulo de exibição, `is_dono()` trata os dois igual), permite editar nome/papel, remover (a última RPC recusa remover o
+último administrador do sistema) e gerar/cancelar convites. O link "Usuários do sistema" fica no menu da conta
+(`layout_painel.html`), não no menu lateral: não é uma seção do dia a dia.
+
+Um convite (`rpc_convite_administrador_gerar`/`_listar`/`_cancelar`, tabela `convites_administrador`, migration
+`20261207150000_convites_administrador.sql`) é um código de 8 caracteres (alfabeto sem `0/O/1/I/L`, exibido como
+`XXXX-XXXX`), de uso único, que expira em 48 horas; fica em texto simples na tabela (decisão registrada no cabeçalho da
+migration: só quem já é administrador o vê, pela própria tela). Quem recebe o código abre a página pública
+`GET/POST /convite-administrador` (`src/web/rotas/convite_administrador.py`, sem sessão — CSRF por cookie próprio e limite
+por IP, como `/login/esqueci-senha`) e escolhe o próprio e-mail e senha; o POST chama a Edge Function
+`aceitar-convite-administrador` (service_role; "Verify JWT" **desligado**, pois quem aceita ainda não tem sessão), que
+confere o código, cria o usuário no Auth, insere em `administradores` com o papel do convite e marca o convite como usado —
+com reversão (apaga o usuário criado) se algum passo falhar.
+
 ## Dívidas (telas)
 
 Menu **Dívidas** (só o dono): `/dividas` lista cada dívida com saldo, próxima parcela e situação; `/dividas/{id}` mostra parcelas e pagamentos;

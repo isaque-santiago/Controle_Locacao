@@ -131,15 +131,29 @@ Rode no SQL Editor depois das migrations e do `seed.sql`. **Nunca em produção.
 
 ### Administradores
 
-Quem está na tabela `administradores` tem o mesmo acesso do dono (`is_dono()` consulta essa tabela). Ela só é alterada pelo SQL Editor.
-Crie o usuário em Authentication > Users (com "Auto Confirm User") e rode:
+Quem está na tabela `administradores` tem o mesmo acesso do dono (`is_dono()` consulta essa tabela); o papel ("Dono" ou
+"Financeiro") é só um rótulo de exibição, sem diferença de permissão. A tela **Usuários do sistema** (menu da conta, dentro do
+app) é o jeito normal de dar acesso a alguém: o dono gera um convite (código de uso único, válido por 48 horas), a pessoa
+convidada abre `/convite-administrador?codigo=XXXX-XXXX`, escolhe o próprio e-mail e senha, e o acesso é criado. A mesma tela
+lista, edita (nome/papel) e remove administradores.
 
-```sql
-insert into administradores (user_id, nome) select id, 'Nome da pessoa' from auth.users where email = 'fulano@exemplo.com';
+Isso depende da Edge Function `aceitar-convite-administrador`, publicada uma vez em cada projeto Supabase (desenvolvimento e
+produção são projetos diferentes):
+
+```bash
+supabase functions deploy aceitar-convite-administrador --project-ref <ref-do-projeto>
 ```
 
-O `nome` é opcional, mas sem ele as telas que mostram "quem fez X" (ex.: quem pediu um lançamento pelo conector) exibem só o
-identificador. Para quem já está na tabela sem `nome`, preencha com `update administradores set nome = 'Nome da pessoa' where user_id = ...`.
+Sem a função, o convite fica gerado mas ninguém consegue aceitá-lo. Confira no painel (Edge Functions >
+`aceitar-convite-administrador`) que "Verify JWT" está **desligado**: quem aceita o convite ainda não tem sessão.
+
+Para o primeiro administrador de um projeto novo (antes de existir alguém para gerar o convite), ou em caso de emergência, a
+tabela também pode ser alterada direto pelo SQL Editor. Crie o usuário em Authentication > Users (com "Auto Confirm User") e
+rode:
+
+```sql
+insert into administradores (user_id, nome, papel) select id, 'Nome da pessoa', 'dono' from auth.users where email = 'fulano@exemplo.com';
+```
 
 Para remover o acesso:
 
@@ -147,7 +161,8 @@ Para remover o acesso:
 delete from administradores where user_id = (select id from auth.users where email = 'fulano@exemplo.com');
 ```
 
-Roteiro de teste: `supabase/verificar_administradores.sql` (só em dev). Nunca coloque senhas ou e-mails reais no repositório.
+Roteiros de teste: `supabase/verificar_administradores.sql` e `supabase/verificar_convites_administrador.sql` (só em dev). Nunca
+coloque senhas, e-mails ou códigos de convite reais no repositório.
 
 ### Portal do locatário
 
