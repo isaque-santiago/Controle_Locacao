@@ -1,0 +1,29 @@
+{% extends "layout_acesso.html" %}
+{% from "componentes/macros.html" import aviso, botao, campo %}
+
+{% block caixa %}
+<section class="cartao acesso-esqueci" aria-labelledby="titulo-convite">
+  <h1 id="titulo-convite">Aceitar convite</h1>
+  {% if concluido %}
+  {{ aviso("sucesso", "Acesso criado. Você já pode entrar com o e-mail e a senha escolhidos.") }}
+  <div class="rodape-acoes">{{ botao("Ir para o login", href="/login", variante="primario") }}</div>
+  {% else %}
+  <p class="text-texto-2">Informe o código recebido e escolha o e-mail e a senha do seu acesso.</p>
+  <form method="post" action="/convite-administrador" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_convite }}">
+    {% if erro %}{{ aviso("erro", erro) }}{% endif %}
+    <div class="formulario">
+      {{ campo("conv-codigo", "Código do convite", nome="codigo", valor=v.codigo, obrigatorio=True, mono=True, erro=erros.codigo, largo=True, extra="autofocus placeholder=\"XXXX-XXXX\"") }}
+      {{ campo("conv-nome", "Seu nome", nome="nome", valor=v.nome, obrigatorio=True, autocomplete="name", erro=erros.nome, largo=True) }}
+      {{ campo("conv-email", "E-mail", nome="email", tipo="email", valor=v.email, obrigatorio=True, autocomplete="email", erro=erros.email, largo=True) }}
+      {{ campo("conv-senha", "Senha", nome="senha", tipo="password", obrigatorio=True, autocomplete="new-password", erro=erros.senha, largo=True) }}
+      {{ campo("conv-confirmar-senha", "Confirme a senha", nome="confirmar_senha", tipo="password", obrigatorio=True, autocomplete="new-password", largo=True) }}
+    </div>
+    <div class="rodape-acoes">
+      <a class="btn" href="/login">Voltar</a>
+      <button class="btn btn-primario" type="submit">Criar acesso</button>
+    </div>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

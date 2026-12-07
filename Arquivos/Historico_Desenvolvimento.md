@@ -11,6 +11,29 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 07/12/2026: convites de administrador (usuários do sistema)
+
+Pedido do dono (com o PDF "Implementação: Link de Acesso para o Portal do Locatário" anexado, a parte "Extra" dele): tela de
+gestão de usuários do sistema (administradores: Dono e Financeiro, papel novo), com convite por código em vez de alterar a
+tabela só pelo SQL Editor. A outra parte do PDF (link de criação de conta do Portal enviado por WhatsApp na criação do
+contrato) ficou para uma entrega separada. Decisões do dono: Financeiro com o mesmo acesso do Dono (`is_dono()` não muda);
+tela lista só administradores, não locatários; convite expira em 48 horas; criar o acesso por Edge Function (service_role só
+lá dentro, nunca no app), como `criar-locatario`; duas entregas (esta e a do WhatsApp do contrato, depois).
+
+Migration `20261207150000_convites_administrador.sql`: `administradores.papel` (`dono`/`financeiro`, padrão `dono`), tabela
+`convites_administrador` (código, papel, quem gerou/usou, quando expira) e as RPCs `rpc_convite_administrador_gerar/_listar/_cancelar`
+e `rpc_administrador_atualizar/_remover` (`rpc_administradores_listar` ganhou `papel` e `criado_em`). Domínio puro em
+`src/domain/convites_administrador.py` (código de 8 caracteres sem `0/O/1/I/L`, validação do formulário de quem aceita),
+10 testes. Edge Function `aceitar-convite-administrador` (pública, sem Authorization: confere o código, cria o usuário no
+Auth, grava o administrador e marca o convite como usado, com reversão se algo falhar) — publicar com
+`supabase functions deploy aceitar-convite-administrador --project-ref <ref>`, "Verify JWT" desligado.
+
+Telas: `GET/POST /administradores` (dono/financeiro, link "Usuários do sistema" no menu da conta, não no menu lateral) e
+`GET/POST /convite-administrador` (pública, CSRF por cookie próprio e limite por IP, como `/login/esqueci-senha`). Testes
+novos: `tests/web/test_administradores_web.py` e `tests/web/test_convite_administrador_web.py`; `test_seguranca_rotas.py`
+atualizado com as rotas públicas do convite. `pytest` verde (2996 testes); a única falha é
+`test_conector.py::test_sem_servico_do_banco_so_o_ping_funciona`, pré-existente e sem relação com esta tarefa.
+
 ### 07/12/2026: tela de Ajuda
 
 Pedido do dono (com o PDF "Implementação: Tela de Ajuda" anexado): uma tela de "Ajuda", no estilo da tela de

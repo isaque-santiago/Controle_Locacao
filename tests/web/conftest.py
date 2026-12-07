@@ -1480,3 +1480,72 @@ def acoes_lancamentos_chat_falsas(monkeypatch):
     falsas = AcoesLancamentosChatFalsas()
     monkeypatch.setattr(acoes_lancamentos_chat, "lancamentos_chat", SimpleNamespace(desfazer=falsas.desfazer))
     return falsas
+
+
+ADMINISTRADOR_DONO = "00000000-0000-0000-0000-00000000ad01"
+ADMINISTRADOR_FINANCEIRO = "00000000-0000-0000-0000-00000000ad02"
+CONVITE_PENDENTE = "00000000-0000-0000-0000-00000000c001"
+
+
+class BaseAdministradores:
+    """Dados fictícios de administradores e convites (migration `20261207150000_convites_administrador.sql`)."""
+
+    def __init__(self):
+        self.administradores = [
+            {"user_id": ADMINISTRADOR_DONO, "nome": "Dono da Locadora", "papel": "dono", "criado_em": "2026-01-10T10:00:00+00:00"},
+            {"user_id": ADMINISTRADOR_FINANCEIRO, "nome": "Fulano Financeiro", "papel": "financeiro", "criado_em": "2026-06-01T10:00:00+00:00"},
+        ]
+        self.convites = [
+            {"id": CONVITE_PENDENTE, "codigo": "Y36MJC4M", "papel": "financeiro", "criado_por_nome": "Dono da Locadora",
+             "criado_em": "2026-12-01T10:00:00+00:00", "expira_em": "2026-12-03T10:00:00+00:00", "usado_em": None,
+             "usado_por_nome": None, "cancelado_em": None},
+        ]
+        self.gerados: list[tuple[str, str]] = []
+        self.cancelados: list[str] = []
+        self.atualizados: list[tuple[str, str, str]] = []
+        self.removidos: list[str] = []
+        self.aceitos: list[tuple[str, str, str, str]] = []
+        self.falhar_com = None
+        self.aceitar_falha = None
+
+
+@pytest.fixture(autouse=True)
+def base_administradores(monkeypatch):
+    from src.web import acoes_administradores, dados_administradores
+    from src.web.rotas import convite_administrador
+
+    base = BaseAdministradores()
+
+    def gerar_convite(codigo, papel):
+        if base.falhar_com:
+            raise base.falhar_com
+        base.gerados.append((codigo, papel))
+        return {"codigo": codigo, "papel": papel, "expira_em": "2026-12-09T10:00:00+00:00"}
+
+    def cancelar_convite(convite_id):
+        if base.falhar_com:
+            raise base.falhar_com
+        base.cancelados.append(convite_id)
+
+    def atualizar(user_id, nome, papel):
+        if base.falhar_com:
+            raise base.falhar_com
+        base.atualizados.append((user_id, nome, papel))
+
+    def remover(user_id):
+        if base.falhar_com:
+            raise base.falhar_com
+        base.removidos.append(user_id)
+
+    def aceitar_convite(codigo, nome, email, senha):
+        if base.aceitar_falha:
+            raise base.aceitar_falha
+        base.aceitos.append((codigo, nome, email, senha))
+
+    servico_leitura = SimpleNamespace(listar=lambda: base.administradores, listar_convites=lambda: base.convites)
+    servico_escrita = SimpleNamespace(gerar_convite=gerar_convite, cancelar_convite=cancelar_convite,
+                                       atualizar=atualizar, remover=remover)
+    monkeypatch.setattr(dados_administradores, "administradores", servico_leitura)
+    monkeypatch.setattr(acoes_administradores, "administradores", servico_escrita)
+    monkeypatch.setattr(convite_administrador, "administradores", SimpleNamespace(aceitar_convite=aceitar_convite))
+    return base

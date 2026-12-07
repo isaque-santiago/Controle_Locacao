@@ -4,10 +4,12 @@ from fastapi.routing import APIRoute
 
 from src.web.app import criar_app
 
-# Rotas públicas de propósito: login, «esqueci minha senha» do locatário (só registra um pedido para o dono, responde igual para
-# qualquer CPF e tem CSRF do login e limite por IP), saúde (healthcheck), o ícone /favicon.ico (arquivo estático, sem dados) e a
-# página de componentes (só em desenvolvimento) e o conector do claude.ai (protocolo OAuth/MCP, ver CONECTOR abaixo).
+# Rotas públicas de propósito: login, «esqueci minha senha» do locatário e «aceitar convite de administrador» (quem chega não
+# tem conta ainda; CSRF por cookie próprio e limite por IP, como esqueci-senha), saúde (healthcheck), o ícone /favicon.ico
+# (arquivo estático, sem dados) e a página de componentes (só em desenvolvimento) e o conector do claude.ai (protocolo
+# OAuth/MCP, ver CONECTOR abaixo).
 PUBLICAS = {("GET", "/login"), ("POST", "/login"), ("GET", "/login/esqueci-senha"), ("POST", "/login/esqueci-senha"),
+            ("GET", "/convite-administrador"), ("POST", "/convite-administrador"),
             ("GET", "/saude"), ("HEAD", "/saude"), ("GET", "/favicon.ico")}
 # Conector do claude.ai: quem chama é o servidor do Claude, sem cookie. `/oauth/authorize` (GET) manda quem não entrou para o login e só
 # deixa donos autorizarem; o POST dele exige sessão e CSRF como qualquer outro. Os demais (descoberta, registro, token e MCP)

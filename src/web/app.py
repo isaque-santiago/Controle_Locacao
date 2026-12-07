@@ -60,6 +60,8 @@ from src.web.rotas import vistorias_fotos as rotas_vistorias_fotos
 from src.web.rotas import vistorias_registro as rotas_vistorias_registro
 from src.web.rotas import paginas as rotas_paginas
 from src.web.rotas import ajuda as rotas_ajuda
+from src.web.rotas import administradores as rotas_administradores
+from src.web.rotas import convite_administrador as rotas_convite_administrador
 from src.web.seguranca import CabecalhosSeguranca, LimiteDeCorpo
 from src.web.sessao import ArmazemSessoes
 from src.web.templates import PASTA_ESTATICOS
@@ -127,6 +129,8 @@ def criar_app(
 
     app.include_router(rotas_paginas.router)
     app.include_router(rotas_ajuda.router)
+    app.include_router(rotas_administradores.router)
+    app.include_router(rotas_convite_administrador.router)
     app.include_router(rotas_busca.router)
     app.include_router(rotas_previa.router)
     app.include_router(rotas_clientes_formularios.router)

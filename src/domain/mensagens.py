@@ -273,6 +273,25 @@ def conector_revogado(nome):
     return _toast(f"Acesso do conector revogado para {nome}.")
 
 
+# ------------------------------------------------------------ administradores --
+
+
+def convite_administrador_gerado(papel_rotulo):
+    return _toast(f"Convite de {papel_rotulo} gerado. Compartilhe o código: ele vale por 48 horas e só pode ser usado uma vez.")
+
+
+def convite_administrador_cancelado():
+    return _toast("Convite cancelado. O código deixou de valer.")
+
+
+def administrador_atualizado(nome):
+    return _toast(f"Dados de {nome} atualizados.")
+
+
+def administrador_removido(nome):
+    return _alerta(f"Acesso de {nome} removido. Essa pessoa não entra mais no sistema.", atencao=True)
+
+
 # ------------------------------------------------------------------- portal --
 
 
