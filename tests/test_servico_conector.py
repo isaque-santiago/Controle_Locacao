@@ -16,6 +16,7 @@ from src.services.conector import MENSAGEM_FALHA, ServicoConector, texto_da_grav
 REPO = "src.services.conector.repositorio"
 COBRANCA = "11111111-2222-3333-4444-555555555555"
 MOTO = "99999999-2222-3333-4444-555555555555"
+CLIENTE = "22222222-3333-4444-5555-666666666666"
 HOJE = date(2026, 11, 24)
 
 
@@ -166,6 +167,33 @@ class TestDemaisFerramentas:
         d = rpc.call_args.args[0]["dados"]
         assert d["placa"] == "ABC1D23" and d["km_atual"] == 12500 and d["tipo"] == "moto"
 
+    def test_contrato(self, servico):
+        with patch(f"{REPO}.cadastrar_contrato", return_value=_gravou("Contrato criado: X / ABC1D23 (R$ 275,00 por semanal)")) as rpc:
+            r = servico.executar("cadastrar_contrato",
+                                  {"cliente_id": CLIENTE, "moto_id": MOTO, "periodicidade": "Semanal", "valor_periodo": "275"},
+                                  solicitado_por="id-dono@exemplo.com")
+        p = rpc.call_args.args[0]
+        assert p["origem"] == "chat_contratos" and p["dados"] == {"cliente_id": CLIENTE, "moto_id": MOTO, "data_inicio": "2026-11-24",
+                                                                    "periodicidade": "semanal", "valor_periodo": "275.00", "caucao_valor": "0.00"}
+        assert p["solicitado_por"] == "id-dono@exemplo.com" and r["erro"] is False
+
+    def test_contrato_invalido_nao_chama_o_banco(self, servico):
+        with patch(f"{REPO}.cadastrar_contrato") as rpc:
+            r = servico.executar("cadastrar_contrato", {"cliente_id": CLIENTE, "moto_id": MOTO, "periodicidade": "anual", "valor_periodo": "275"})
+        assert r["erro"] and "periodicidade" in r["texto"] and not rpc.called
+
+    def test_buscar_clientes_em_texto_e_aviso_de_mais_de_um(self, servico):
+        linhas = [{"cliente_id": "c1", "nome": "Jhonatan Silva", "cpf_final": "0061", "status": "ativo"},
+                  {"cliente_id": "c2", "nome": "Jhonatan Moreira", "cpf_final": "4439", "status": "ativo"}]
+        with patch(f"{REPO}.clientes", return_value=linhas) as rpc:
+            r = servico.executar("buscar_clientes", {"busca": "Jhonatan"})
+        assert rpc.call_args.args == ("Jhonatan",) and r["erro"] is False
+        assert "cliente_id=c1" in r["texto"] and "Mais de um cliente" in r["texto"]
+
+    def test_buscar_clientes_vazio(self, servico):
+        with patch(f"{REPO}.clientes", return_value=[]):
+            assert "Nenhum cliente" in servico.executar("buscar_clientes", {"busca": "x"})["texto"]
+
     def test_cobrancas_abertas_em_texto_e_aviso_de_mais_de_um_cliente(self, servico):
         linhas = [
             {"cobranca_id": "c1", "cliente_nome": "Jhonatan Silva", "cpf_final": "0061", "placa": "PEN1A11", "vencimento": "2026-11-24",
@@ -254,6 +282,17 @@ class TestRepositorio:
         assert limpou == [1, 1]
         cliente.rpc.assert_called_with("rpc_conector_cadastrar_cliente", {"payload": {"a": 1}})
 
+    def test_cadastrar_contrato_chama_a_rpc_e_descarta_o_cache(self):
+        from src.repositories import conector as repo
+
+        cliente = MagicMock()
+        cliente.rpc.return_value.execute.return_value.data = {"gravado": True}
+        limpou = []
+        with patch.object(repo, "get_client", return_value=cliente), patch("src.repositories.consultas.limpar_cache", lambda: limpou.append(1)):
+            repo.cadastrar_contrato({"a": 1})
+        assert limpou == [1]
+        cliente.rpc.assert_called_with("rpc_conector_cadastrar_contrato", {"payload": {"a": 1}})
+
     def test_consultas_nao_descartam_o_cache(self):
         from src.repositories import conector as repo
 
@@ -261,9 +300,10 @@ class TestRepositorio:
         cliente.rpc.return_value.execute.return_value.data = None
         limpou = []
         with patch.object(repo, "get_client", return_value=cliente), patch("src.repositories.consultas.limpar_cache", lambda: limpou.append(1)):
-            assert repo.cobrancas_abertas("x") == [] and repo.veiculos("x") == [] and repo.ultimos_lancamentos() == []
+            assert repo.cobrancas_abertas("x") == [] and repo.veiculos("x") == [] and repo.ultimos_lancamentos() == [] and repo.clientes("x") == []
         assert limpou == []
         cliente.rpc.assert_any_call("rpc_conector_cobrancas_abertas", {"p_busca": "x", "p_limite": 20})
+        cliente.rpc.assert_any_call("rpc_conector_buscar_clientes", {"p_busca": "x", "p_limite": 10})
 
 
 def test_servico_do_ambiente_sem_usuario_de_servico_fica_desligado(monkeypatch):

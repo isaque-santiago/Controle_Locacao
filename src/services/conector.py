@@ -19,6 +19,7 @@ from src.domain.historico_chat import lacunas, normalizar_lote, periodos_coberto
 from src.domain.pendencias import (
     chave_operacao_padrao,
     normalizar_cliente,
+    normalizar_contrato,
     normalizar_despesa,
     normalizar_pagamento,
     normalizar_veiculo,
@@ -73,6 +74,14 @@ def texto_dos_veiculos(linhas: list[dict]) -> dict:
     if not linhas:
         return _resposta("Nenhum veículo combina com a busca.")
     return _resposta("\n".join(f"- moto_id={v['moto_id']} | {v['placa']} | {v['descricao']} | {v['status']}" for v in linhas))
+
+
+def texto_dos_clientes(linhas: list[dict]) -> dict:
+    if not linhas:
+        return _resposta("Nenhum cliente combina com a busca.")
+    itens = [f"- cliente_id={c['cliente_id']} | {c['nome']} (CPF final {c['cpf_final']}) | {c['status']}" for c in linhas]
+    aviso = "\nMais de um cliente combina: confirme qual é antes de criar o contrato." if len(linhas) > 1 else ""
+    return _resposta(f"{len(linhas)} cliente(s):\n" + "\n".join(itens) + aviso)
 
 
 def texto_dos_atrasados(linhas: list[dict]) -> dict:
@@ -216,6 +225,8 @@ class ServicoConector:
             return texto_das_cobrancas(repositorio.cobrancas_abertas(a["busca"]))
         if nome == "buscar_veiculos":
             return texto_dos_veiculos(repositorio.veiculos(a["busca"]))
+        if nome == "buscar_clientes":
+            return texto_dos_clientes(repositorio.clientes(a["busca"]))
         if nome == "listar_atrasados":
             return texto_dos_atrasados(repositorio.atrasados(a.get("busca") or None, _inteiro(a.get("limite"), 30)))
         if nome == "entregar_lote_historico":
@@ -237,6 +248,9 @@ class ServicoConector:
             return self._gravar(repositorio.cadastrar_cliente, "cliente", "chat_contratos", normalizar_cliente(a), a, solicitado_por)
         if nome == "cadastrar_veiculo":
             return self._gravar(repositorio.cadastrar_veiculo, "veiculo", "chat_contratos", normalizar_veiculo(a), a, solicitado_por)
+        if nome == "cadastrar_contrato":
+            return self._gravar(repositorio.cadastrar_contrato, "contrato", "chat_contratos", normalizar_contrato(a, self._hoje()), a,
+                                 solicitado_por)
         raise ValueError("Ferramenta desconhecida.")
 
     @staticmethod
