@@ -101,6 +101,10 @@ def criar_app(
     app.state.conector = conector or conector_do_ambiente(relogio)
     # As ferramentas do chat que falam com o banco; sem o usuário de serviço configurado (ou sem o conector ligado) só o ping funciona.
     app.state.conector_servico = servico_conector or (servico_do_ambiente() if app.state.conector.ativo else None)
+    if conector is None and servico_conector is None and app.state.conector_servico is not None:
+        # Revogação por pessoa (etapa 2, lacuna 2): só liga quando os dois lados são os de produção, que sabem
+        # gravar e conferir conector_tokens pelas RPCs; um conector ou serviço injetado pelos testes, não.
+        app.state.conector.usar_persistencia(app.state.conector_servico)
     app.state.limitador_conector = LimitadorTentativas(30, JANELA_LIMITE_SEGUNDOS, relogio)
     app.state.limitador_ip = LimitadorTentativas(
         FALHAS_POR_IP, JANELA_LIMITE_SEGUNDOS, relogio

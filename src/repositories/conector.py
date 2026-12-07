@@ -61,3 +61,26 @@ def historico_a_conferir(fonte: str | None = None, situacao: str | None = None, 
     vazio = {"total": 0, "pagina": pagina, "por_pagina": limite, "linhas": []}
     return get_client().rpc("rpc_conector_historico_a_conferir", {"p_fonte": fonte, "p_situacao": situacao, "p_limite": limite,
                                                                    "p_pagina": pagina, "p_tipo": tipo}).execute().data or vazio
+
+
+# ---- Revogação de token por pessoa (etapa 2, lacuna 2): chamadas pelo próprio Conector (selar_token, selo_valido,
+#      consumir_token, pelo usuário de serviço) ou pela tela do dono em Configurações (revogar, autorizacoes) ----
+
+def selar_token(jti: str, usuario_id: str, tipo: str, expira_em: str) -> None:
+    get_client().rpc("rpc_conector_selar_token", {"p_jti": jti, "p_usuario_id": usuario_id, "p_tipo": tipo, "p_expira_em": expira_em}).execute()
+
+
+def selo_valido(jti: str) -> bool:
+    return bool(get_client().rpc("rpc_conector_selo_valido", {"p_jti": jti}).execute().data)
+
+
+def consumir_token(jti: str) -> bool:
+    return bool(get_client().rpc("rpc_conector_consumir_token", {"p_jti": jti}).execute().data)
+
+
+def revogar(usuario_id: str) -> None:
+    get_client().rpc("rpc_conector_revogar", {"p_usuario_id": usuario_id}).execute()
+
+
+def autorizacoes() -> list[dict]:
+    return get_client().rpc("rpc_conector_autorizacoes", {}).execute().data or []

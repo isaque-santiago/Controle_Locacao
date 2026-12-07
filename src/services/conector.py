@@ -6,6 +6,7 @@ argumentos com as regras de `src/domain/pendencias.py`, chama a RPC e devolve um
 motivo, para ele perguntar ao usuário na conversa e tentar de novo. Erros inesperados nunca vão em detalhe para o chat."""
 
 import logging
+from datetime import datetime, timezone
 from decimal import Decimal
 from threading import Lock
 from time import time
@@ -171,6 +172,20 @@ class ServicoConector:
                 self._cliente = db.criar_cliente_autenticado(tokens.access_token)
                 self._expira_em = tokens.expira_em
             return self._cliente
+
+    # ---- Revogação de token por pessoa (etapa 2, lacuna 2): implementa PersistenciaDeSelos para o Conector ----
+
+    def selar_token(self, jti: str, usuario_id: str, tipo: str, expira_em: float) -> None:
+        with db.usar_cliente(self._cliente_do_banco()):
+            repositorio.selar_token(jti, usuario_id, tipo, datetime.fromtimestamp(expira_em, tz=timezone.utc).isoformat())
+
+    def selo_valido(self, jti: str) -> bool:
+        with db.usar_cliente(self._cliente_do_banco()):
+            return repositorio.selo_valido(jti)
+
+    def consumir_token(self, jti: str) -> bool:
+        with db.usar_cliente(self._cliente_do_banco()):
+            return repositorio.consumir_token(jti)
 
     def executar(self, nome: str, argumentos: dict, solicitado_por: str | None = None) -> dict:
         """{"texto", "erro"}. Nunca levanta: o que der errado vira uma resposta que o chat consegue entender.
