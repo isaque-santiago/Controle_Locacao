@@ -21,7 +21,8 @@ from src.domain.validadores import validar_cpf, validar_placa, validar_telefone
 from src.domain.valores import decimal_br, hoje_br
 
 TIPOS = ("pagamento", "despesa")
-TIPOS_DE_HISTORICO = TIPOS + ("cliente", "veiculo")  # o histórico também registra os cadastros feitos pelo chat
+TIPOS_DE_HISTORICO = TIPOS + ("cliente", "veiculo", "contrato")  # o histórico também registra os cadastros feitos pelo chat
+PERIODICIDADES_CONTRATO = ("semanal", "quinzenal", "mensal", "diaria")
 ORIGENS_DO_CONECTOR = ("chat_financeiro", "chat_contratos")
 ORIGENS = ORIGENS_DO_CONECTOR + ("comprovante_grupo", "manual")
 STATUS = ("pendente", "aprovada", "recusada", "desfeita")
@@ -134,6 +135,31 @@ def normalizar_despesa(entrada: dict, hoje: date) -> dict:
         "categoria": categoria,
         "repassar_locatario": bool(entrada.get("repassar_locatario")),
         "observacoes": observacoes,
+    }
+
+
+def normalizar_contrato(entrada: dict, hoje: date) -> dict:
+    """Contrato criado pelo chat: sem vistoria nem motos vinculadas, mesmo caminho de fn_hist_aplicar_contrato.
+    cliente_id e moto_id precisam vir de buscar_clientes/buscar_veiculos (o cliente e o veículo já existem).
+    Sem teto de valor (decisão do dono em 07/12/2026, igual ao pagamento): só a mesma trava contra erro de
+    digitação. Levanta ValueError em português."""
+    cliente_id = _id(entrada.get("cliente_id"), "cliente")
+    if not cliente_id:
+        raise ValueError("Informe o cliente (cliente_id, obtido em buscar_clientes).")
+    moto_id = _id(entrada.get("moto_id"), "veículo")
+    if not moto_id:
+        raise ValueError("Informe o veículo (moto_id, obtido em buscar_veiculos).")
+    periodicidade = _simplificar(entrada.get("periodicidade") or "")
+    if periodicidade not in PERIODICIDADES_CONTRATO:
+        raise ValueError("A periodicidade precisa ser: " + ", ".join(PERIODICIDADES_CONTRATO) + ".")
+    caucao = entrada.get("caucao_valor")
+    return {
+        "cliente_id": cliente_id,
+        "moto_id": moto_id,
+        "data_inicio": _data(entrada.get("data_inicio"), hoje, "data de início").isoformat(),
+        "periodicidade": periodicidade,
+        "valor_periodo": str(_valor(entrada.get("valor_periodo"), LIMITE_PAGAMENTO, "valor do período")),
+        "caucao_valor": str(_valor(caucao, LIMITE_PAGAMENTO, "valor da caução") if caucao not in (None, "", 0, "0") else Decimal("0.00")),
     }
 
 

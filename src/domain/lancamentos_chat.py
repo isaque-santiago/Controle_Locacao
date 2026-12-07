@@ -13,7 +13,8 @@ from src.domain.painel import TOM_ATENCAO, ItemAlerta
 PRAZO_DESFAZER_DIAS = 7
 MOTIVO_MINIMO, MOTIVO_MAXIMO = 3, 300
 
-TIPO_ROTULO = {"pagamento": "Pagamento", "despesa": "Despesa", "cliente": "Cliente cadastrado", "veiculo": "Veículo cadastrado"}
+TIPO_ROTULO = {"pagamento": "Pagamento", "despesa": "Despesa", "cliente": "Cliente cadastrado", "veiculo": "Veículo cadastrado",
+               "contrato": "Contrato criado"}
 ORIGEM_ROTULO = {"chat_financeiro": "Financeiro", "chat_contratos": "Contratos"}
 STATUS_ROTULO = {"aprovada": "Gravado", "desfeita": "Desfeito"}
 STATUS_TOM = {"aprovada": "ok", "desfeita": "neutro"}

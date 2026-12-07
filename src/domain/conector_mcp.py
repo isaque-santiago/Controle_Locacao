@@ -43,8 +43,16 @@ FERRAMENTAS = (
     },
     {
         "name": "buscar_veiculos", "title": "Buscar veículos",
-        "description": "Busca veículos por placa ou modelo e devolve o id (moto_id), a placa e a descrição. Use para obter o moto_id de uma despesa.",
+        "description": "Busca veículos por placa ou modelo e devolve o id (moto_id), a placa e a descrição. Use para obter o moto_id de uma despesa "
+                       "ou de um contrato.",
         "inputSchema": _objeto({"busca": {"type": "string", "description": "Placa ou parte do modelo."}}, ("busca",)), "annotations": _LEITURA,
+    },
+    {
+        "name": "buscar_clientes", "title": "Buscar clientes",
+        "description": "Busca clientes (locatários) por nome ou CPF parcial (4 dígitos ou mais) e devolve o id (cliente_id), o nome, os 4 últimos "
+                       "dígitos do CPF e o status. Use para obter o cliente_id de um contrato, mesmo sem cobrança aberta. Se aparecer mais de um, "
+                       "pergunte qual é.",
+        "inputSchema": _objeto({"busca": {"type": "string", "description": "Nome ou CPF parcial."}}, ("busca",)), "annotations": _LEITURA,
     },
     {
         "name": "listar_atrasados", "title": "Listar cobranças em atraso",
@@ -114,6 +122,22 @@ FERRAMENTAS = (
             "ano_modelo": {"type": ["integer", "string"]}, "cor": _TEXTO, "observacoes": _TEXTO,
             "trecho_origem": _TRECHO, "chave_operacao": _CHAVE,
         }, ("placa", "marca", "modelo")),
+        "annotations": _GRAVA,
+    },
+    {
+        "name": "cadastrar_contrato", "title": "Cadastrar contrato",
+        "description": "Cria um contrato de locação, de qualquer valor de período, sem vistoria (o cliente e o veículo já precisam existir: use "
+                       "buscar_clientes e buscar_veiculos antes). Grava na hora se o veículo está disponível e o cliente está ativo; senão NÃO "
+                       "grava e a resposta explica o motivo (corrija pelo app)." + _AVISO_DUVIDA,
+        "inputSchema": _objeto({
+            "cliente_id": {"type": "string", "description": "Id do cliente, obtido em buscar_clientes."},
+            "moto_id": {"type": "string", "description": "Id do veículo, obtido em buscar_veiculos."},
+            "periodicidade": {"type": "string", "enum": ["semanal", "quinzenal", "mensal", "diaria"]},
+            "valor_periodo": {"type": ["number", "string"], "description": "Valor de cada período em reais."},
+            "data_inicio": {"type": "string", "description": "Data de início (aaaa-mm-dd ou dd/mm/aaaa). Padrão: hoje."},
+            "caucao_valor": {"type": ["number", "string"], "description": "Opcional. Valor da caução, se houver."},
+            "trecho_origem": _TRECHO, "chave_operacao": _CHAVE,
+        }, ("cliente_id", "moto_id", "periodicidade", "valor_periodo")),
         "annotations": _GRAVA,
     },
     {

@@ -14,6 +14,10 @@ def veiculos(busca: str, limite: int = 10) -> list[dict]:
     return get_client().rpc("rpc_conector_veiculos", {"p_busca": busca, "p_limite": limite}).execute().data or []
 
 
+def clientes(busca: str, limite: int = 10) -> list[dict]:
+    return get_client().rpc("rpc_conector_buscar_clientes", {"p_busca": busca, "p_limite": limite}).execute().data or []
+
+
 def atrasados(busca: str | None = None, limite: int = 30) -> list[dict]:
     return get_client().rpc("rpc_conector_atrasados", {"p_busca": busca, "p_limite": limite}).execute().data or []
 
@@ -44,6 +48,11 @@ def cadastrar_cliente(payload: dict) -> dict:
 @invalida_cache
 def cadastrar_veiculo(payload: dict) -> dict:
     return _gravar("rpc_conector_cadastrar_veiculo", payload)
+
+
+@invalida_cache
+def cadastrar_contrato(payload: dict) -> dict:
+    return _gravar("rpc_conector_cadastrar_contrato", payload)
 
 
 # ---- Histórico dos chats (rascunho que o dono confere; nada entra no financeiro) ----
