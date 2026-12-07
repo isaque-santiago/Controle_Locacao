@@ -444,9 +444,9 @@ def test_todas_as_ferramentas_aparecem_no_tools_list(cli_com_banco):
     token = _tokens_de(cli_com_banco)["access_token"]
     lista = _mcp(cli_com_banco, {"jsonrpc": "2.0", "id": 1, "method": "tools/list"}, token).json()["result"]["tools"]
     nomes = {f["name"] for f in lista}
-    assert {"registrar_pagamento", "registrar_despesa", "cadastrar_cliente", "cadastrar_veiculo", "consultar_cobrancas_abertas",
-            "buscar_veiculos", "listar_atrasados", "listar_ultimos_lancamentos", "ping", "entregar_lote_historico", "resumo_do_historico",
-            "listar_historico_a_conferir"} == nomes
+    assert {"registrar_pagamento", "registrar_despesa", "cadastrar_cliente", "cadastrar_veiculo", "cadastrar_contrato",
+            "consultar_cobrancas_abertas", "buscar_veiculos", "buscar_clientes", "listar_atrasados", "listar_ultimos_lancamentos", "ping",
+            "entregar_lote_historico", "resumo_do_historico", "listar_historico_a_conferir"} == nomes
 
 
 # ---------- revogação por pessoa (etapa 2, lacuna 2) ----------
