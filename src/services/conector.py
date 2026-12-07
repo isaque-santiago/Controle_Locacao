@@ -258,3 +258,16 @@ def servico_do_ambiente() -> "ServicoConector | None":
         log.warning("Conector sem usuário de serviço: só o ping responde.")
         return None
     return ServicoConector(email, senha)
+
+
+# ---- Revogação de token por pessoa (etapa 2, lacuna 2): chamadas da tela do dono em Configurações, pela sessão dele
+#      mesmo (não pelo usuário de serviço) ----
+
+def autorizacoes() -> list[dict]:
+    """Quem tem o conector autorizado hoje (nome e validade do token de renovação), para a tela de Configurações."""
+    return repositorio.autorizacoes()
+
+
+def revogar(usuario_id: str) -> None:
+    """Revoga de uma vez todos os selos (código, acesso, renovação) ainda válidos daquele administrador."""
+    repositorio.revogar(usuario_id)

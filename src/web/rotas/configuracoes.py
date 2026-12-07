@@ -192,6 +192,51 @@ async def padronizar_acessos(request: Request, sessao: Sessao = Depends(exigir_d
     return await run_in_threadpool(_padronizar_acessos, request, sessao)
 
 
+def _listar_autorizacoes_conector(request):
+    """Mesma página, com a lista de quem tem o conector autorizado hoje (etapa 2, lacuna 2)."""
+    config = dados_configuracoes.obter()
+    contexto = _contexto(config, formulario.valores_iniciais(config))
+    try:
+        contexto["autorizacoes_conector"] = dados_configuracoes.autorizacoes_conector()
+        status = 200
+    except HTTPException:
+        raise
+    except Exception as erro:
+        falha = classificacao.classificar_erro(erro)
+        if falha.categoria == classificacao.SESSAO_EXPIRADA:
+            raise
+        logger.exception("Falha ao listar quem autorizou o conector")
+        contexto["conector_erro"], status = falha.mensagem, (503 if falha.recuperavel else 500)
+    return renderizar(request, _PAGINA, contexto, status=status)
+
+
+@router.post("/configuracoes/conector/listar", dependencies=[Depends(validar_csrf)])
+async def listar_autorizacoes_conector(request: Request, _: Sessao = Depends(exigir_dono)):
+    return await run_in_threadpool(_listar_autorizacoes_conector, request)
+
+
+def _revogar_conector(request, sessao, usuario_id):
+    try:
+        nome = next((a["nome"] or "esse administrador" for a in dados_configuracoes.autorizacoes_conector()
+                     if a["usuario_id"] == usuario_id), "esse administrador")
+        acoes_configuracoes.revogar_conector(usuario_id)
+    except HTTPException:
+        raise
+    except Exception as erro:
+        falha = classificacao.classificar_erro(erro)
+        if falha.categoria == classificacao.SESSAO_EXPIRADA:
+            raise
+        logger.exception("Falha ao revogar o acesso do conector para %s", usuario_id)
+        return _concluir(request, sessao, "/configuracoes#cfg-conector", tipo="erro", texto=falha.mensagem)
+    return _concluir(request, sessao, "/configuracoes#cfg-conector", mensagens.conector_revogado(nome))
+
+
+@router.post("/configuracoes/conector/revogar", dependencies=[Depends(validar_csrf)])
+async def revogar_conector(request: Request, sessao: Sessao = Depends(exigir_dono)):
+    entrada = await _entrada(request)
+    return await run_in_threadpool(_revogar_conector, request, sessao, entrada.get("usuario_id"))
+
+
 def _salvar_whatsapp(request, sessao, entrada):
     """Controles do envio de WhatsApp: formulário próprio, com erros ao lado dos campos dele."""
     config = dados_configuracoes.obter()

@@ -1,7 +1,7 @@
 """Fronteira de leitura da página web de Configurações. Os testes das rotas trocam estes serviços por dados fictícios."""
 
 from src.domain.configuracoes import exemplo_encargos
-from src.services import arquivos_orfaos, configuracoes, historico_chat
+from src.services import arquivos_orfaos, conector, configuracoes, historico_chat
 
 
 def obter():
@@ -31,3 +31,8 @@ def planilha_historico():
 def historico_a_aplicar():
     """Registros `nova`/`diverge`, dos tipos que a ferramenta sabe aplicar, para o dono decidir na própria tela."""
     return historico_chat.a_aplicar()
+
+
+def autorizacoes_conector():
+    """Quem tem o conector do claude.ai autorizado hoje (etapa 2, lacuna 2)."""
+    return conector.autorizacoes()
