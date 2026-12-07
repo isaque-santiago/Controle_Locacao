@@ -11,6 +11,19 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 07/12/2026: Configurações sai do menu lateral
+
+Pedido do dono: a sidebar estava com muitos ícones lado a lado. "Configurações" saiu do grupo "Gestão e
+sistema" (`src/web/navegacao.py`) e virou um link no menu da conta, ao lado de "Usuários do sistema"
+(`layout_painel.html`, desktop e celular). A página continua existindo e em `navegacao.TODOS` (Ajuda
+continua listando-a como categoria e `item_ativo` continua destacando o título "Configurações" quando a
+tela está aberta); só não há mais ícone dela na lista lateral nem destaque "ativo" ali. `e2e/config.py`
+reordenado (Configurações depois de Ajuda) para espelhar a nova ordem de `TODOS`. Teste ajustado:
+`test_autenticacao_web.py::test_paginas_do_menu_existem_para_o_dono` (não testa mais `/configuracoes` como
+item do menu lateral) e novo `test_configuracoes_existe_mas_nao_e_item_do_menu_lateral`. `pytest` verde
+(904 em `tests/web`); a única falha é `test_conector.py::test_sem_servico_do_banco_so_o_ping_funciona`,
+pré-existente e sem relação com esta tarefa.
+
 ### 07/12/2026: convites de administrador (usuários do sistema)
 
 Pedido do dono (com o PDF "Implementação: Link de Acesso para o Portal do Locatário" anexado, a parte "Extra" dele): tela de

@@ -268,10 +268,18 @@ def test_dono_nao_acessa_o_portal(cliente):
 def test_paginas_do_menu_existem_para_o_dono(cliente):
     entrar(cliente)
     for caminho in ("/contratos", "/cobrancas", "/motos", "/clientes", "/manutencao",
-                    "/documentos", "/vistorias", "/relatorios", "/configuracoes"):
+                    "/documentos", "/vistorias", "/relatorios"):
         resposta = cliente.get(caminho)
         assert resposta.status_code == 200, caminho
         assert 'aria-current="page"' in resposta.text
+
+
+def test_configuracoes_existe_mas_nao_e_item_do_menu_lateral(cliente):
+    """Saiu do menu lateral (muito ícone lado a lado) e foi para o menu da conta."""
+    entrar(cliente)
+    resposta = cliente.get("/configuracoes")
+    assert resposta.status_code == 200 and 'aria-current="page"' not in resposta.text
+    assert 'href="/configuracoes"' in cliente.get("/").text  # link no menu da conta
 
 
 # ---------- limite de tentativas ----------
