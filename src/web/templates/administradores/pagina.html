@@ -1,0 +1,74 @@
+{% extends "layout_painel.html" %}
+{% from "componentes/macros.html" import cabecalho_pagina, campo, campo_lista, botao, aviso, tabela %}
+{% block conteudo %}
+{% call cabecalho_pagina("Usuários do sistema", "Administradores (Dono e Financeiro) e convites de acesso") %}{% endcall %}
+
+<section class="cartao mb-4" aria-labelledby="adm-convite">
+  <h2 id="adm-convite">Gerar convite</h2>
+  <p class="text-texto-2 mb-4">Cria um código de uso único, válido por 48 horas. Compartilhe-o com quem deve ter acesso; a pessoa escolhe o próprio e-mail e senha em <span class="mono">/convite-administrador</span>.</p>
+  <form method="post" action="/administradores/convites" novalidate>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% if erro_convite %}<div class="mb-4">{{ aviso("erro", erro_convite) }}</div>{% endif %}
+    <div class="formulario">
+      {{ campo_lista("adm-papel", "Papel", papeis_opcoes, nome="papel", selecionado="financeiro") }}
+    </div>
+    <div class="acoes mt-4">{{ botao("Gerar convite", tipo="submit", variante="primario") }}</div>
+  </form>
+</section>
+
+<section class="cartao mb-4" aria-labelledby="adm-convites-lista">
+  <h2 id="adm-convites-lista">Códigos gerados</h2>
+  {% if not convites %}
+  <p class="text-texto-2">Nenhum convite gerado ainda.</p>
+  {% else %}
+  {% call tabela([("Código", ""), ("Papel", ""), ("Gerado por", ""), ("Expira em", ""), ("Situação", ""), ("", "")], "Convites de administrador") %}
+  {% for c in convites %}<tr>
+    <td class="mono" data-rotulo="Código">{{ c.codigo_formatado }}</td>
+    <td data-rotulo="Papel">{{ rotulo_papel(c.papel) }}</td>
+    <td data-rotulo="Gerado por">{{ c.criado_por_nome or "—" }}</td>
+    <td class="mono" data-rotulo="Expira em">{{ c.expira_em|data_hora_br }}</td>
+    <td data-rotulo="Situação">
+      {% if c.usado_em %}Usado por {{ c.usado_por_nome or "alguém" }} em {{ c.usado_em|data_hora_br }}
+      {% elif c.cancelado_em %}Cancelado
+      {% else %}Aguardando uso{% endif %}
+    </td>
+    <td data-rotulo="">
+      {% if not c.usado_em and not c.cancelado_em %}
+      <form method="post" action="/administradores/convites/{{ c.id }}/cancelar" data-confirmar="Cancelar este convite? O código deixa de valer." data-confirmar-titulo="Cancelar convite" data-confirmar-rotulo="Cancelar convite">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="btn btn-discreto" type="submit">Cancelar</button>
+      </form>
+      {% else %}—{% endif %}
+    </td>
+  </tr>{% endfor %}
+  {% endcall %}
+  {% endif %}
+</section>
+
+<section class="cartao" aria-labelledby="adm-lista">
+  <h2 id="adm-lista">Administradores</h2>
+  {% call tabela([("Nome", ""), ("Papel", ""), ("Desde", ""), ("", "")], "Administradores do sistema") %}
+  {% for a in administradores %}<tr>
+    <td data-rotulo="Nome">{{ a.nome or "—" }}</td>
+    <td data-rotulo="Papel">{{ rotulo_papel(a.papel) }}</td>
+    <td class="mono" data-rotulo="Desde">{{ a.criado_em|data_br if a.criado_em else "—" }}</td>
+    <td data-rotulo="">
+      <details class="acoes-linha">
+        <summary class="btn btn-discreto">Editar</summary>
+        <form method="post" action="/administradores/{{ a.user_id }}" class="formulario mt-2" novalidate>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          {{ campo("adm-nome-" ~ a.user_id, "Nome", nome="nome", valor=a.nome or "", largo=True) }}
+          {{ campo_lista("adm-papel-" ~ a.user_id, "Papel", papeis_opcoes, nome="papel", selecionado=a.papel) }}
+          <div class="acoes mt-2">{{ botao("Salvar", tipo="submit", variante="primario") }}</div>
+        </form>
+      </details>
+      <form method="post" action="/administradores/{{ a.user_id }}/remover" class="mt-2" data-confirmar="Remover o acesso de {{ a.nome or 'este administrador' }}? Essa pessoa não entra mais no sistema." data-confirmar-titulo="Remover administrador" data-confirmar-rotulo="Remover acesso">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="nome" value="{{ a.nome or '' }}">
+        <button class="btn btn-discreto" type="submit">Remover</button>
+      </form>
+    </td>
+  </tr>{% endfor %}
+  {% endcall %}
+</section>
+{% endblock %}
