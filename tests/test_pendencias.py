@@ -215,6 +215,7 @@ from src.domain.pendencias import (  # noqa: E402
     cpf_final,
     decidir_gravacao_direta,
     normalizar_cliente,
+    normalizar_contrato,
     normalizar_veiculo,
     proximo_cpf_provisorio,
 )
@@ -316,3 +317,33 @@ class TestNormalizarVeiculo:
     def test_recusa(self, campos):
         with pytest.raises(ValueError):
             normalizar_veiculo({"placa": "ABC1D23", "marca": "Honda", "modelo": "CG", **campos})
+
+
+class TestNormalizarContrato:
+    CLIENTE = "22222222-3333-4444-5555-666666666666"
+    MOTO = "77777777-3333-4444-5555-666666666666"
+
+    def _entrada(self, **extra):
+        return {"cliente_id": self.CLIENTE, "moto_id": self.MOTO, "periodicidade": "Semanal", "valor_periodo": "275", **extra}
+
+    def test_contrato_completo(self):
+        r = normalizar_contrato(self._entrada(data_inicio="20/11/2026", caucao_valor="550"), HOJE)
+        assert r == {"cliente_id": self.CLIENTE, "moto_id": self.MOTO, "data_inicio": "2026-11-20", "periodicidade": "semanal",
+                     "valor_periodo": "275.00", "caucao_valor": "550.00"}
+
+    def test_padroes(self):
+        r = normalizar_contrato(self._entrada(), HOJE)
+        assert r["data_inicio"] == "2026-11-24" and r["caucao_valor"] == "0.00"
+
+    def test_sem_teto_de_valor(self):
+        """O contrato não tem teto de valor (decisão do dono em 07/12/2026, igual ao pagamento): só a trava de digitação."""
+        assert normalizar_contrato(self._entrada(valor_periodo="1000000"), HOJE)["valor_periodo"] == "1000000.00"
+        with pytest.raises(ValueError):
+            normalizar_contrato(self._entrada(valor_periodo="1000000.01"), HOJE)
+
+    @pytest.mark.parametrize("campos", [{"cliente_id": None}, {"cliente_id": "123"}, {"moto_id": None}, {"moto_id": "123"},
+                                        {"periodicidade": "anual"}, {"valor_periodo": "0"}, {"valor_periodo": "abc"},
+                                        {"caucao_valor": "-1"}, {"data_inicio": "não é data"}])
+    def test_recusa(self, campos):
+        with pytest.raises(ValueError):
+            normalizar_contrato(self._entrada(**campos), HOJE)
