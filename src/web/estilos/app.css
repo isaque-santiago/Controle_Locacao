@@ -590,6 +590,8 @@ dialog::backdrop {background: var(--veu); backdrop-filter: blur(3px);}
 dialog.confirmar {width: min(26rem, calc(100vw - 32px));}
 dialog.confirmar .dialogo-corpo {white-space: pre-line;}
 .dialogo-rodape {display: flex; justify-content: flex-end; gap: var(--e2); padding: var(--e4) var(--e5); border-top: 1px solid var(--linha);}
+dialog.pilha .dialogo-rodape {flex-direction: column-reverse;}
+dialog.pilha .dialogo-rodape .btn, dialog.pilha .dialogo-rodape form {width: 100%;}
 dialog form {display: flex; flex-direction: column; max-height: calc(100dvh - 32px);}
 @media (max-width: 719px) {
   dialog.folha {margin: auto 0 0; width: 100%; max-width: none; border-radius: var(--raio-lg) var(--raio-lg) 0 0;}
