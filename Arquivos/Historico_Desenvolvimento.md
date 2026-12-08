@@ -11,6 +11,20 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 08/12/2026: cards colados e botões empilhados em Configurações
+
+Pedido do dono: na tela de Configurações, o card "Backup manual" estava colado no "Histórico dos chats" logo
+abaixo, e os dois botões desse card ("Baixar a conferência (xlsx)" e "Listar o que falta aplicar") apareciam
+um embaixo do outro em vez de lado a lado. A causa: faltava `mb-4` no card de backup, e os dois botões ficavam
+cada um no seu `<form>` com `class="acoes"` — essa classe só vira `display:flex` dentro de `.cabecalho` ou
+`.cartao-cab` (ver `app.css`); fora desse contexto não faz nada, e cada `<form>`, sendo um bloco, empilha.
+Corrigido em `configuracoes/pagina.html`: `mb-4` no card de backup, e os dois `<form>` (que só cuidam do POST
+agora) passaram a ficar dentro de um `<div class="flex flex-wrap gap-2">`, do mesmo jeito que outras telas já
+alinham botões fora de um cabeçalho (`manutencao/_painel.html`, `cobrancas/_painel.html`). Testado no preview
+(login manual do dono): os cards agora têm espaço entre si e os dois botões ficam em linha. `pytest` verde
+(2998 em 2999; a única falha é `test_conector.py::test_sem_servico_do_banco_so_o_ping_funciona`, pré-existente
+e sem relação com esta tarefa).
+
 ### 08/12/2026: "Ajuda" foi para o menu da conta
 
 Pedido do dono: tirar "Ajuda" da lista lateral (grupo "Gestão e sistema") e do menu da conta (recolhível)
