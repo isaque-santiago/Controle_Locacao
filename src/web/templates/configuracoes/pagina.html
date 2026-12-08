@@ -58,7 +58,7 @@
     <div class="acoes mt-4">{{ botao("Salvar controles do WhatsApp", tipo="submit", variante="primario") }}</div>
   </form>
 </section>
-<section class="cartao" aria-labelledby="cfg-backup">
+<section class="cartao mb-4" aria-labelledby="cfg-backup">
   <h2 id="cfg-backup">Backup manual</h2>
   <p class="text-texto-2 mb-4">Gera um ZIP com um CSV de cada uma das 32 tabelas. Contém dados pessoais; guarde em local privado. Fotos e comprovantes devem ser copiados separadamente do Storage. Evite outras alterações durante a geração, que pode levar alguns segundos. Recomendado semanalmente.</p>
   <form method="post" action="/configuracoes/backup">
@@ -69,14 +69,16 @@
 <section class="cartao mb-4" aria-labelledby="cfg-historico" id="cfg-historico">
   <h2 id="cfg-historico">Histórico dos chats</h2>
   <p class="text-texto-2 mb-4">Os chats «Acompanhamento Financeiro» e «Contratos Locadora» entregam o histórico deles pelo conector, em lotes, para um rascunho. O sistema compara cada registro com o que já existe (já existe, novo ou diverge). Os que forem <strong>novos</strong> ou <strong>divergentes</strong>, dos tipos que esta tela sabe gravar (cliente, veículo, contrato, pagamento e despesa), você aplica abaixo, um a um: a gravação passa pelas mesmas regras do cadastro comum, nunca direto no banco. Um registro que <strong>diverge</strong> só é aplicado depois de você preencher o ajuste com o dado correto. Multa, dívida, movimento de sócio e "outro" continuam fora desta ferramenta. A planilha reúne tudo o que foi entregue, com o trecho do chat e uma coluna <strong>Decisão</strong> para suas anotações; contém dados pessoais (CPF, telefone), guarde em local privado.</p>
-  <form method="post" action="/configuracoes/historico-chats/planilha" class="acoes mb-4">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <button class="btn" type="submit">Baixar a conferência (xlsx)</button>
-  </form>
-  <form method="post" action="/configuracoes/historico-chats/listar" class="acoes">
-    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-    <button class="btn" type="submit">Listar o que falta aplicar</button>
-  </form>
+  <div class="flex flex-wrap gap-2">
+    <form method="post" action="/configuracoes/historico-chats/planilha">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn" type="submit">Baixar a conferência (xlsx)</button>
+    </form>
+    <form method="post" action="/configuracoes/historico-chats/listar">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn" type="submit">Listar o que falta aplicar</button>
+    </form>
+  </div>
   {% if historico_erro %}<div class="mt-4">{{ aviso("erro", historico_erro) }}</div>{% endif %}
   {% if historico_a_aplicar is defined %}
   {% if historico_a_aplicar %}
