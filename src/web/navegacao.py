@@ -31,19 +31,19 @@ GRUPOS: tuple[tuple[str, tuple[ItemNavegacao, ...]], ...] = (
     ("Operação", (DASHBOARD, CONTRATOS, COBRANCAS, MENSAGENS)),
     ("Cadastros", (MOTOS, CLIENTES)),
     ("Frota", (MANUTENCAO, DOCUMENTOS, VISTORIAS)),
-    ("Gestão e sistema", (DIVIDAS, PIX_CORA, RELATORIOS, LANCAMENTOS_CHAT, AJUDA)),
+    ("Gestão e sistema", (DIVIDAS, PIX_CORA, RELATORIOS, LANCAMENTOS_CHAT)),
 )
 
 # Destinos frequentes na barra inferior; o restante vai para a folha "Mais".
 BARRA_INFERIOR: tuple[ItemNavegacao, ...] = (DASHBOARD, CONTRATOS, COBRANCAS, MOTOS)
 FOLHA_MAIS: tuple[ItemNavegacao, ...] = (
-    CLIENTES, MANUTENCAO, DOCUMENTOS, VISTORIAS, MENSAGENS, DIVIDAS, PIX_CORA, RELATORIOS, LANCAMENTOS_CHAT, AJUDA,
+    CLIENTES, MANUTENCAO, DOCUMENTOS, VISTORIAS, MENSAGENS, DIVIDAS, PIX_CORA, RELATORIOS, LANCAMENTOS_CHAT,
 )
 
-# Configurações saiu do menu lateral (muito ícone lado a lado) e foi para o menu da conta
-# (`layout_painel.html`), junto de "Usuários do sistema"; continua em TODOS para a Ajuda
-# listá-la como categoria e para `item_ativo` destacar o título da página.
-TODOS: tuple[ItemNavegacao, ...] = tuple(i for _, itens in GRUPOS for i in itens) + (CONFIGURACOES,)
+# Configurações e Ajuda saíram do menu lateral (muito ícone lado a lado) e foram para o menu
+# da conta (`layout_painel.html`), junto de "Usuários do sistema"; continuam em TODOS para
+# `item_ativo` destacar o título da página (Ajuda também lista a si mesma como categoria).
+TODOS: tuple[ItemNavegacao, ...] = tuple(i for _, itens in GRUPOS for i in itens) + (CONFIGURACOES, AJUDA)
 
 
 def item_ativo(caminho_atual: str) -> ItemNavegacao | None:

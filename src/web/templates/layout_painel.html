@@ -34,7 +34,7 @@
         <div class="conta-menu">
           <a class="conta-item" href="/administradores">{{ icone('cliente') }}Usuários do sistema</a>
           <a class="conta-item" href="/configuracoes">{{ icone('config') }}Configurações</a>
-          <a class="conta-item" href="/ajuda?cat=atalhos">{{ icone('info') }}Atalhos de teclado</a>
+          <a class="conta-item" href="/ajuda">{{ icone('info') }}Ajuda</a>
           <a class="conta-item" href="/termos">{{ icone('documento') }}Termos e privacidade</a>
           <button class="conta-item" type="button" data-abrir="dlg-sair">{{ icone('sair') }}Sair</button>
         </div>
@@ -61,7 +61,7 @@
           <div class="conta-id"><strong>{{ usuario_nome }}</strong>{% if usuario_email %}<span>{{ usuario_email }}</span>{% endif %}</div>
           <a class="conta-item" href="/administradores">{{ icone('cliente') }}Usuários do sistema</a>
           <a class="conta-item" href="/configuracoes">{{ icone('config') }}Configurações</a>
-          <a class="conta-item" href="/ajuda?cat=atalhos">{{ icone('info') }}Atalhos de teclado</a>
+          <a class="conta-item" href="/ajuda">{{ icone('info') }}Ajuda</a>
           <a class="conta-item" href="/termos">{{ icone('documento') }}Termos e privacidade</a>
           <button class="conta-item" type="button" data-abrir="dlg-sair">{{ icone('sair') }}Sair</button>
         </div>
@@ -101,9 +101,9 @@
   <p class="paleta-rodape" aria-hidden="true"><kbd>↑</kbd><kbd>↓</kbd> navegar <kbd>Enter</kbd> abrir <kbd>Esc</kbd> fechar</p>
 </dialog>
 
-{# O conteúdo visível dos atalhos de teclado foi para a página de Ajuda (categoria "Atalhos de teclado"; "?" e o
-   menu da conta levam lá). Esta lista fica oculta só para o atalho "g" + letra continuar funcionando em
-   qualquer página (o app.js lê os links por data-atalho-ir). #}
+{# O conteúdo visível dos atalhos de teclado foi para a página de Ajuda (categoria "Atalhos de teclado", que
+   o "?" abre direto; o menu da conta só leva à Ajuda em geral). Esta lista fica oculta só para o atalho "g" +
+   letra continuar funcionando em qualquer página (o app.js lê os links por data-atalho-ir). #}
 <ul hidden>
   {% for letra, item in atalhos_ir %}<li><a href="{{ item.caminho }}" data-atalho-ir="{{ letra }}">{{ item.rotulo }}</a></li>{% endfor %}
 </ul>
