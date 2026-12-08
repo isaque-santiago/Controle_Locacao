@@ -36,14 +36,7 @@
           <a class="conta-item" href="/configuracoes">{{ icone('config') }}Configurações</a>
           <a class="conta-item" href="/ajuda?cat=atalhos">{{ icone('info') }}Atalhos de teclado</a>
           <a class="conta-item" href="/termos">{{ icone('documento') }}Termos e privacidade</a>
-          <form method="post" action="/logout">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <button type="submit">{{ icone('sair') }}Sair</button>
-          </form>
-          <form method="post" action="/sessao/sair-de-todos" data-confirmar="Sair da sua conta em todos os dispositivos (celular, computador)? Você precisará entrar de novo." data-confirmar-titulo="Sair de todos os dispositivos" data-confirmar-rotulo="Sair de todos">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <button type="submit">{{ icone('sair') }}Sair de todos os dispositivos</button>
-          </form>
+          <button class="conta-item" type="button" data-abrir="dlg-sair">{{ icone('sair') }}Sair</button>
         </div>
       </details>
     </div>
@@ -70,14 +63,7 @@
           <a class="conta-item" href="/configuracoes">{{ icone('config') }}Configurações</a>
           <a class="conta-item" href="/ajuda?cat=atalhos">{{ icone('info') }}Atalhos de teclado</a>
           <a class="conta-item" href="/termos">{{ icone('documento') }}Termos e privacidade</a>
-          <form method="post" action="/logout">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <button type="submit">{{ icone('sair') }}Sair</button>
-          </form>
-          <form method="post" action="/sessao/sair-de-todos" data-confirmar="Sair da sua conta em todos os dispositivos (celular, computador)? Você precisará entrar de novo." data-confirmar-titulo="Sair de todos os dispositivos" data-confirmar-rotulo="Sair de todos">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <button type="submit">{{ icone('sair') }}Sair de todos os dispositivos</button>
-          </form>
+          <button class="conta-item" type="button" data-abrir="dlg-sair">{{ icone('sair') }}Sair</button>
         </div>
       </details>
     </header>
@@ -133,5 +119,22 @@
   <div class="dialogo-cab"><h2 id="dlg-confirmar-titulo">Confirmar ação</h2></div>
   <div class="dialogo-corpo"><p id="dlg-confirmar-texto"></p></div>
   <div class="dialogo-rodape"><button class="btn" type="button" data-fechar autofocus>Voltar</button><button class="btn btn-perigo" type="button" id="dlg-confirmar-ok">Confirmar</button></div>
+</dialog>
+
+{# Sair da conta: um só botão "Sair" no menu abre este diálogo com a escolha entre sair deste dispositivo ou de todos #}
+<dialog class="confirmar pilha" id="dlg-sair" aria-labelledby="dlg-sair-titulo" aria-describedby="dlg-sair-texto">
+  <div class="dialogo-cab"><h2 id="dlg-sair-titulo">Sair da conta</h2></div>
+  <div class="dialogo-corpo"><p id="dlg-sair-texto">Sair só deste dispositivo ou de todos (celular, computador)? Ao sair de todos, será preciso entrar de novo em cada um.</p></div>
+  <div class="dialogo-rodape">
+    <button class="btn" type="button" data-fechar autofocus>Cancelar</button>
+    <form method="post" action="/sessao/sair-de-todos">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn btn-perigo" type="submit">Sair de todos os dispositivos</button>
+    </form>
+    <form method="post" action="/logout">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn" type="submit">Sair deste dispositivo</button>
+    </form>
+  </div>
 </dialog>
 {% endblock %}
