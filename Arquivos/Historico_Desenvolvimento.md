@@ -11,6 +11,21 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 08/12/2026: "Ajuda" foi para o menu da conta
+
+Pedido do dono: tirar "Ajuda" da lista lateral (grupo "Gestão e sistema") e do menu da conta (recolhível)
+tirar "Atalhos de teclado", colocando "Ajuda" no lugar. Em `navegacao.py`, `AJUDA` saiu de `GRUPOS` e de
+`FOLHA_MAIS` (a folha "Mais" do celular) e passou a entrar em `TODOS` manualmente, do mesmo jeito que
+`CONFIGURACOES` já fazia, para continuar valendo em `item_ativo` e na lista de categorias da própria tela
+de Ajuda. Em `layout_painel.html`, o link `/ajuda?cat=atalhos` ("Atalhos de teclado") virou `/ajuda`
+("Ajuda") nos dois menus da conta (lateral do desktop e avatar do celular); a categoria "Atalhos de
+teclado" continua existindo dentro da Ajuda, e o atalho "?" ainda abre direto nela. Ajustado
+`tests/web/test_busca_web.py::test_layout_tem_os_destinos_do_g_e_leva_a_ajuda_para_ver_os_atalhos`, que
+checava o link antigo. Testado no preview (login manual do dono): a lateral do desktop não mostra mais
+"Ajuda", e o menu da conta (desktop e celular) mostra só "Ajuda", sem "Atalhos de teclado", levando à tela
+certa. `pytest` verde (2998 em 2999; a única falha é `test_conector.py::test_sem_servico_do_banco_so_o_ping_funciona`,
+pré-existente e sem relação com esta tarefa).
+
 ### 08/12/2026: um só botão de sair no menu da conta
 
 Pedido do dono: o menu da conta (recolhível, no rodapé da lateral no desktop e no avatar no celular) mostrava

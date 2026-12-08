@@ -88,7 +88,7 @@ Validados na migração do frontend; reutilize nas telas novas.
   `n` aciona o botão marcado com `data-atalho-novo` (o "Novo ..." das listas; `aria-keyshortcuts="n"`), `Ctrl+K` abre a busca global, `g` e depois uma letra
   vai a uma página (`g i` Dashboard, `g o` Contratos, `g b` Cobranças, `g v` Veículos, `g c` Clientes, `g m` Manutenção, `g d` Documentos, `g r` Relatórios; a lista
   fica em `navegacao.ATALHOS_IR`, lida por uma `<ul hidden>` em `layout_painel.html`, presente em toda página do painel) e `?` leva à página de Ajuda, categoria
-  "Atalhos de teclado" (também no menu da conta). Só valem sem Ctrl/Alt/Cmd, fora de campos de texto e com nenhum diálogo aberto (exceto `Ctrl+K`, que funciona
+  "Atalhos de teclado" (o menu da conta leva só à Ajuda em geral, sem ir direto a essa categoria). Só valem sem Ctrl/Alt/Cmd, fora de campos de texto e com nenhum diálogo aberto (exceto `Ctrl+K`, que funciona
   até dentro de um campo).
 - **Interatividade** (redesign, Fase 4; JS novo em `static/js/interativo.js`, carregado só no layout do painel; tudo é melhoria progressiva):
   - **Busca global** (`Ctrl+K`, `/` ou o botão "Buscar"): paleta em `<dialog id="dlg-busca">` que consulta `GET /busca?q=` (rota -> `dados_busca` -> serviços;
@@ -250,9 +250,10 @@ categorias mostra "Falar no WhatsApp" quando `SUPORTE_WHATSAPP` está configurad
 número com DDI ou um link `wa.me` pronto); sem a variável, o botão não aparece.
 
 **Atalhos de teclado** não é mais um diálogo: é a categoria `atalhos` (sem "Abrir a tela"), com a mesma lista de
-`navegacao.ATALHOS_IR` e os atalhos fixos que antes viviam em `#dlg-atalhos`. O `?` e o item "Atalhos de teclado" do menu
-da conta levam a `/ajuda?cat=atalhos`; os links com `data-atalho-ir` (que o `g` + letra usa) continuam presentes, ocultos,
-em `layout_painel.html`, pois precisam existir em toda página do painel.
+`navegacao.ATALHOS_IR` e os atalhos fixos que antes viviam em `#dlg-atalhos`. O `?` leva direto a `/ajuda?cat=atalhos`;
+o item "Ajuda" do menu da conta leva só a `/ajuda` (a categoria fica a um clique, na lista de categorias). Os links com
+`data-atalho-ir` (que o `g` + letra usa) continuam presentes, ocultos, em `layout_painel.html`, pois precisam existir
+em toda página do painel.
 
 ## Administradores
 

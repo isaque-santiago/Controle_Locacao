@@ -76,7 +76,7 @@ def test_layout_tem_a_paleta_acessivel(cliente, base_busca):
 def test_layout_tem_os_destinos_do_g_e_leva_a_ajuda_para_ver_os_atalhos(cliente, base_busca):
     entrar(cliente)
     html = cliente.get("/motos").text
-    assert 'href="/ajuda?cat=atalhos"' in html
+    assert 'href="/ajuda"' in html  # menu da conta; de lá dá para abrir a categoria "Atalhos de teclado"
     for letra, caminho in (("v", "/motos"), ("c", "/clientes"), ("o", "/contratos"), ("b", "/cobrancas"), ("i", "/")):
         assert f'href="{caminho}" data-atalho-ir="{letra}"' in html
 
