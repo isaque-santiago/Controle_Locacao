@@ -11,6 +11,19 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 08/12/2026: um só botão de sair no menu da conta
+
+Pedido do dono: o menu da conta (recolhível, no rodapé da lateral no desktop e no avatar no celular) mostrava
+"Sair" e "Sair de todos os dispositivos" lado a lado, como se fossem dois botões de sair ao mesmo tempo.
+Trocado pelos dois formulários por um único botão "Sair" (`layout_painel.html`) que abre o diálogo `dlg-sair`
+perguntando se é para sair só deste dispositivo ou de todos; cada opção segue sendo o próprio `POST` de antes
+(`/logout` ou `/sessao/sair-de-todos`), sem a confirmação extra que "Sair de todos" tinha, já que o diálogo
+de escolha cumpre esse papel. Como o rodapé desse diálogo tem três ações (não as duas de antes), a classe
+nova `.pilha` (`app.css`, regenerado com `scripts/construir_css.py`) empilha os botões em vez de tentar caber
+numa linha só. Testado no preview (login manual do dono): os dois lugares do menu (desktop e celular) agora
+mostram um só "Sair", o diálogo abre certo e o logout funciona. `pytest` verde (2998 em 2999; a única falha
+é `test_conector.py::test_sem_servico_do_banco_so_o_ping_funciona`, pré-existente e sem relação com esta tarefa).
+
 ### 08/12/2026: mostrar/ocultar e copiar o CPF na ficha do cliente
 
 Pedido do dono: o CPF só aparecia mascarado (`***.123.***-**`) na ficha do cliente e na pré-visualização,
