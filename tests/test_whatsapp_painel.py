@@ -127,3 +127,12 @@ def test_estado_da_instancia_em_portugues():
     assert estado_da_instancia(None) == "ainda sem rodada" and estado_da_instancia("open") == "conectada"
     assert "QR code" in estado_da_instancia("close") and estado_da_instancia("indisponivel") == "Evolution fora do ar"
     assert estado_da_instancia("outro") == "outro"
+
+
+def test_tom_da_instancia():
+    from src.domain.whatsapp_painel import tom_da_instancia
+
+    assert tom_da_instancia("open") == "ok"
+    assert tom_da_instancia("close") == "perigo" and tom_da_instancia("indisponivel") == "perigo"
+    assert tom_da_instancia("connecting") == "atencao"
+    assert tom_da_instancia(None) == "neutro" and tom_da_instancia("outro") == "neutro"
