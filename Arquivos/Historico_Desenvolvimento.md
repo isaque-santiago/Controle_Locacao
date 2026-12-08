@@ -11,6 +11,21 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 08/12/2026: mostrar/ocultar e copiar o CPF na ficha do cliente
+
+Pedido do dono: o CPF só aparecia mascarado (`***.123.***-**`) na ficha do cliente e na pré-visualização,
+sem jeito de conferir o valor completo contra os documentos. Adicionado `formatar_cpf` (`src/domain/formatadores.py`,
+filtro Jinja `cpf_br`) e o macro `dado_sensivel` (`componentes/macros.html`): um botão com ícone de olho
+(reaproveitando os ícones `olho`/`olho-fechado` já usados no "mostrar senha" do login) alterna o texto do CPF
+entre mascarado e completo via JS (`data-alternar-sensivel` em `app.js`), sem esconder o texto por CSS — então
+ele já é selecionável para copiar, sem precisar de nada a mais. Aplicado em `clientes/_painel.html` (ficha
+completa) e `previa/_cliente.html` (gaveta de pré-visualização); as listas/tabelas de cliente continuam só
+com o CPF mascarado, para não lotar a tela de botões. `pytest` verde (2998 em 2999; a única falha é
+`test_conector.py::test_sem_servico_do_banco_so_o_ping_funciona`, pré-existente e sem relação com esta
+tarefa). **Não verificado no navegador**: o `.env` deste checkout está apontando para produção no momento,
+e por regra do projeto o preview só pode rodar contra o Supabase de dev — o dono precisa trocar o `.env`
+antes de uma conferência visual.
+
 ### 07/12/2026: Configurações sai do menu lateral
 
 Pedido do dono: a sidebar estava com muitos ícones lado a lado. "Configurações" saiu do grupo "Gestão e

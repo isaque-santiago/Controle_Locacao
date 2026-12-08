@@ -49,6 +49,14 @@ def mascarar_cpf(cpf: str) -> str:
     return "***." + digitos[3:6] + ".***-**" if len(digitos) == 11 else "***"
 
 
+def formatar_cpf(cpf: str) -> str:
+    """CPF completo com pontuação (xxx.xxx.xxx-xx), para exibição sob demanda."""
+    digitos = "".join(c for c in (cpf or "") if c.isdigit())
+    if len(digitos) != 11:
+        return cpf or ""
+    return f"{digitos[:3]}.{digitos[3:6]}.{digitos[6:9]}-{digitos[9:]}"
+
+
 def formatar_data_hora(momento) -> str:
     """Instante (texto ISO do banco ou datetime) no horário de Brasília: '06/11/2026 14:35'. Sem valor: '—'."""
     from datetime import datetime

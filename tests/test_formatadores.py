@@ -3,6 +3,7 @@ from decimal import Decimal
 
 from src.domain.formatadores import (
     abreviar_endereco,
+    formatar_cpf,
     formatar_data,
     formatar_moeda,
     formatar_moeda_compacta,
@@ -34,6 +35,12 @@ def test_formatar_placa():
 
 def test_mascarar_cpf():
     assert mascarar_cpf("52998224725") == "***.982.***-**"
+
+
+def test_formatar_cpf():
+    assert formatar_cpf("52998224725") == "529.982.247-25"
+    assert formatar_cpf("") == ""
+    assert formatar_cpf(None) == ""
 
 
 def test_formatar_data_hora_no_horario_de_brasilia():

@@ -188,6 +188,18 @@
     botao.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
   });
 
+  // ---- Mostrar/ocultar dado pessoal (ex.: CPF): data-alternar-sensivel no botão, irmão de [data-sensivel-valor] ----
+  document.addEventListener('click', function (e) {
+    var botao = e.target.closest('[data-alternar-sensivel]');
+    if (!botao) return;
+    var valor = botao.parentElement.querySelector('[data-sensivel-valor]');
+    if (!valor) return;
+    var mostrar = botao.getAttribute('aria-pressed') !== 'true';
+    valor.textContent = mostrar ? valor.getAttribute('data-visivel') : valor.getAttribute('data-oculto');
+    botao.setAttribute('aria-pressed', mostrar ? 'true' : 'false');
+    botao.setAttribute('aria-label', mostrar ? 'Ocultar' : 'Mostrar');
+  });
+
   // ---- Copiar texto: data-copiar="id-do-campo" copia o valor; data-copiar-aviso="id" recebe o resultado ----
   document.addEventListener('click', function (e) {
     var botao = e.target.closest('[data-copiar]');
