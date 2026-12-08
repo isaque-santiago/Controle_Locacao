@@ -122,6 +122,12 @@
 <span class="placa">{{ texto }}</span>
 {%- endmacro %}
 
+{# Dado pessoal (ex.: CPF) oculto por padrão, com botão para mostrar/ocultar e permitir copiar.
+   `oculto` é o texto mascarado (ex.: ***.123.***-**); `visivel` é o valor completo. #}
+{% macro dado_sensivel(oculto, visivel) -%}
+<span class="dado-sensivel"><span data-sensivel-valor data-oculto="{{ oculto }}" data-visivel="{{ visivel }}">{{ oculto }}</span><button type="button" class="dado-alternar" data-alternar-sensivel aria-label="Mostrar" aria-pressed="false">{{ icone("olho", "ico-mostrar") }}{{ icone("olho-fechado", "ico-ocultar") }}</button></span>
+{%- endmacro %}
+
 {# Cartão com título opcional. O conteúdo vem do bloco {% call %}. #}
 {% macro cartao(titulo=None, classe="") -%}
 <section class="cartao {{ classe }}">
