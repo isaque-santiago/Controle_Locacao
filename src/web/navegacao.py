@@ -43,7 +43,7 @@ FOLHA_MAIS: tuple[ItemNavegacao, ...] = (
 # Configurações e Ajuda saíram do menu lateral (muito ícone lado a lado) e foram para o menu
 # da conta (`layout_painel.html`), junto de "Usuários do sistema"; continuam em TODOS para
 # `item_ativo` destacar o título da página (Ajuda também lista a si mesma como categoria).
-TODOS: tuple[ItemNavegacao, ...] = tuple(i for _, itens in GRUPOS for i in itens) + (CONFIGURACOES, AJUDA)
+TODOS: tuple[ItemNavegacao, ...] = tuple(i for _, itens in GRUPOS for i in itens) + (AJUDA, CONFIGURACOES)
 
 
 def item_ativo(caminho_atual: str) -> ItemNavegacao | None:
