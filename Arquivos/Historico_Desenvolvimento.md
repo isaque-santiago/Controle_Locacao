@@ -11,6 +11,15 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 08/12/2026: cards de Termos e privacidade na largura da página
+
+Pedido do dono: os cards de texto da tela "Termos e privacidade" paravam bem antes do fim da página, deixando
+uma faixa vazia à direita em telas largas. Causa: `termos.html` tinha `max-w-3xl` no `<div>` que envolve os
+cards, um limite de largura que nenhuma outra tela do painel usa. Removido; os cards agora ocupam a largura
+normal do conteúdo, como as demais telas. Testado no preview (login manual do dono, tela larga): os cards vão
+até o fim. `pytest` verde (2998 em 2999; a única falha é `test_conector.py::test_sem_servico_do_banco_so_o_ping_funciona`,
+pré-existente e sem relação com esta tarefa).
+
 ### 08/12/2026: cards colados e botões empilhados em Configurações
 
 Pedido do dono: na tela de Configurações, o card "Backup manual" estava colado no "Histórico dos chats" logo
