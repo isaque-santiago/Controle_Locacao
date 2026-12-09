@@ -171,3 +171,17 @@ def test_proximas_cobranças_agrupam_por_dia_e_a_janela_muda_o_conteudo(cliente,
     trinta = cliente.get("/cobrancas?aba=proximos&dias=30").text
     assert 'id="dia-2026-10-30"' in trinta and "30/10/2026" in trinta
     assert cliente.get("/cobrancas?aba=proximos&dias=9").text == padrao  # janela inválida volta para 7
+
+
+def test_proximas_cobrancas_no_desenho_do_cell_pag_com_faixa_de_dias_e_cartoes(cliente, base_cobrancas):
+    entrar(cliente)
+    html = cliente.get("/cobrancas?aba=proximos&dias=14").text
+    # janela como pílulas, três cartões de resumo, faixa de dias com o total de cada dia
+    assert 'aria-current="true"' in html and "Próximos 14 dias" in html
+    assert "Cobranças previstas" in html and "Valor total" in html and "Dias com cobrança" in html
+    assert 'data-faixa-dias' in html and 'data-dia="dia-2026-10-10"' in html and 'data-dia="todos"' in html
+    assert 'class="dia-cabecalho"' in html and "em 3 dias" in html
+    # linha com avatar de iniciais e botão Negociar, além de Cancelar
+    assert 'class="avatar" aria-hidden="true">' in html
+    assert 'href="/cobrancas/p1/negociar"' in html and 'href="/cobrancas/p1/cancelar"' in html
+    assert "proximas_cobrancas.js" in html

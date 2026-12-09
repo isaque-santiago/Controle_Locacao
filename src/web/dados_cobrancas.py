@@ -26,6 +26,7 @@ def _linhas(hoje):
         cliente = cadastro.get(c["cliente_id"]) or {}
         linha = {
             **c, "placa": placas.get(c["moto_id"]), "cliente": cliente.get("nome"), "pode_cancelar": pode_cancelar(c),
+            "iniciais": cobrancas_lista.iniciais(cliente.get("nome")),
             "contato": cobrancas_lista.links_de_contato(cliente.get("telefone"), cliente.get("whatsapp")),
         }
         if c["situacao"] in _ABERTAS:
@@ -62,6 +63,14 @@ def _promessas(linhas, hoje):
         for l in linhas if l["id"] in historicos for p in historicos[l["id"]]
     ]
     return contatos_cobranca.promessas_em_aberto(contatos, pagamentos, hoje)
+
+
+def _grupos_com_prazo(itens, hoje):
+    """Grupos por dia, com quantos dias faltam para cada um (0 = hoje)."""
+    grupos = cobrancas_lista.agrupar_por_dia(itens)
+    for grupo in grupos:
+        grupo["dias_ate"] = (grupo["data"] - hoje).days
+    return grupos
 
 
 def _acordos_ativos(linhas):
@@ -124,7 +133,7 @@ def carregar(aba, pagina, busca="", dias=cobrancas_lista.JANELA_PADRAO):
     return {
         "itens": itens, "pagina": recorte, "contagem": contagem,
         "resumo": cobrancas_lista.resumo_da_aba(aba, selecionadas),
-        "grupos": cobrancas_lista.agrupar_por_dia(itens) if aba == "proximos" else None,
+        "grupos": _grupos_com_prazo(itens, hoje) if aba == "proximos" else None,
         "janela": dias,
         "total_atraso": total_atraso, "clientes_atrasados": clientes_atrasados,
     }

@@ -1587,3 +1587,20 @@ dialog.gaveta::backdrop {background: var(--veu);}
   .form-secao {padding: var(--e3) var(--e3) var(--e4);}
   .form-secao-grade {gap: var(--e4);}
 }
+
+/* Próximas cobranças (desenho do cell-pag): faixa de dias, cabeçalho de cada dia e linha com avatar */
+.faixa-dias {margin-bottom: var(--e4);}
+.faixa-dias .chip {flex-direction: column; align-items: center; gap: 0; min-width: 4.75rem; min-height: 3.25rem; padding: var(--e2) var(--e3); line-height: 1.2;}
+.faixa-dias .chip b {font-size: 15px;}
+.faixa-dias .chip small {font: 500 11px var(--fonte-num); color: var(--texto-2);}
+.faixa-dias .chip[aria-pressed="true"] small {color: inherit;}
+.faixa-sigla {font: 600 10.5px var(--fonte-ui); letter-spacing: .06em;}
+.dia-grupo[hidden] {display: none;}
+.dia-cabecalho {display: flex; align-items: center; flex-wrap: wrap; gap: var(--e3); margin: var(--e4) 0 var(--e2); padding: var(--e3) var(--e4); border: 1px solid var(--linha); border-radius: var(--raio-campo); background: var(--superficie-elevada);}
+.dia-data {display: grid; place-items: center; min-width: 3rem; padding: var(--e1) var(--e2); border: 1px solid var(--linha); border-radius: var(--raio-campo); text-align: center;}
+.dia-data b {font: 650 18px var(--fonte-num); line-height: 1.1;}
+.dia-data small {font: 600 10px var(--fonte-ui); letter-spacing: .08em; color: var(--texto-2);}
+.dia-nome {font-size: 15px; margin: 0;}
+.dia-total {margin-left: auto; font: 600 13px var(--fonte-num); color: var(--texto-2);}
+.linha-cliente {display: flex; align-items: center; gap: var(--e3); min-width: 0;}
+.linha-cliente > span:last-child {min-width: 0;}
