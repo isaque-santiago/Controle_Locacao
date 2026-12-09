@@ -7,7 +7,7 @@
 {{ botao("Controles do envio", href="/configuracoes#cfg-whatsapp") }}
 {% endcall %}
 <div class="envio-resumo">
-<p><b>{{ contagem.enviadas }}</b> de {{ contagem.todas }} enviadas</p>
+<p><b>{{ contagem.enviadas }}</b> enviadas de {{ contagem.todas }} recentes</p>
 <progress class="envio-barra" max="{{ contagem.todas or 1 }}" value="{{ contagem.enviadas }}" aria-label="Mensagens enviadas"></progress>
 </div>
 <div id="resultado" tabindex="-1">{% include "mensagens/_resultado.html" %}</div>

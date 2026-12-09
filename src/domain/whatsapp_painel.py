@@ -46,6 +46,14 @@ def assuntos(mensagem: dict) -> list[str]:
     return [TIPO_ROTULO.get(t, t) for t in mensagem.get("tipos") or []]
 
 
+def assuntos_resumidos(assuntos_da_mensagem: list[str]) -> str:
+    """Assuntos sem repetição, com a contagem: "Pagamento em atraso (3) · Atraso prolongado"."""
+    contagem: dict[str, int] = {}
+    for assunto in assuntos_da_mensagem:
+        contagem[assunto] = contagem.get(assunto, 0) + 1
+    return " · ".join(a if n == 1 else f"{a} ({n})" for a, n in contagem.items())
+
+
 def pode_cancelar(mensagem: dict) -> bool:
     return mensagem["status"] in ("pendente", "falhou")
 

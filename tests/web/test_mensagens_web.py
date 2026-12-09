@@ -6,7 +6,7 @@ from tests.web.conftest import MENSAGEM_ENVIADA, MENSAGEM_FALHOU, MENSAGEM_PENDE
 def test_mostra_primeiro_o_que_tem_problema(cliente, base_whatsapp):
     entrar(cliente)
     html = cliente.get("/mensagens").text
-    assert "Mensagens" in html and "O que saiu pelo WhatsApp aos locatários" in html and "de 3 enviadas" in html
+    assert "Mensagens" in html and "O que saiu pelo WhatsApp aos locatários" in html and "de 3 recentes" in html
     assert "Com problema <b>1</b>" in html and "Aguardando <b>1</b>" in html and "Enviadas <b>1</b>" in html and "Todas <b>3</b>" in html
     assert "A Evolution recusou o pedido (400)." in html and "3 tentativa(s)" in html
     assert "Maria Souza" in html and "(11) 98888-7777" in html and "Pagamento em atraso" in html

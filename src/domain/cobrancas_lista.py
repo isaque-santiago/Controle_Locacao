@@ -141,8 +141,9 @@ def agrupar_por_dia(linhas: list[dict]) -> list[dict]:
 
 
 def iniciais(nome: str | None) -> str:
-    """Até duas iniciais do nome (primeira e última palavra), para o avatar da linha; vazio vira "?"."""
-    partes = (nome or "").split()
+    """Até duas iniciais do nome (primeira e última palavra com letras), para o avatar; vazio vira "?".
+    Pontuação e parênteses não viram inicial: "Cabeça (Júnior)" dá "CJ"."""
+    partes = [letras for letras in ("".join(ch for ch in palavra if ch.isalpha()) for palavra in (nome or "").split()) if letras]
     if not partes:
         return "?"
     if len(partes) == 1:

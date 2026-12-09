@@ -138,6 +138,14 @@ def test_tom_da_instancia():
     assert tom_da_instancia(None) == "neutro" and tom_da_instancia("outro") == "neutro"
 
 
+def test_assuntos_repetidos_viram_contagem_sem_repetir():
+    from src.domain.whatsapp_painel import assuntos_resumidos
+
+    assert assuntos_resumidos(["Pagamento em atraso", "Pagamento em atraso", "Atraso prolongado"]) == "Pagamento em atraso (2) · Atraso prolongado"
+    assert assuntos_resumidos(["CNH vencida"]) == "CNH vencida"
+    assert assuntos_resumidos([]) == ""
+
+
 def test_hora_e_data_no_horario_de_brasilia():
     assert hora_e_data("2026-12-09T11:30:00+00:00") == ("08:30", "09/12")
     assert hora_e_data(None) == ("—", "")
