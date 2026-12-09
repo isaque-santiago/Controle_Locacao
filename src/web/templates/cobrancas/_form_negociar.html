@@ -1,0 +1,4 @@
+{% from "componentes/macros.html" import form_dialogo %}
+{% call form_dialogo("Negociar cobrança", acao, "Registrar acordo", csrf_token, erro_geral, rotulo_cancelar="Voltar") %}
+{% include "cobrancas/_campos_negociar.html" %}
+{% endcall %}

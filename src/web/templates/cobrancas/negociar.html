@@ -1,0 +1,17 @@
+{% extends "layout_painel.html" %}
+{% from "componentes/macros.html" import voltar, cabecalho_pagina, aviso %}
+{% block conteudo %}
+{{ voltar("/cobrancas", "Voltar para cobranças") }}
+{{ cabecalho_pagina("Negociar cobrança", "Perdoe parte dos encargos ou combine uma nova data de vencimento.") }}
+<form class="cartao" id="form-negociar" method="post" action="{{ acao }}" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  {% if erro_geral %}{{ aviso("erro", erro_geral) }}{% endif %}
+  <div class="formulario">
+    {% include "cobrancas/_campos_negociar.html" %}
+  </div>
+  <div class="rodape-acoes">
+    <a class="btn" href="/cobrancas">Voltar</a>
+    <button class="btn" type="submit">Registrar acordo</button>
+  </div>
+</form>
+{% endblock %}
