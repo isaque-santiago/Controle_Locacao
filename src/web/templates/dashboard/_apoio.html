@@ -24,6 +24,3 @@
 {% macro sparkline(s, descricao) -%}
 {% if not d.ocultar and s %}<svg class="spark" viewBox="0 0 {{ s.largura }} {{ s.altura }}" role="img" aria-label="{{ descricao }}"><polyline points="{{ s.pontos }}"/><circle cx="{{ s.ultimo.x }}" cy="{{ s.ultimo.y }}" r="2.4"/></svg>{% endif %}
 {%- endmacro %}
-{% macro legenda_faixas(faixas) -%}
-<ul class="faixas-legenda">{% for f in faixas %}<li><i class="seg-ponto {{ f.classe }}" aria-hidden="true"></i><span>{{ f.rotulo }}</span> <b class="mono">{{ din(f.valor) }}</b> <small>({{ f.contratos }})</small></li>{% endfor %}</ul>
-{%- endmacro %}

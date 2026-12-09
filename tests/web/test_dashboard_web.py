@@ -349,21 +349,18 @@ def test_modo_compacto_das_outras_abas_mostra_so_os_indicadores(cliente):
 # ------------------------------------------------------------------------ Fase 2: contexto nos cartões --
 
 
-def test_em_atraso_mostra_a_barra_e_a_legenda_das_faixas(cliente):
+def test_em_atraso_mostra_a_barra_das_faixas(cliente):
     entrar(cliente)
     html = cliente.get("/").text
     barra = re.search(r'<svg class="barra-seg" [^>]*aria-label="(Atraso por faixa[^"]+)">(.*?)</svg>', html, re.S)
     assert barra and "7 a 14 dias" in barra.group(1) and re.findall(r'class="seg (f\d)"', barra.group(2)) == ["f2", "f4"]
-    legenda = html.split('class="faixas-legenda"', 1)[1].split("</ul>", 1)[0]
-    for texto in ("1 a 6 dias", "7 a 14 dias", "15 a 30 dias", "31 dias ou mais", "R$ 2.100,00", "R$ 290,00", "(1)", "(0)"):
-        assert texto in legenda
 
 
 def test_sem_nada_em_atraso_nao_desenha_a_barra(cliente, monkeypatch):
     bloco = painel_falso()["hoje"]["cobranca"]
     _com(monkeypatch, ajustes={"hoje": {"cobranca": {**bloco, "em_atraso": Decimal("0"), "linhas": [], "total_linhas": 0}}})
     entrar(cliente)
-    assert "faixas-legenda" not in cliente.get("/").text
+    assert "Atraso por faixa" not in cliente.get("/").text
 
 
 def test_frota_na_aba_hoje_tem_barra_e_o_caixa_tem_sparkline_com_texto_alternativo(cliente):
@@ -410,11 +407,10 @@ def test_mes_fechado_mostra_variacao_colorida_pelo_resultado_em_texto(cliente, m
     assert "R$ 200 a mais" not in cliente.get("/?aba=dinheiro&ocultar=1").text
 
 
-def test_ocultar_esconde_barras_bullet_e_sparkline_e_mascara_a_legenda_das_faixas(cliente):
+def test_ocultar_esconde_barras_bullet_e_sparkline(cliente):
     entrar(cliente)
     hoje = cliente.get("/?ocultar=1").text
     assert 'class="barra-seg"' not in hoje and 'class="spark"' not in hoje and "R$ 2.100,00" not in hoje and "R$ 290,00" not in hoje
-    assert "faixas-legenda" in hoje and "31 dias ou mais" in hoje
     frota = cliente.get("/?aba=frota&ocultar=1").text
     assert 'class="barra-seg"' not in frota and "rosca-interativa" not in frota and "ocupacao-tiles" in frota
 

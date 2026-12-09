@@ -1218,14 +1218,10 @@ a.marca-simbolo:focus-visible {outline: 3px solid var(--foco-halo); outline-offs
 .barra-seg-fundo {fill: var(--seg-vazio);}
 .barra-seg .seg {stroke: var(--superficie); stroke-width: .5;}
 .seg.cheio {fill: var(--seg-cheio);} .seg.oficina {fill: var(--alerta);} .seg.livre {fill: var(--neutro);}
-.seg.f1, .seg-ponto.f1 {fill: var(--faixa-1); background: var(--faixa-1);}
-.seg.f2, .seg-ponto.f2 {fill: var(--faixa-2); background: var(--faixa-2);}
-.seg.f3, .seg-ponto.f3 {fill: var(--faixa-3); background: var(--faixa-3);}
-.seg.f4, .seg-ponto.f4 {fill: var(--faixa-4); background: var(--faixa-4);}
-.faixas-legenda {display: grid; gap: var(--e1); margin: var(--e2) 0 0; padding: 0; list-style: none; font-size: 12px; color: var(--texto-2);}
-.faixas-legenda li {display: flex; align-items: baseline; gap: var(--e2);}
-.seg-ponto {display: inline-block; flex: none; width: 8px; height: 8px; border-radius: 2px; align-self: center;}
-.faixas-legenda b {margin-left: auto; font-weight: 600; color: var(--texto);}
+.seg.f1 {fill: var(--faixa-1);}
+.seg.f2 {fill: var(--faixa-2);}
+.seg.f3 {fill: var(--faixa-3);}
+.seg.f4 {fill: var(--faixa-4);}
 .bullet {display: block; width: 100%; height: 12px; border-radius: 3px;}
 .bullet-fundo {fill: var(--seg-vazio);} .bullet-valor {fill: var(--texto);}
 .bullet-marca {stroke: var(--alerta); stroke-width: 2; vector-effect: non-scaling-stroke;}
@@ -1553,9 +1549,6 @@ dialog.gaveta::backdrop {background: var(--veu);}
   .kpis, .kpis.kpis-3, .kpis.kpis-5 {grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e3);}
   .kpis > .kpi:last-child:nth-child(odd), .kpis > .kpi.kpi-texto {grid-column: 1 / -1;}
   .kpis .kpi {padding: var(--e3);}
-  /* KPI com legenda de faixas (Em atraso) precisa da linha inteira; os vizinhos preenchem o vazio */
-  .kpis {grid-auto-flow: dense;}
-  .kpis > .kpi:has(.faixas-legenda) {grid-column: 1 / -1;}
   .kpis .kpi dd small {font-size: 12px;}
   /* Ações do cabeçalho (ficha, listas): botões compactos lado a lado em vez de uma pilha de botões de largura total */
   .cabecalho .acoes {display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: var(--e2); width: 100%;}

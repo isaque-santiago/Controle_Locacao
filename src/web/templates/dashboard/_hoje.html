@@ -1,4 +1,4 @@
-{% from "dashboard/_apoio.html" import din, dinc, nome, plac, indisponivel, barra_segmentos, sparkline, legenda_faixas with context %}
+{% from "dashboard/_apoio.html" import din, dinc, nome, plac, indisponivel, barra_segmentos, sparkline with context %}
 {% from "componentes/macros.html" import kpi, selo, tabela, botao %}
 {% set areas = {"manutencao": "/manutencao", "documentos": "/documentos", "clientes": "/clientes", "dividas": "/dividas", "mensagens": "/mensagens?filtro=problemas", "configuracoes": "/configuracoes#cfg-whatsapp"} %}
 {% set h = d.hoje %}
@@ -12,7 +12,7 @@
 {% set n_atraso = cb.contratos_em_atraso + cb.contratos_inadimplentes %}
 <dl class="grade kpis">
   {{ kpi("A cobrar", dinc(cb.a_cobrar), (dinc(cb.vencem_hoje) ~ " vencem hoje · " ~ dinc(cb.em_atraso) ~ " em atraso"), icone_nome="cobranca", href="/cobrancas?aba=atrasadas") }}
-  {% set visual_atraso %}{{ barra_segmentos(cb.faixas_atraso, "Atraso por faixa: " ~ cb.faixas_atraso|map(attribute="rotulo")|join(", ")) }}{{ legenda_faixas(cb.faixas_atraso) }}{% endset %}
+  {% set visual_atraso %}{{ barra_segmentos(cb.faixas_atraso, "Atraso por faixa: " ~ cb.faixas_atraso|map(attribute="rotulo")|join(", ")) }}{% endset %}
   {{ kpi("Em atraso", dinc(cb.em_atraso), (n_atraso ~ (" contrato" if n_atraso == 1 else " contratos") ~ " · " ~ cb.contratos_inadimplentes ~ (" inadimplente" if cb.contratos_inadimplentes == 1 else " inadimplentes")), tom=tons.get("em_atraso", ""), icone_nome="alerta", extra=("+ " ~ dinc(cb.encargos) ~ " de encargos" if cb.encargos > 0 else None), visual=visual_atraso if cb.em_atraso > 0 else None, href="/cobrancas?aba=atrasadas") }}
   {% set fr = h.frota %}
   {{ kpi("Frota", fr.ocupacao ~ "% ocupada", fr.contagem.alugada ~ " de " ~ fr.ativas ~ " veículos ativos alugados", icone_nome="moto", extra=(fr.contagem.disponivel ~ " livres · " ~ fr.contagem.manutencao ~ " em manutenção"), visual=barra_segmentos(fr.segmentos, fr.descricao), href="/?aba=frota") }}
