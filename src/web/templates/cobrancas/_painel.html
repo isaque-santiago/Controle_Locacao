@@ -1,4 +1,4 @@
-{% from "componentes/macros.html" import tabela, selo, placa, estado_vazio, paginacao, botao, rc_titulo, link_nome, kpi %}
+{% from "componentes/macros.html" import tabela, selo, placa, estado_vazio, paginacao, botao, rc_titulo, link_nome, kpi, filtro_colapsavel %}
 {% macro acordo_selo(c) %}{% if c.acordo %}{% if c.acordo.tipo == "perdao_encargos" %}{{ selo("Perdão de " ~ (c.acordo.encargos_perdoados|moeda) ~ " dos encargos", "info") }}{% else %}{{ selo("Combinado para " ~ (c.acordo.nova_data|data_br), "info") }}{% endif %}{% endif %}{% endmacro %}
 {% macro promessa_selo(c) %}{% if c.promessa and c.promessa.estado != "cumprida" %}{% set p = c.promessa %}{% if p.estado == "hoje" %}{{ selo("Promete pagar hoje", "aviso") }}{% elif p.estado == "pendente" %}{{ selo("Promete pagar até " ~ (p.promessa_para|data_br), "info") }}{% else %}{{ selo("Promessa quebrada", "perigo") }}{% endif %}{% endif %}{% endmacro %}
 {% macro cancelar(c) %}{% if c.pode_cancelar %}{{ botao("Cancelar", variante="discreto", href="/cobrancas/" ~ c.id ~ "/cancelar", aria="Cancelar a cobrança de " ~ (c.cliente or "cliente"), extra='hx-get="/cobrancas/' ~ c.id ~ '/cancelar" hx-target="#dlg-form-conteudo" hx-swap="innerHTML"') }}{% endif %}{% endmacro %}
@@ -47,9 +47,7 @@
 {% endcall %}
 {% elif aba == "proximos" %}
 {% set meses = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"] %}
-<nav class="chips" aria-label="Janela de dias">
-{% for n in janelas %}<a class="chip" href="/cobrancas?aba=proximos&amp;dias={{ n }}"{% if n == janela %} aria-current="true"{% endif %}>Próximos {{ n }} dias</a>{% endfor %}
-</nav>
+{{ filtro_colapsavel("Período", "Escolher o período das próximas cobranças", janelas_filtro, janela) }}
 <dl class="grade kpis kpis-3">
 {{ kpi("Cobranças previstas", d.resumo.quantidade) }}
 {{ kpi("Valor total", d.resumo.total|moeda) }}

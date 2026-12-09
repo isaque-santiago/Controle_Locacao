@@ -135,6 +135,7 @@ def carregar(aba, pagina, busca="", dias=cobrancas_lista.JANELA_PADRAO):
         "resumo": cobrancas_lista.resumo_da_aba(aba, selecionadas),
         "grupos": _grupos_com_prazo(itens, hoje) if aba == "proximos" else None,
         "janela": dias,
+        "contagem_janelas": {n: len(cobrancas_lista.proximas_na_janela(filtradas, hoje, n)) for n in cobrancas_lista.JANELAS_PROXIMAS},
         "total_atraso": total_atraso, "clientes_atrasados": clientes_atrasados,
     }
 
