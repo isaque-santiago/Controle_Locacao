@@ -11,6 +11,24 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 09/12/2026: card de "Envio automático por WhatsApp" mais bonito em Configurações
+
+Pedido do dono: deixar o card "Envio automático por WhatsApp" da tela de Configurações mais bonito — antes
+era um texto corrido (título, parágrafo, status da instância em negrito dentro de outro parágrafo, dois
+radios soltos com bastante espaço vertical entre eles). Mudanças em `configuracoes/pagina.html` e
+`rotas/configuracoes.py`: o status da instância virou um `selo()` no cabeçalho do card (`cartao-cab
+cartao-cab-ficha`, para o selo não truncar em telas estreitas), com a nova função pura
+`tom_da_instancia()` (`src/domain/whatsapp_painel.py`, testada em `tests/test_whatsapp_painel.py`)
+mapeando o estado da instância (`open`/`close`/`indisponivel`/`connecting`/outro) para o tom do selo
+(ok/perigo/perigo/atencao/neutro); a linha "última rodada em ..." ficou separada, só quando existe. Os dois
+radios de "Para quem as mensagens vão" (`escolha-modo`/`opcao-modo` em `app.css`, fonte em
+`src/web/estilos/app.css`) passaram a ser cartões de escolha com borda e fundo destacados quando marcados
+(`:has(:checked)`, `color-mix`), lado a lado a partir de 640px e em coluna única no celular. Testado no
+preview (login manual do dono): tema claro e escuro, 1280px e 400px de largura — selo não trunca, cartão
+marcado destaca corretamente nos dois temas. `pytest` verde (2999 em 3000; a única falha é
+`test_conector.py::test_sem_servico_do_banco_so_o_ping_funciona`, pré-existente e sem relação com esta
+tarefa).
+
 ### 08/12/2026: cards de Termos e privacidade na largura da página
 
 Pedido do dono: os cards de texto da tela "Termos e privacidade" paravam bem antes do fim da página, deixando
