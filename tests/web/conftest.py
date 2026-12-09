@@ -614,6 +614,7 @@ class BaseCobrancas:
     def __init__(self):
         self.clientes = [{"id": "cl1", "nome": "Ana <b>Souza</b>"}, {"id": "cl2", "nome": "Bruno Lima"}]
         self.motos = [{"id": "m1", "placa": "BRA2E19"}, {"id": "m2", "placa": "QRS4T21"}]
+        self.promessas = []  # contatos com promessa de pagamento (contatos_cobranca), como o banco devolveria
 
         def c(id_, cliente, moto, venc, situacao, saldo="204", valor="204", **extra):
             return {"id": id_, "contrato_id": "k1", "cliente_id": cliente, "moto_id": moto, "tipo": "locacao",
@@ -658,6 +659,7 @@ def base_cobrancas(monkeypatch):
         configuracao_encargos=lambda: {"multa_atraso_valor": "15", "encargo_diario_valor": "7"},
         calcular_encargos_cobranca=calcular_encargos_cobranca,
         historicos_pagamentos=lambda ids: {i: base.pagamentos.get(i, []) for i in ids},
+        listar_promessas=lambda: base.promessas,
     ))
     return base
 

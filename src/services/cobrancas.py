@@ -87,6 +87,21 @@ def cancelar_cobranca(cobranca_id: str, motivo: str) -> dict:
         raise
 
 
+def registrar_contato(cobranca_id: str, dados: dict) -> dict:
+    """Grava o contato com o locatário da cobrança (e a promessa de pagamento, se houver). A RPC confere a regra no banco;
+    quando ela recusa, a mensagem vira um erro para a tela."""
+    try:
+        return cobrancas.registrar_contato_via_rpc(cobranca_id, dados)
+    except APIError as erro:
+        if erro.code == _CODIGO_REGRA_DE_NEGOCIO:
+            raise ValueError(para_o_usuario(erro.message)) from erro
+        raise
+
+
+def listar_promessas() -> list[dict]:
+    return cobrancas.listar_promessas()
+
+
 def gerar_cobrancas_pendentes(horizonte_dias: int = 30) -> dict:
     """Gera as cobranças pendentes, no máximo uma vez por hora para cada usuário.
 

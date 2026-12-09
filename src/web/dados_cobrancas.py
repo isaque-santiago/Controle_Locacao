@@ -3,7 +3,10 @@
 Fronteira de leitura entre a rota e a camada de dados; os testes das rotas trocam estes serviços
 por dados fictícios."""
 
-from src.domain import cobrancas_lista
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
+
+from src.domain import cobrancas_lista, contatos_cobranca
 from src.domain.cancelamento_cobranca import pode_cancelar
 from src.domain.painel_cobrancas import resumo_atraso
 from src.domain.valores import hoje_br
@@ -30,6 +33,36 @@ def _linhas(hoje):
     return linhas
 
 
+def _data_iso(valor) -> date:
+    return valor if isinstance(valor, date) else date.fromisoformat(str(valor)[:10])
+
+
+def _instante_local(valor) -> datetime:
+    """Instante do banco (com fuso) no horário de São Paulo, sem fuso, para comparar com a data do pagamento."""
+    instante = datetime.fromisoformat(str(valor).replace("Z", "+00:00"))
+    return instante.astimezone(ZoneInfo("America/Sao_Paulo")).replace(tzinfo=None)
+
+
+def _promessas(linhas, hoje):
+    """Estado da promessa mais recente de cada contrato, com os pagamentos desse contrato (regra em src/domain)."""
+    contatos = [
+        {
+            "contrato_id": c["contrato_id"], "resultado": c["resultado"],
+            "promessa_para": _data_iso(c["promessa_para"]), "registrado_em": _instante_local(c["criado_em"]),
+        }
+        for c in cobrancas.listar_promessas()
+    ]
+    if not contatos:
+        return {}
+    contratos = {c["contrato_id"] for c in contatos}
+    historicos = cobrancas.historicos_pagamentos([l["id"] for l in linhas if l["contrato_id"] in contratos])
+    pagamentos = [
+        {"contrato_id": l["contrato_id"], "data_pagamento": _data_iso(p["data_pagamento"])}
+        for l in linhas if l["id"] in historicos for p in historicos[l["id"]]
+    ]
+    return contatos_cobranca.promessas_em_aberto(contatos, pagamentos, hoje)
+
+
 def _com_pagamento(pagas):
     """Data e forma do último pagamento de cada cobrança paga."""
     historicos = cobrancas.historicos_pagamentos([c["id"] for c in pagas])
@@ -47,6 +80,9 @@ def carregar(aba, pagina, busca="", dias=cobrancas_lista.JANELA_PADRAO):
     Em Próximas cobranças, `dias` (7, 14 ou 30) é a janela; a aba não tem paginação e vem agrupada por dia."""
     hoje = hoje_br()
     linhas = _linhas(hoje)
+    promessas = _promessas(linhas, hoje)
+    for linha in linhas:
+        linha["promessa"] = promessas.get(linha["contrato_id"])
     total_atraso, clientes_atrasados = resumo_atraso(linhas)
     filtradas = cobrancas_lista.filtrar_por_busca(linhas, busca)
     por_aba = cobrancas_lista.classificar(filtradas, hoje)
