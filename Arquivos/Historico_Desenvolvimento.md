@@ -11,6 +11,11 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 09/12/2026: filtros de Pix Cora e Mensagens acima da linha
+
+- Branch `fix/filtros-acima-da-linha`. Nas telas sem busca, o filtro segmentado voltou para o cabeçalho, ao lado do título, acima da linha divisória. Em Mensagens, o resumo do envio fica logo abaixo do cabeçalho.
+- pytest completo (`-n auto`): 3054 passed.
+
 ### 09/12/2026: filtros segmentados nas listas
 
 - Branch `feat/filtros-segmentados`, a partir da `main`, no modelo do cell-pag: opções lado a lado com a contagem, na mesma linha da busca.
