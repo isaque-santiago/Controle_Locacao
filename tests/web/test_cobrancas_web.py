@@ -9,7 +9,7 @@ def test_abre_em_hoje_com_resumo_de_atraso_e_contagem_nas_abas(cliente, base_cob
     entrar(cliente)
     html = cliente.get("/cobrancas").text
     assert "R$ 580,00 em atraso · 2 clientes" in html
-    for rotulo in ("Hoje · 1", "Atrasadas · 2", "Próximos 7 dias · 2", "Pagas · 2"):
+    for rotulo in ("Hoje · 1", "Atrasadas · 2", "Próximas cobranças · 2", "Pagas · 2"):
         assert rotulo in html
     assert "Ana &lt;b&gt;Souza&lt;/b&gt;" in html and "BRA-2E19" in html and "07/10/2026" in html and "R$ 204,00" in html
     assert "Bruno Lima" not in html  # só a cobrança de hoje é da Ana
@@ -161,3 +161,13 @@ def test_cliente_sem_numero_valido_nao_mostra_botoes_de_contato(cliente, base_co
     entrar(cliente)
     html = cliente.get("/cobrancas?aba=hoje").text
     assert "tel:+" not in html and "wa.me/" not in html
+
+
+def test_proximas_cobranças_agrupam_por_dia_e_a_janela_muda_o_conteudo(cliente, base_cobrancas):
+    entrar(cliente)
+    padrao = cliente.get("/cobrancas?aba=proximos").text
+    assert 'id="dia-2026-10-10"' in padrao and 'id="dia-2026-10-14"' in padrao and "30/10/2026" not in padrao
+    assert "Próximos 7 dias" in padrao and 'aria-label="Janela de dias"' in padrao
+    trinta = cliente.get("/cobrancas?aba=proximos&dias=30").text
+    assert 'id="dia-2026-10-30"' in trinta and "30/10/2026" in trinta
+    assert cliente.get("/cobrancas?aba=proximos&dias=9").text == padrao  # janela inválida volta para 7

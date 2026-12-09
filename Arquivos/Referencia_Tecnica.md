@@ -98,6 +98,7 @@ Validados na migração do frontend; reutilize nas telas novas.
   - **Filtros instantâneos**: Veículos, Clientes e Contratos já trocavam só `#resultado` (debounce de 300 ms, `hx-push-url`); **Cobranças** ganhou a busca por cliente ou
     placa, que troca só o painel da aba, mantém `aba` e `q` na URL e filtra as contagens das abas (o resumo de atraso do cabeçalho segue sobre tudo).
   - **Resumo e contato nas abas Hoje e Atrasadas**: Atrasadas mostra três cartões (cobranças em atraso, valor original com encargos, total a receber); Hoje mostra a quantidade e o total previsto. Cada cobrança de Hoje e Atrasadas tem os botões **Ligar** (`tel:`) e **WhatsApp** (`wa.me`) com o número do cliente normalizado (`src/domain/cobrancas_lista.py`, `links_de_contato`); sem número válido, os botões não aparecem. Os dias de atraso aparecem como selo.
+  - **Próximas cobranças** (antiga aba Próximos 7 dias): seletor de janela de **7, 14 ou 30 dias** (`?dias=`; valor inválido volta para 7). As cobranças em aberto que vencem dentro da janela aparecem agrupadas por data de vencimento, cada dia com cabeçalho e total, e uma faixa de dias no topo leva a cada grupo (âncora na própria página, sem JavaScript). A aba não tem paginação: a janela já limita a lista. Regra em `src/domain/cobrancas_lista.py` (`proximas_na_janela`, `agrupar_por_dia`).
   - **Gaveta de pré-visualização**: o botão do olho em cada linha de Veículos, Clientes e Contratos (`GET /motos|clientes|contratos/{id}/previa`, rotas em
     `src/web/rotas/previa.py`; o botão usa `hx-push-url="false"` porque o `#resultado` fica dentro do `<form hx-push-url="true">` e o HTMX herda o atributo; aberta direto, sem `HX-Request`, a rota redireciona para a ficha) carrega os dados principais num diálogo que desliza da direita (`#dlg-gaveta`), com link para a ficha. O foco vai ao título e volta ao botão ao fechar.
   - **Abas e ordenação**: continuam trocando só o painel; o traço da aba aberta entra suave. Tudo com `prefers-reduced-motion`.
@@ -198,7 +199,7 @@ cliente, da moto e do contrato (valor e caução por extenso, datas, km inicial)
 
 ## Cancelamento de cobrança
 
-**Cancelar cobrança (12/11/2026).** Em Cobranças, o botão **Cancelar** (abas Hoje, Atrasadas e Próximos 7 dias) abre um diálogo
+**Cancelar cobrança (12/11/2026).** Em Cobranças, o botão **Cancelar** (abas Hoje, Atrasadas e Próximas cobranças) abre um diálogo
 que pede o **motivo** (3 a 200 caracteres) e, sem JavaScript, o mesmo formulário abre como página (`rotas/cobrancas_cancelamento.py`).
 Regra confirmada com o dono: só cobrança em aberto **e sem nenhum pagamento registrado** pode ser cancelada (`src/domain/cancelamento_cobranca.py`);
 com pagamento, parcial que seja, o botão some e o estorno continua sendo feito no banco. Cancelada, a cobrança sai da dívida, das listas e dos avisos de WhatsApp

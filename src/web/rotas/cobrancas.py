@@ -1,4 +1,4 @@
-"""Cobranças: abas Hoje, Atrasadas, Próximos 7 dias e Pagas, com paginação."""
+"""Cobranças: abas Hoje, Atrasadas, Próximas cobranças (janela de 7, 14 ou 30 dias) e Pagas, com paginação."""
 
 from urllib.parse import urlencode
 
@@ -35,13 +35,14 @@ def _busca(q):
     return " ".join((q or "").split())[:_TAMANHO_MAXIMO_BUSCA]
 
 
-def _contexto(aba, pagina, busca=""):
-    dados = dados_cobrancas.carregar(aba, pagina, busca)
+def _contexto(aba, pagina, busca="", dias=cobrancas_lista.JANELA_PADRAO):
+    dados = dados_cobrancas.carregar(aba, pagina, busca, dias)
     p = dados["pagina"]
     pagina_url = lambda n: "/cobrancas?" + _consulta(busca, aba=aba, pagina=n)
     parcial_url = lambda n: f"/cobrancas/abas/{aba}?" + _consulta(busca, pagina=n)
     return {
         "titulo": "Cobranças", "aba": aba, "d": dados, "formas_rotulo": cobrancas_lista.FORMAS_ROTULO, "busca": busca,
+        "janelas": cobrancas_lista.JANELAS_PROXIMAS, "janela": dados["janela"],
         "vazio": cobrancas_lista.VAZIO[aba],
         "abas_da_lista": [
             (chave, f"{rotulo} · {dados['contagem'][chave]}", f"/cobrancas/abas/{chave}" + (f"?{_consulta(busca)}" if busca else ""), "/cobrancas?" + _consulta(busca, aba=chave))
@@ -55,9 +56,9 @@ def _contexto(aba, pagina, busca=""):
 
 
 @router.get("/cobrancas")
-def lista(request: Request, aba: str | None = None, pagina: str | None = None, q: str | None = None, _: Sessao = Depends(exigir_dono)):
+def lista(request: Request, aba: str | None = None, pagina: str | None = None, q: str | None = None, dias: str | None = None, _: Sessao = Depends(exigir_dono)):
     """Página inteira; a busca instantânea (HTMX) pede o mesmo endereço e recebe só o painel da aba."""
-    contexto = _contexto(cobrancas_lista.aba_valida(aba), _inteiro(pagina, 1), _busca(q))
+    contexto = _contexto(cobrancas_lista.aba_valida(aba), _inteiro(pagina, 1), _busca(q), cobrancas_lista.janela_valida(dias))
     so_o_painel = (
         request.headers.get("HX-Request") == "true"
         and request.headers.get("HX-Target") == "painel-aba"
@@ -67,7 +68,7 @@ def lista(request: Request, aba: str | None = None, pagina: str | None = None, q
 
 
 @router.get("/cobrancas/abas/{aba}")
-def painel_da_aba(request: Request, aba: str, pagina: str | None = None, q: str | None = None, _: Sessao = Depends(exigir_dono)):
+def painel_da_aba(request: Request, aba: str, pagina: str | None = None, q: str | None = None, dias: str | None = None, _: Sessao = Depends(exigir_dono)):
     if aba not in dict(cobrancas_lista.ABAS):
         raise HTTPException(status_code=404)
-    return renderizar(request, "cobrancas/_resposta_aba.html", _contexto(aba, _inteiro(pagina, 1), _busca(q)))
+    return renderizar(request, "cobrancas/_resposta_aba.html", _contexto(aba, _inteiro(pagina, 1), _busca(q), cobrancas_lista.janela_valida(dias)))

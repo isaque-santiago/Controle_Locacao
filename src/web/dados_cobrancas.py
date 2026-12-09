@@ -40,19 +40,34 @@ def _com_pagamento(pagas):
     return pagas
 
 
-def carregar(aba, pagina, busca=""):
+def carregar(aba, pagina, busca="", dias=cobrancas_lista.JANELA_PADRAO):
     """Contagem de cada aba, resumo de atraso e a página pedida da aba `aba`.
 
-    `busca` (cliente ou placa) filtra as abas e as contagens; o resumo de atraso do cabeçalho segue sobre tudo."""
+    `busca` (cliente ou placa) filtra as abas e as contagens; o resumo de atraso do cabeçalho segue sobre tudo.
+    Em Próximas cobranças, `dias` (7, 14 ou 30) é a janela; a aba não tem paginação e vem agrupada por dia."""
     hoje = hoje_br()
     linhas = _linhas(hoje)
     total_atraso, clientes_atrasados = resumo_atraso(linhas)
-    por_aba = cobrancas_lista.classificar(cobrancas_lista.filtrar_por_busca(linhas, busca), hoje)
-    selecionadas = _com_pagamento(por_aba[aba]) if aba == "pagas" else por_aba[aba]
-    itens, recorte = cobrancas_lista.montar_pagina(cobrancas_lista.ordenar(aba, selecionadas), pagina)
+    filtradas = cobrancas_lista.filtrar_por_busca(linhas, busca)
+    por_aba = cobrancas_lista.classificar(filtradas, hoje)
+    proximas = cobrancas_lista.proximas_na_janela(filtradas, hoje, dias)
+    contagem = {chave: len(lista) for chave, lista in por_aba.items()}
+    contagem["proximos"] = len(proximas)
+    if aba == "proximos":
+        selecionadas = proximas
+    elif aba == "pagas":
+        selecionadas = _com_pagamento(por_aba[aba])
+    else:
+        selecionadas = por_aba[aba]
+    if aba == "proximos":
+        itens, recorte = cobrancas_lista.montar_pagina(cobrancas_lista.ordenar(aba, selecionadas), 1, max(len(selecionadas), 1))
+    else:
+        itens, recorte = cobrancas_lista.montar_pagina(cobrancas_lista.ordenar(aba, selecionadas), pagina)
     return {
-        "itens": itens, "pagina": recorte, "contagem": {chave: len(lista) for chave, lista in por_aba.items()},
-        "resumo": cobrancas_lista.resumo_da_aba(aba, por_aba[aba]),
+        "itens": itens, "pagina": recorte, "contagem": contagem,
+        "resumo": cobrancas_lista.resumo_da_aba(aba, selecionadas),
+        "grupos": cobrancas_lista.agrupar_por_dia(itens) if aba == "proximos" else None,
+        "janela": dias,
         "total_atraso": total_atraso, "clientes_atrasados": clientes_atrasados,
     }
 

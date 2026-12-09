@@ -13,7 +13,7 @@
 </dl>
 {% else %}
 <dl class="grade kpis">
-{{ kpi("Para cobrar hoje", d.resumo.quantidade) }}
+{{ kpi("Para cobrar hoje" if aba == "hoje" else "Cobranças na janela", d.resumo.quantidade) }}
 {{ kpi("Total previsto", d.resumo.total|moeda) }}
 </dl>
 {% endif %}
@@ -43,8 +43,30 @@
 <td class="num mono rc-cab" data-rotulo="Valor">{{ c.valor|moeda }}</td>
 </tr>{% endfor %}
 {% endcall %}
+{% elif aba == "proximos" %}
+<nav class="flex flex-wrap gap-2 mb-2" aria-label="Janela de dias">
+{% for n in janelas %}{{ botao("Próximos " ~ n ~ " dias", href="/cobrancas?aba=proximos&dias=" ~ n, variante="primario" if n == janela else "discreto") }}{% endfor %}
+</nav>
+{% if d.grupos %}
+<nav class="flex flex-wrap gap-2 mb-2" aria-label="Dias com cobrança">
+{% for g in d.grupos %}{{ botao((g.data|data_br) ~ " · " ~ (g.total|moeda), href="#" ~ g.id, variante="discreto") }}{% endfor %}
+</nav>
+{% for g in d.grupos %}
+<section id="{{ g.id }}" aria-labelledby="{{ g.id }}-titulo">
+<h3 id="{{ g.id }}-titulo" class="mt-4 mb-2 font-semibold">{{ g.dia_da_semana|capitalize }}, {{ g.data|data_br }} · {{ g.itens|length }} cobrança(s) · {{ g.total|moeda }}</h3>
+{% call tabela([("Cliente", ""), ("Veículo", ""), ("Valor", "num"), ("Ações", "col-acoes")], "Cobranças de " ~ (g.data|data_br), recolhivel=True) %}
+{% for c in g.itens %}<tr data-recolhivel>
+{% call rc_titulo("modelo", href=("/clientes/" ~ c.cliente_id) if c.cliente else None, estica=False) %}{{ c.cliente or "—" }}{% if c.numero == 1 %}<span class="sub">1ª parcela</span>{% endif %}{% endcall %}
+<td data-rotulo="Veículo">{% if c.placa %}{% call link_nome("/motos/" ~ c.moto_id) %}{{ placa(c.placa|placa_br) }}{% endcall %}{% else %}—{% endif %}</td>
+<td class="num mono rc-cab" data-rotulo="Valor">{{ c.saldo|moeda }}</td>
+<td class="c-acao"><div class="flex flex-wrap gap-2">{{ cancelar(c) }}</div></td>
+</tr>{% endfor %}
+{% endcall %}
+</section>
+{% endfor %}
+{% endif %}
 {% else %}
-{% call tabela([("Cliente", ""), ("Veículo", ""), ("Vencimento", ""), ("Valor", "num"), ("Ações", "col-acoes")], "Cobranças de hoje" if aba == "hoje" else "Cobranças dos próximos 7 dias", recolhivel=True) %}
+{% call tabela([("Cliente", ""), ("Veículo", ""), ("Vencimento", ""), ("Valor", "num"), ("Ações", "col-acoes")], "Cobranças de hoje", recolhivel=True) %}
 {% for c in d.itens %}<tr data-recolhivel>
 {% call rc_titulo("modelo", href=("/clientes/" ~ c.cliente_id) if c.cliente else None, estica=False) %}{{ c.cliente or "—" }}{% if aba == "proximos" and c.numero == 1 %}<span class="sub">1ª parcela</span>{% endif %}{% if aba == "hoje" %}{{ contato(c) }}{% endif %}{% endcall %}
 <td data-rotulo="Veículo">{% if c.placa %}{% call link_nome("/motos/" ~ c.moto_id) %}{{ placa(c.placa|placa_br) }}{% endcall %}{% else %}—{% endif %}</td>
