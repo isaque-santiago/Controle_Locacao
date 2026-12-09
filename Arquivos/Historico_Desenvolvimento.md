@@ -19,6 +19,7 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 - Regra nova `iniciais` em `src/domain/cobrancas_lista.py`, com teste.
 - pytest completo (`-n auto`): 3050 passed.
 - Conferido no preview com o banco de dev (filtro por dia e "Todos" funcionam, sem erros no console). Conferência no desktop ainda pendente.
+- Ajuste seguinte: a faixa de dias passou a ser igual à do cell-pag (botões retangulares, dia escolhido em destaque, setas ao lado dele e centralização).
 
 ### 09/12/2026: redesenho de Cobranças, Fase 4 (acordo: perdão de encargos ou nova data)
 
