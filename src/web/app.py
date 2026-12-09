@@ -30,6 +30,7 @@ from src.web.rotas import previa as rotas_previa
 from src.web.rotas import clientes as rotas_clientes
 from src.web.rotas import cobrancas as rotas_cobrancas
 from src.web.rotas import cobrancas_cancelamento as rotas_cobrancas_cancelamento
+from src.web.rotas import cobrancas_acordo as rotas_cobrancas_acordo
 from src.web.rotas import cobrancas_contato as rotas_cobrancas_contato
 from src.web.rotas import cobrancas_mensagem as rotas_cobrancas_mensagem
 from src.web.rotas import cobrancas_pagamento as rotas_cobrancas_pagamento
@@ -141,6 +142,7 @@ def criar_app(
     # O assistente antes da ficha: /contratos/novo não pode cair em /contratos/{contrato_id}
     app.include_router(rotas_cobrancas_cancelamento.router)
     app.include_router(rotas_cobrancas_contato.router)
+    app.include_router(rotas_cobrancas_acordo.router)
     app.include_router(rotas_cobrancas_mensagem.router)
     app.include_router(rotas_cobrancas_pagamento.router)
     app.include_router(rotas_cobrancas.router)

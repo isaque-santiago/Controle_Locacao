@@ -61,6 +61,34 @@ def registrar_contato_via_rpc(cobranca_id: str, dados: dict) -> dict:
     return resposta.data
 
 
+@invalida_cache
+def negociar_via_rpc(cobranca_id: str, dados: dict) -> dict:
+    """Registra o acordo na RPC (perdão de encargos ou nova data), que valida e grava numa transação só."""
+    resposta = (
+        get_client()
+        .rpc("rpc_negociar_cobranca", {
+            "p_cobranca": cobranca_id,
+            "p_tipo": dados["tipo"],
+            "p_encargos_perdoados": str(dados["encargos_perdoados"]) if dados.get("encargos_perdoados") is not None else None,
+            "p_nova_data": dados["nova_data"].isoformat() if dados.get("nova_data") else None,
+            "p_nota": dados["nota"],
+        })
+        .execute()
+    )
+    return resposta.data
+
+
+@invalida_cache
+def desfazer_acordo_via_rpc(acordo_id: str) -> dict:
+    resposta = get_client().rpc("rpc_desfazer_acordo_cobranca", {"p_acordo": acordo_id}).execute()
+    return resposta.data
+
+
+def listar_acordos() -> list[dict]:
+    """Todos os acordos (o dono vê todos pela RLS); a regra de qual está ativo fica no domínio."""
+    return todos("acordos_cobranca", ordem="criado_em", usar_cache=False)
+
+
 def listar_promessas() -> list[dict]:
     """Contatos com promessa de pagamento (todos os contratos); a regra de qual vale fica no domínio."""
     return todos("contatos_cobranca", ordem="criado_em", filtros={"resultado": "promessa"}, usar_cache=False)

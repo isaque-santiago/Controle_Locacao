@@ -1,0 +1,7 @@
+{% from "componentes/macros.html" import area_texto, placa, campo, campo_lista %}
+{# Campos do acordo (diálogo e página). Contexto: c, tipos, tipo, encargos_perdoados, nova_data, nota, encargos_hoje, erros, maximo. #}
+<div class="largo flex flex-wrap items-center gap-3">{{ placa(c.placa|placa_br) if c.placa }}<span><b>{{ c.cliente }}</b> · {{ c.tipo|tipo_cobranca }} · vencimento <span class="mono">{{ c.vencimento|data_br }}</span> · <span class="mono">{{ c.valor|moeda }}</span></span></div>
+{{ campo_lista("f-tipo-acordo", "O que combinar", tipos, nome="tipo", selecionado=tipo, erro=erros.tipo) }}
+{{ campo("f-encargos-perdoados", "Encargos a perdoar (R$)", nome="encargos_perdoados", valor=encargos_perdoados, mono=True, inputmode="decimal", erro=erros.encargos_perdoados, ajuda="Vale quando o acordo é perdão. Até " ~ (encargos_hoje|moeda) ~ ", que são os encargos de hoje.") }}
+{{ campo("f-nova-data", "Nova data de vencimento", nome="nova_data", valor=nova_data, tipo="date", erro=erros.nova_data, ajuda="Vale quando o acordo é nova data. Os encargos recomeçam a contar dela.") }}
+{{ area_texto("f-nota-acordo", "Anotação", nome="nota", valor=nota, erro=erros.nota, largo=True, linhas=2, maximo=maximo) }}

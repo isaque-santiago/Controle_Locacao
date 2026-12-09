@@ -4,9 +4,10 @@ Fronteira de leitura entre a rota e a camada de dados; os testes das rotas troca
 por dados fictícios."""
 
 from datetime import date, datetime
+from decimal import Decimal
 from zoneinfo import ZoneInfo
 
-from src.domain import cobrancas_lista, contatos_cobranca
+from src.domain import acordo_cobranca, cobrancas_lista, contatos_cobranca
 from src.domain.cancelamento_cobranca import pode_cancelar
 from src.domain.painel_cobrancas import resumo_atraso
 from src.domain.valores import hoje_br
@@ -63,6 +64,25 @@ def _promessas(linhas, hoje):
     return contatos_cobranca.promessas_em_aberto(contatos, pagamentos, hoje)
 
 
+def _acordos_ativos(linhas):
+    """Acordo ativo mais recente de cada cobrança, com a flag de poder desfazer (regra em src/domain)."""
+    ativos = {}
+    for acordo in sorted(cobrancas.listar_acordos(), key=lambda a: str(a["criado_em"])):
+        if acordo.get("desfeito_em") is None:
+            ativos[acordo["cobranca_id"]] = acordo  # o último gravado vence
+    resultado = {}
+    for linha in linhas:
+        acordo = ativos.get(linha["id"])
+        if acordo is not None:
+            tem_pagamento = Decimal(str(linha.get("valor_pago") or 0)) > 0
+            resultado[linha["id"]] = {**acordo, "pode_desfazer": acordo_cobranca.pode_desfazer(acordo, tem_pagamento, False)}
+    return resultado
+
+
+def obter_acordo(acordo_id):
+    return next((a for a in cobrancas.listar_acordos() if a["id"] == acordo_id), None)
+
+
 def _com_pagamento(pagas):
     """Data e forma do último pagamento de cada cobrança paga."""
     historicos = cobrancas.historicos_pagamentos([c["id"] for c in pagas])
@@ -81,8 +101,10 @@ def carregar(aba, pagina, busca="", dias=cobrancas_lista.JANELA_PADRAO):
     hoje = hoje_br()
     linhas = _linhas(hoje)
     promessas = _promessas(linhas, hoje)
+    acordos = _acordos_ativos(linhas)
     for linha in linhas:
         linha["promessa"] = promessas.get(linha["contrato_id"])
+        linha["acordo"] = acordos.get(linha["id"])
     total_atraso, clientes_atrasados = resumo_atraso(linhas)
     filtradas = cobrancas_lista.filtrar_por_busca(linhas, busca)
     por_aba = cobrancas_lista.classificar(filtradas, hoje)
