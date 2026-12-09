@@ -1,8 +1,7 @@
-{% from "componentes/macros.html" import filtro_colapsavel, placa, selo, tabela, paginacao, estado_vazio, botao, rc_titulo, aviso_filtro %}
+{% from "componentes/macros.html" import filtro_colapsavel, placa, selo, tabela, paginacao, estado_vazio, botao, rc_titulo %}
 <input type="hidden" name="situacao" value="{{ situacao }}">
 {% if not na_pagina %}{{ filtro_colapsavel("Situação", "Filtrar por situação", chips, situacao, oob=True) }}{% endif %}
 <p class="so-leitor" role="status" aria-live="polite">{{ d.pagina.resumo() }}</p>
-{% if filtrando and d.itens %}{{ aviso_filtro(d.pagina.total, d.total_cadastrados, "documentos", url_limpar) }}{% endif %}
 {% if d.itens %}
 {% call tabela([("Veículo", ""), ("Tipo", ""), ("Referência", ""), ("Vencimento", ""), ("Valor", "num"), ("Situação", ""), ("Ações", "col-acoes")], "Documentos da frota", recolhivel=True) %}
 {% for item in d.itens %}{% set doc = item.documento %}{% set tipo = tipos.get(doc.tipo, doc.tipo) %}<tr data-recolhivel>
@@ -16,5 +15,5 @@
 {% endcall %}
 {{ paginacao(d.pagina.inicio + 1, d.pagina.fim, d.pagina.total, url_anterior, url_proxima, alvo="#resultado") }}
 {% if d.pagina.total > opcoes_por_pagina[0] %}<div class="campo por-pagina"><label for="por_pagina">Documentos por página</label><select class="entrada" id="por_pagina" name="por_pagina" hx-get="/documentos" hx-include="#filtros" hx-target="#resultado" hx-push-url="true" hx-trigger="change">{% for n in opcoes_por_pagina %}<option value="{{ n }}"{% if n == por_pagina %} selected{% endif %}>{{ n }}</option>{% endfor %}</select></div>{% endif %}
-{% elif filtrando %}{% call estado_vazio("Nenhum documento encontrado", "Nenhum documento atende à busca ou ao filtro escolhido.", icone_nome="busca") %}{{ botao("Limpar filtros", href=url_limpar, extra='hx-get="' ~ url_limpar ~ '" hx-target="#resultado" hx-push-url="true"') }}{% endcall %}
+{% elif filtrando %}{% call estado_vazio("Nenhum documento encontrado", "Nenhum documento atende à busca ou ao filtro escolhido.", icone_nome="busca") %}{% endcall %}
 {% else %}{% call estado_vazio("Nenhum documento cadastrado", "IPVA, licenciamento, seguro e demais documentos da frota aparecem aqui.", icone_nome="documento") %}{{ botao("Novo documento", href="/documentos/novo", variante="primario") }}{% endcall %}{% endif %}
