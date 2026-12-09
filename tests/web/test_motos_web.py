@@ -57,11 +57,11 @@ def test_busca_por_placa_com_hifen_e_por_locatario(cliente):
     assert "Honda CG 101" in html and "Factor" not in html
 
 
-def test_busca_sem_resultado_oferece_limpar_filtros(cliente):
+def test_busca_sem_resultado_mostra_o_estado_vazio(cliente):
     entrar(cliente)
     html = cliente.get("/motos?q=nao-existe").text
     assert "Nenhum veículo encontrado" in html
-    assert 'href="/motos"' in html and "Limpar filtros" in html
+    assert "Limpar filtros" not in html and "aviso-filtro" not in html
 
 
 def test_sem_motos_cadastradas_mostra_estado_vazio(cliente, base_motos):
