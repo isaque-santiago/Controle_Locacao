@@ -47,7 +47,6 @@
 {% endcall %}
 {% elif aba == "proximos" %}
 {% set meses = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"] %}
-{{ filtro_colapsavel("Período", "Escolher o período das próximas cobranças", janelas_filtro, janela) }}
 <dl class="grade kpis kpis-3">
 {{ kpi("Cobranças previstas", d.resumo.quantidade) }}
 {{ kpi("Valor total", d.resumo.total|moeda) }}
