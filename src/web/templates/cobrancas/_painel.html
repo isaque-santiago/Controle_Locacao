@@ -4,10 +4,9 @@
 {% macro cancelar(c) %}{% if c.pode_cancelar %}{{ botao("Cancelar", variante="discreto", href="/cobrancas/" ~ c.id ~ "/cancelar", aria="Cancelar a cobrança de " ~ (c.cliente or "cliente"), extra='hx-get="/cobrancas/' ~ c.id ~ '/cancelar" hx-target="#dlg-form-conteudo" hx-swap="innerHTML"') }}{% endif %}{% endmacro %}
 {% macro cartao_cobrar(c) %}<li class="cobrar-cartao">
 <div class="cobrar-topo">
-<span class="linha-cliente"><span class="avatar" aria-hidden="true">{{ c.iniciais }}</span><span class="cobrar-cabeca"><a class="cobrar-nome" href="/clientes/{{ c.cliente_id }}">{{ c.cliente or "—" }}</a><span class="cobrar-sub">{% if c.placa %}{% call link_nome("/motos/" ~ c.moto_id) %}{{ placa(c.placa|placa_br) }}{% endcall %}{% else %}—{% endif %}<span>vence <span class="mono">{{ c.vencimento|data_br }}</span></span>{% if c.numero == 1 %}<span class="sub">1ª parcela</span>{% endif %}</span></span></span>
+<span class="linha-cliente"><span class="avatar" aria-hidden="true">{{ c.iniciais }}</span><span class="cobrar-cabeca"><span class="cobrar-nome-linha"><a class="cobrar-nome" href="/clientes/{{ c.cliente_id }}">{{ c.cliente or "—" }}</a><span class="cobrar-selos">{{ selo("Vence hoje", "aviso") }}{{ promessa_selo(c) }}{{ acordo_selo(c) }}</span></span><span class="cobrar-sub">{% if c.placa %}{% call link_nome("/motos/" ~ c.moto_id) %}{{ placa(c.placa|placa_br) }}{% endcall %}{% else %}—{% endif %}<span>vence <span class="mono">{{ c.vencimento|data_br }}</span></span>{% if c.numero == 1 %}<span class="sub">1ª parcela</span>{% endif %}</span></span></span>
 <span class="cobrar-valor"><b>{{ c.saldo|moeda }}</b><small>1 parcela</small></span>
 </div>
-<div class="cobrar-selos">{{ selo("Vence hoje", "aviso") }}{{ promessa_selo(c) }}{{ acordo_selo(c) }}</div>
 <div class="cobrar-acoes">
 <div class="cobrar-grupo">{{ botao("Registrar pagamento", href="/cobrancas/" ~ c.id ~ "/pagar", variante="primario", aria="Registrar pagamento de " ~ (c.cliente or "cliente"), extra='hx-get="/cobrancas/' ~ c.id ~ '/pagar" hx-target="#dlg-form-conteudo" hx-swap="innerHTML"') }}</div>
 <div class="cobrar-grupo">{{ contato(c) }}</div>

@@ -1632,8 +1632,8 @@ dialog.gaveta::backdrop {background: var(--veu);}
 .cobrar-valor {display: grid; justify-items: end; text-align: right; flex: none;}
 .cobrar-valor b {font: 650 18px var(--fonte-num);}
 .cobrar-valor small {color: var(--texto-2); font-size: 12px;}
-.cobrar-selos {display: flex; flex-wrap: wrap; gap: var(--e2);}
-.cobrar-selos .selo {display: inline-flex; align-items: center;}
+.cobrar-selos {display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2);}
+.cobrar-nome-linha {display: flex; flex-wrap: wrap; align-items: center; gap: var(--e1) var(--e3); min-width: 0;}
 .cobrar-acoes {display: flex; flex-wrap: wrap; align-items: center; gap: var(--e3) var(--e4); padding-top: var(--e3); border-top: 1px solid var(--linha);}
 .cobrar-grupo {display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2);}
 .cobrar-grupo-perigo {margin-left: auto;}
