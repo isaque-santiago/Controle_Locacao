@@ -1519,7 +1519,7 @@ aluga motos (cobranças avulsas por contrato, Pix estático + verificação pelo
    pendente, quebrada) nas abas Hoje/Atrasadas. *Aceite:* só a promessa mais recente de cada contrato conta; promessa marcada como
    cumprida quando entra um pagamento do contrato depois do registro; pytest cobrindo os três estados.
 
-4. **Acordo (negociar):** migration, RPC, regras em `src/domain`, tela de negociação (perdoar encargos ou nova data) e exibição do
+4. **Acordo (negociar):** (código entregue em 09/12/2026, branch `feat/cobrancas-acordo`, aguardando migration no dev e conferência visual): migration, RPC, regras em `src/domain`, tela de negociação (perdoar encargos ou nova data) e exibição do
    acordo ativo na linha da cobrança (com desfazer). *Aceite:* perdão parcial reduz exatamente o valor perdoado dos encargos
    calculados; nova data reseta o abono e preserva a data original; desfazer só funciona sem pagamento e sem acordo mais novo por
    cima; pytest cobrindo as regras puras e a RPC.

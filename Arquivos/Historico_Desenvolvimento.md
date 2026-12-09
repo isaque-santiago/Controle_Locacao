@@ -11,6 +11,16 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 09/12/2026: redesenho de Cobranças, Fase 4 (acordo: perdão de encargos ou nova data)
+
+- Branch `feat/cobrancas-acordo`, a partir da `main`. Entrega a etapa 4 (acordo) da seção 26 do `Projeto_Locação.md`.
+- Migration `20261210120000_acordo_cobranca.sql`: `cobrancas` ganha `encargos_perdoados` e `vencimento_original`; a tabela `acordos_cobranca` registra cada negociação com o estado anterior, para desfazer; as RPCs `rpc_negociar_cobranca` e `rpc_desfazer_acordo_cobranca` fazem a gravação; a view `vw_cobrancas` expõe as duas colunas novas.
+- Regras em `src/domain/acordo_cobranca.py` (perdão abatido do encargo, sem passar do encargo de hoje; nova data depois da atual; desfazer só sem pagamento e sem acordo mais novo), com testes em `tests/test_acordo_cobranca.py`. O cálculo de encargos passa a abater o perdão, então tela, pagamento e mensagens veem o valor combinado.
+- Telas: botão Negociar e Desfazer acordo nas abas Hoje e Atrasadas; selo do acordo ativo. Testes em `tests/web/test_cobrancas_acordo_web.py`.
+- pytest completo (`-n auto`): 3049 passed.
+- **Pendente antes de testar no preview e antes do merge:** aplicar a migration `20261210120000_acordo_cobranca.sql` no banco de dev e, depois, no de produção.
+- Limite conhecido: o teto do perdão é conferido pelo app (com o encargo de hoje), não pelo banco, porque o encargo é calculado no app (`src/domain/encargos.py`).
+
 ### 09/12/2026: redesenho de Cobranças, Fase 3 (contato de cobrança e promessas de pagamento)
 
 - Branch `feat/cobrancas-contatos-promessas`, a partir da `main`. Entrega a etapa 3 (contato e promessas) da seção 26 do `Projeto_Locação.md`; a ordem confirmada com o dono ficou: 3 = contato e promessas, 4 = acordo (a seção 26 foi ajustada para isso).
