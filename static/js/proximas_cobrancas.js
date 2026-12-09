@@ -1,65 +1,88 @@
 /* Próximas cobranças: a faixa de dias (no desenho do cell-pag) filtra a lista pelo dia escolhido.
-   "Todos" mostra tudo; ao escolher um dia, as setas aparecem ao lado dele para ir ao dia anterior ou seguinte,
-   e a faixa centraliza o dia escolhido. Melhoria progressiva: sem JavaScript, cada dia é uma âncora para a seção dele. */
+   "Todos" mostra tudo; ao escolher um dia, as setas aparecem ao lado dele e a faixa o centraliza.
+   Os cliques são tratados na página inteira (delegação), e a faixa é lida a cada clique: assim
+   continua funcionando depois que o HTMX troca o painel (aba, janela de dias ou paginação).
+   Sem JavaScript, cada dia é uma âncora para a seção dele. */
 (function () {
   'use strict';
 
-  var raiz = document.querySelector('[data-faixa-dias]');
-  if (!raiz) return;
-  var faixa = raiz;
-  var botoes = Array.prototype.slice.call(faixa.querySelectorAll('[data-dia]'));
-  var grupos = document.querySelectorAll('[data-dia-grupo]');
   var reduz = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var setas = [];
 
-  function seta(direcao) {
+  function faixa() { return document.querySelector('[data-faixa-dias]'); }
+
+  function botoes(raiz) {
+    return Array.prototype.slice.call(raiz.querySelectorAll(':scope > [data-dia]'));
+  }
+
+  function escolhido(raiz) {
+    return raiz.querySelector(':scope > [data-dia][aria-pressed="true"]');
+  }
+
+  function criarSeta(direcao) {
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'faixa-seta';
+    b.setAttribute('data-direcao', String(direcao));
     b.setAttribute('aria-label', direcao < 0 ? 'Dia anterior' : 'Próximo dia');
     b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
       (direcao < 0 ? 'm15 5-7 7 7 7' : 'm9 5 7 7-7 7') + '"/></svg>';
-    b.addEventListener('click', function () {
-      var i = botoes.indexOf(faixa.querySelector('[data-dia][aria-pressed="true"]'));
-      var alvo = botoes[i + direcao];
-      if (alvo) selecionar(alvo);
-    });
     return b;
   }
 
-  function posicionarSetas(escolhido) {
-    setas.forEach(function (s) { s.remove(); });
-    setas = [];
-    var i = botoes.indexOf(escolhido);
-    if (i > 0) { var esq = seta(-1); faixa.insertBefore(esq, escolhido); setas.push(esq); }
-    if (i < botoes.length - 1) { var dir = seta(1); faixa.insertBefore(dir, escolhido.nextSibling); setas.push(dir); }
+  function posicionarSetas(raiz, dia) {
+    raiz.querySelectorAll('.faixa-seta').forEach(function (s) { s.remove(); });
+    var lista = botoes(raiz);
+    var i = lista.indexOf(dia);
+    if (i > 0) raiz.insertBefore(criarSeta(-1), dia);
+    if (i > -1 && i < lista.length - 1) raiz.insertBefore(criarSeta(1), dia.nextSibling);
   }
 
-  function selecionar(escolhido) {
-    var dia = escolhido.getAttribute('data-dia');
-    botoes.forEach(function (o) {
-      var ativo = o === escolhido;
-      o.classList.toggle('ativo', ativo);
-      o.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+  function centralizar(raiz, dia) {
+    var alvo = dia.offsetLeft - (raiz.clientWidth - dia.offsetWidth) / 2;
+    raiz.scrollTo({ left: Math.max(0, alvo), behavior: reduz ? 'auto' : 'smooth' });
+  }
+
+  function selecionar(raiz, dia) {
+    var valor = dia.getAttribute('data-dia');
+    botoes(raiz).forEach(function (b) {
+      var ativo = b === dia;
+      b.classList.toggle('ativo', ativo);
+      b.setAttribute('aria-pressed', ativo ? 'true' : 'false');
     });
-    grupos.forEach(function (g) {
-      g.hidden = !(dia === 'todos' || g.id === dia);
+    document.querySelectorAll('[data-dia-grupo]').forEach(function (g) {
+      g.hidden = !(valor === 'todos' || g.id === valor);
     });
-    posicionarSetas(escolhido);
-    var centro = function () {
-      var alvo = escolhido.offsetLeft - (faixa.clientWidth - escolhido.offsetWidth) / 2;
-      faixa.scrollTo({ left: Math.max(0, alvo), behavior: reduz ? 'auto' : 'smooth' });
-    };
+    posicionarSetas(raiz, dia);
     // Espera o botão terminar de crescer para centralizar.
-    window.setTimeout(centro, reduz ? 0 : 290);
+    window.setTimeout(function () { centralizar(raiz, dia); }, reduz ? 0 : 290);
   }
 
-  botoes.forEach(function (b) {
-    b.addEventListener('click', function (evento) {
+  document.addEventListener('click', function (evento) {
+    var alvo = evento.target;
+    if (!alvo || !alvo.closest) return;
+
+    var seta = alvo.closest('[data-faixa-dias] .faixa-seta');
+    if (seta) {
       evento.preventDefault();
-      selecionar(b);
-    });
+      var raizSeta = seta.closest('[data-faixa-dias]');
+      var lista = botoes(raizSeta);
+      var proximo = lista[lista.indexOf(escolhido(raizSeta)) + Number(seta.getAttribute('data-direcao'))];
+      if (proximo) selecionar(raizSeta, proximo);
+      return;
+    }
+
+    var dia = alvo.closest('[data-faixa-dias] > [data-dia]');
+    if (!dia) return;
+    evento.preventDefault();
+    selecionar(dia.parentNode, dia);
   });
-  var todos = botoes[0];
-  if (todos) posicionarSetas(todos);
+
+  // Depois que o HTMX troca o painel, a faixa nova começa com "Todos" e as setas do dia escolhido.
+  document.body.addEventListener('htmx:afterSettle', function () {
+    var raiz = faixa();
+    if (raiz && escolhido(raiz)) posicionarSetas(raiz, escolhido(raiz));
+  });
+
+  var inicial = faixa();
+  if (inicial && escolhido(inicial)) posicionarSetas(inicial, escolhido(inicial));
 })();

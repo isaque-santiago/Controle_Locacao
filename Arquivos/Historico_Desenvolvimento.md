@@ -11,6 +11,13 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 09/12/2026: correção da faixa de dias de Próximas cobranças após troca de aba ou de janela
+
+- Sintoma: ao entrar em Próximas cobranças por outra aba (ou ao trocar a janela de dias), o clique num dia levava à âncora da seção, e só recarregar a página resolvia.
+- Causa: o script de `static/js/proximas_cobrancas.js` ligava os botões só na carga inicial, e o HTMX troca o painel depois disso.
+- Correção: cliques tratados na página inteira (delegação), faixa lida a cada clique, setas refeitas após cada troca do HTMX.
+- Conferido no preview: troca de aba, clique em dia, seta e troca de janela, sem recarregar a página; o endereço não recebe âncora.
+
 ### 09/12/2026: Próximas cobranças no desenho do cell-pag
 
 - Branch `feat/cobrancas-proximas-como-cell-pag`, a partir da `main`, a partir da gravação de referência do cell-pag.
