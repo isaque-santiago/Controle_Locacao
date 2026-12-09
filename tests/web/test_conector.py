@@ -507,6 +507,18 @@ def test_selar_grava_o_jti_de_quem_autorizou(cli_com_persistencia, persistencia)
     assert any(s["tipo"] == "codigo" for s in persistencia.selos.values())
 
 
+def test_jti_e_um_uuid_valido(cli_com_persistencia, persistencia):
+    """A coluna `conector_tokens.jti` é `uuid`: um jti fora desse formato (ex.: token_urlsafe) quebra a gravação em produção,
+    com `invalid input syntax for type uuid` — a fake em memória do teste não captura isso, então a checagem precisa ser
+    explícita aqui."""
+    import uuid
+
+    _tokens_de(cli_com_persistencia)
+    assert persistencia.selos
+    for jti in persistencia.selos:
+        uuid.UUID(jti)  # levanta ValueError se não for um UUID válido
+
+
 def test_token_revogado_para_de_funcionar(cli_com_persistencia, persistencia):
     tokens = _tokens_de(cli_com_persistencia)
     assert _mcp(cli_com_persistencia, {"jsonrpc": "2.0", "id": 1, "method": "ping"}, tokens["access_token"]).status_code == 200
