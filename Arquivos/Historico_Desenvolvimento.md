@@ -11,6 +11,18 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 09/12/2026: Próximas cobranças no desenho do cell-pag
+
+- Branch `feat/cobrancas-proximas-como-cell-pag`, a partir da `main`, a partir da gravação de referência do cell-pag.
+- A aba ganha pílulas da janela, três cartões de resumo, faixa horizontal de dias que filtra a lista, cabeçalho por dia com o prazo e avatar de iniciais; a linha ganha o botão Negociar.
+- Script novo `static/js/proximas_cobrancas.js`; estilos em `src/web/estilos/app.css` e `static/css/app.css` regenerado com o Tailwind do projeto.
+- Regra nova `iniciais` em `src/domain/cobrancas_lista.py`, com teste.
+- pytest completo (`-n auto`): 3050 passed.
+- Conferido no preview com o banco de dev (filtro por dia e "Todos" funcionam, sem erros no console). Conferência no desktop ainda pendente.
+- O filtro de período de Próximas cobranças foi para a linha do título, à direita, e aparece só nessa aba.
+- Filtro de período (7, 14 ou 30 dias) de Próximas cobranças passou a usar o filtro recolhível das outras telas ("Período: …").
+- Ajuste seguinte: a faixa de dias passou a ser igual à do cell-pag (botões retangulares, dia escolhido em destaque, setas ao lado dele e centralização).
+
 ### 09/12/2026: redesenho de Cobranças, Fase 4 (acordo: perdão de encargos ou nova data)
 
 - Branch `feat/cobrancas-acordo`, a partir da `main`. Entrega a etapa 4 (acordo) da seção 26 do `Projeto_Locação.md`.

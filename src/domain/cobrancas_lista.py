@@ -138,3 +138,13 @@ def agrupar_por_dia(linhas: list[dict]) -> list[dict]:
         }
         for dia, itens in grupos.items()
     ]
+
+
+def iniciais(nome: str | None) -> str:
+    """Até duas iniciais do nome (primeira e última palavra), para o avatar da linha; vazio vira "?"."""
+    partes = (nome or "").split()
+    if not partes:
+        return "?"
+    if len(partes) == 1:
+        return partes[0][:2].upper()
+    return (partes[0][0] + partes[-1][0]).upper()

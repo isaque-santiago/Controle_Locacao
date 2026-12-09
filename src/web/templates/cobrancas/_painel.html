@@ -1,4 +1,4 @@
-{% from "componentes/macros.html" import tabela, selo, placa, estado_vazio, paginacao, botao, rc_titulo, link_nome, kpi %}
+{% from "componentes/macros.html" import tabela, selo, placa, estado_vazio, paginacao, botao, rc_titulo, link_nome, kpi, filtro_colapsavel %}
 {% macro acordo_selo(c) %}{% if c.acordo %}{% if c.acordo.tipo == "perdao_encargos" %}{{ selo("Perdão de " ~ (c.acordo.encargos_perdoados|moeda) ~ " dos encargos", "info") }}{% else %}{{ selo("Combinado para " ~ (c.acordo.nova_data|data_br), "info") }}{% endif %}{% endif %}{% endmacro %}
 {% macro promessa_selo(c) %}{% if c.promessa and c.promessa.estado != "cumprida" %}{% set p = c.promessa %}{% if p.estado == "hoje" %}{{ selo("Promete pagar hoje", "aviso") }}{% elif p.estado == "pendente" %}{{ selo("Promete pagar até " ~ (p.promessa_para|data_br), "info") }}{% else %}{{ selo("Promessa quebrada", "perigo") }}{% endif %}{% endif %}{% endmacro %}
 {% macro cancelar(c) %}{% if c.pode_cancelar %}{{ botao("Cancelar", variante="discreto", href="/cobrancas/" ~ c.id ~ "/cancelar", aria="Cancelar a cobrança de " ~ (c.cliente or "cliente"), extra='hx-get="/cobrancas/' ~ c.id ~ '/cancelar" hx-target="#dlg-form-conteudo" hx-swap="innerHTML"') }}{% endif %}{% endmacro %}
@@ -13,9 +13,9 @@
 {{ kpi("Valor original", d.resumo.original|moeda, detalhe=("+ " ~ (d.resumo.encargos|moeda) ~ " de encargos") if d.resumo.encargos else None) }}
 {{ kpi("Total a receber", d.resumo.total|moeda, atencao=True) }}
 </dl>
-{% else %}
+{% elif aba == "hoje" %}
 <dl class="grade kpis">
-{{ kpi("Para cobrar hoje" if aba == "hoje" else "Cobranças na janela", d.resumo.quantidade) }}
+{{ kpi("Para cobrar hoje", d.resumo.quantidade) }}
 {{ kpi("Total previsto", d.resumo.total|moeda) }}
 </dl>
 {% endif %}
@@ -46,22 +46,31 @@
 </tr>{% endfor %}
 {% endcall %}
 {% elif aba == "proximos" %}
-<nav class="flex flex-wrap gap-2 mb-2" aria-label="Janela de dias">
-{% for n in janelas %}{{ botao("Próximos " ~ n ~ " dias", href="/cobrancas?aba=proximos&dias=" ~ n, variante="primario" if n == janela else "discreto") }}{% endfor %}
-</nav>
+{% set meses = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"] %}
+<dl class="grade kpis kpis-3">
+{{ kpi("Cobranças previstas", d.resumo.quantidade) }}
+{{ kpi("Valor total", d.resumo.total|moeda) }}
+{{ kpi("Dias com cobrança", d.grupos|length) }}
+</dl>
 {% if d.grupos %}
-<nav class="flex flex-wrap gap-2 mb-2" aria-label="Dias com cobrança">
-{% for g in d.grupos %}{{ botao((g.data|data_br) ~ " · " ~ (g.total|moeda), href="#" ~ g.id, variante="discreto") }}{% endfor %}
-</nav>
+<div class="faixa" id="faixa-dias" role="group" aria-label="Filtrar por dia" data-faixa-dias>
+<a class="faixa-todos ativo" href="#faixa-dias" data-dia="todos" aria-pressed="true">Todos<small>{{ d.resumo.quantidade }}</small></a>
+{% for g in d.grupos %}<a class="faixa-dia" href="#{{ g.id }}" data-dia="{{ g.id }}" aria-pressed="false" title="{{ g.dia_da_semana|capitalize }}, {{ g.data|data_br }}"><small>{{ g.dia_da_semana[:3]|upper }}</small><b>{{ g.data.day }}</b><i>{{ g.total|moeda }}</i></a>{% endfor %}
+</div>
 {% for g in d.grupos %}
-<section id="{{ g.id }}" aria-labelledby="{{ g.id }}-titulo">
-<h3 id="{{ g.id }}-titulo" class="mt-4 mb-2 font-semibold">{{ g.dia_da_semana|capitalize }}, {{ g.data|data_br }} · {{ g.itens|length }} cobrança(s) · {{ g.total|moeda }}</h3>
+<section id="{{ g.id }}" class="dia-grupo" data-dia-grupo aria-labelledby="{{ g.id }}-titulo">
+<header class="dia-cabecalho">
+<span class="dia-data"><b>{{ g.data.day }}</b><small>{{ meses[g.data.month - 1] }}</small></span>
+<h3 id="{{ g.id }}-titulo" class="dia-nome">{{ g.dia_da_semana|capitalize }}</h3>
+<span class="selo info">{{ "hoje" if g.dias_ate == 0 else ("amanhã" if g.dias_ate == 1 else "em " ~ g.dias_ate ~ " dias") }}</span>
+<span class="dia-total">{{ g.itens|length }} cobrança(s) · {{ g.total|moeda }}</span>
+</header>
 {% call tabela([("Cliente", ""), ("Veículo", ""), ("Valor", "num"), ("Ações", "col-acoes")], "Cobranças de " ~ (g.data|data_br), recolhivel=True) %}
 {% for c in g.itens %}<tr data-recolhivel>
-{% call rc_titulo("modelo", href=("/clientes/" ~ c.cliente_id) if c.cliente else None, estica=False) %}{{ c.cliente or "—" }}{% if c.numero == 1 %}<span class="sub">1ª parcela</span>{% endif %}{% endcall %}
+{% call rc_titulo("modelo", href=("/clientes/" ~ c.cliente_id) if c.cliente else None, estica=False) %}<span class="linha-cliente"><span class="avatar" aria-hidden="true">{{ c.iniciais }}</span><span>{{ c.cliente or "—" }}{% if c.numero == 1 %}<span class="sub">1ª parcela</span>{% endif %}</span></span>{% endcall %}
 <td data-rotulo="Veículo">{% if c.placa %}{% call link_nome("/motos/" ~ c.moto_id) %}{{ placa(c.placa|placa_br) }}{% endcall %}{% else %}—{% endif %}</td>
 <td class="num mono rc-cab" data-rotulo="Valor">{{ c.saldo|moeda }}</td>
-<td class="c-acao"><div class="flex flex-wrap gap-2">{{ cancelar(c) }}</div></td>
+<td class="c-acao"><div class="flex flex-wrap gap-2">{{ botao("Negociar", href="/cobrancas/" ~ c.id ~ "/negociar", aria="Negociar cobrança de " ~ (c.cliente or "cliente"), extra='hx-get="/cobrancas/' ~ c.id ~ '/negociar" hx-target="#dlg-form-conteudo" hx-swap="innerHTML"') }}{{ cancelar(c) }}</div></td>
 </tr>{% endfor %}
 {% endcall %}
 </section>

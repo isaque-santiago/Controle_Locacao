@@ -43,6 +43,10 @@ def _contexto(aba, pagina, busca="", dias=cobrancas_lista.JANELA_PADRAO):
     return {
         "titulo": "Cobranças", "aba": aba, "d": dados, "formas_rotulo": cobrancas_lista.FORMAS_ROTULO, "busca": busca,
         "janelas": cobrancas_lista.JANELAS_PROXIMAS, "janela": dados["janela"],
+        "janelas_filtro": [
+            (n, f"Próximos {n} dias", dados["contagem_janelas"][n], f"/cobrancas?aba=proximos&dias={n}", f"/cobrancas/abas/proximos?dias={n}")
+            for n in cobrancas_lista.JANELAS_PROXIMAS
+        ],
         "vazio": cobrancas_lista.VAZIO[aba],
         "abas_da_lista": [
             (chave, f"{rotulo} · {dados['contagem'][chave]}", f"/cobrancas/abas/{chave}" + (f"?{_consulta(busca)}" if busca else ""), "/cobrancas?" + _consulta(busca, aba=chave))

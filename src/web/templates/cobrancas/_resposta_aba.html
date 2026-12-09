@@ -1,3 +1,4 @@
 {% from "componentes/macros.html" import abas_remotas %}
+{% with oob_painel=True %}{% include "cobrancas/_cabecalho.html" %}{% endwith %}
 {{ abas_remotas("Situação das cobranças", abas_da_lista, aba, oob=True) }}
 {% include "cobrancas/_painel.html" %}

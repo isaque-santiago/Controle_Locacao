@@ -1,4 +1,5 @@
 {% extends "layout_painel.html" %}
+{% block scripts_extras %}{{ super() }}<script src="{{ url_estatico('js/proximas_cobrancas.js') }}" defer></script>{% endblock %}
 {% from "componentes/macros.html" import abas_remotas, icone %}
 {% block conteudo %}
 {% include "cobrancas/_cabecalho.html" %}
