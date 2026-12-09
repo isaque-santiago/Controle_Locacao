@@ -14,6 +14,10 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 ### 09/12/2026: filtros de Pix Cora e Mensagens acima da linha
 
 - Branch `fix/filtros-acima-da-linha`. Nas telas sem busca, o filtro segmentado voltou para o cabeçalho, ao lado do título, acima da linha divisória. Em Mensagens, o resumo do envio fica logo abaixo do cabeçalho.
+### 09/12/2026: sem "Limpar filtros" nas listas
+
+- Branch `ajuste/sem-limpar-filtros`, a partir da `main`.
+- Saiu a faixa "Filtro ativo: N de M · Limpar filtros" e o botão "Limpar filtros" da tela vazia, em Clientes, Contratos, Veículos, Documentos e Vistorias. O macro `aviso_filtro` e o estilo foram removidos. A opção "Todas" do filtro já cumpre esse papel.
 - pytest completo (`-n auto`): 3054 passed.
 
 ### 09/12/2026: filtros segmentados nas listas
