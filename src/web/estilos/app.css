@@ -1229,7 +1229,7 @@ a.marca-simbolo:focus-visible {outline: 3px solid var(--foco-halo); outline-offs
 .kpi:has(.kpi-visual > .spark) {position: relative;}
 .kpi-visual:has(> .spark) {display: flex; justify-content: flex-end;}
 @container (min-width: 260px) {
-  .kpi-visual:has(> .spark) {position: absolute; top: 50%; right: var(--e5); transform: translateY(-50%); margin: 0;}
+  .kpi-visual:has(> .spark) {position: absolute; top: 50%; right: calc(var(--e5) + var(--e4)); transform: translateY(-50%); margin: 0;}
 }
 .spark polyline {fill: none; stroke: var(--texto-2); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round;}
 .spark circle {fill: var(--texto);}
