@@ -1515,14 +1515,14 @@ aluga motos (cobranças avulsas por contrato, Pix estático + verificação pelo
 2. **"Próximas cobranças" agrupada** (código entregue em 09/12/2026, branch `feat/cobrancas-proximas-agrupadas`, aguardando conferência visual): janela 7/14/30 dias, cobranças agrupadas por data com subtotal, no padrão de filtro já usado
    no projeto. *Aceite:* trocar a janela muda o total e os grupos; a soma dos subtotais bate com o total da janela; pytest e preview
    conferidos.
-3. **Acordo (negociar):** migration, RPC, regras em `src/domain`, tela de negociação (perdoar encargos ou nova data) e exibição do
-   acordo ativo na linha da cobrança (com desfazer). *Aceite:* perdão parcial reduz exatamente o valor perdoado dos encargos
-   calculados; nova data reseta o abono e preserva a data original; desfazer só funciona sem pagamento e sem acordo mais novo por
-   cima; pytest cobrindo as regras puras e a RPC.
-4. **Contato de cobrança (promessas):** migration, regras em `src/domain`, formulário de registro e selo de promessa na linha (hoje,
+3. **Contato de cobrança (promessas):** (código entregue em 09/12/2026, branch `feat/cobrancas-contatos-promessas`, aguardando conferência visual) migration, regras em `src/domain`, formulário de registro e selo de promessa na linha (hoje,
    pendente, quebrada) nas abas Hoje/Atrasadas. *Aceite:* só a promessa mais recente de cada contrato conta; promessa marcada como
    cumprida quando entra um pagamento do contrato depois do registro; pytest cobrindo os três estados.
 
+4. **Acordo (negociar):** migration, RPC, regras em `src/domain`, tela de negociação (perdoar encargos ou nova data) e exibição do
+   acordo ativo na linha da cobrança (com desfazer). *Aceite:* perdão parcial reduz exatamente o valor perdoado dos encargos
+   calculados; nova data reseta o abono e preserva a data original; desfazer só funciona sem pagamento e sem acordo mais novo por
+   cima; pytest cobrindo as regras puras e a RPC.
 ### 26.5 Pendências de esclarecimento
 
 - Nomes definitivos das tabelas/colunas novas (`acordos_cobranca`, `contatos_cobranca` e os campos de 26.3 são provisórios; confirmar
