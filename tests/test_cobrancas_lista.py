@@ -139,6 +139,8 @@ def test_iniciais_usam_primeira_e_ultima_palavra_e_tratam_nome_vazio():
     assert regras.iniciais("maria") == "MA"
     assert regras.iniciais("  Ana   Souza ") == "AS"
     assert regras.iniciais(None) == "?" and regras.iniciais("") == "?"
+    assert regras.iniciais("Cabeça (Júnior)") == "CJ"
+    assert regras.iniciais("(11) 99999") == "?"
 
 
 def test_data_por_extenso_no_padrao_pt_br():

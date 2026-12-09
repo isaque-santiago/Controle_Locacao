@@ -51,7 +51,7 @@ def lista(request: Request, filtro: str | None = None, pagina: str | None = None
     for m in dados["itens"][recorte.inicio:recorte.fim]:
         hora, data = regras.hora_e_data(m["criado_em"])
         itens.append({
-            **m, "assuntos": regras.assuntos(m), "pode_cancelar": regras.pode_cancelar(m), "pode_reenviar": regras.pode_reenviar(m),
+            **m, "assuntos": regras.assuntos(m), "assuntos_texto": regras.assuntos_resumidos(regras.assuntos(m)), "pode_cancelar": regras.pode_cancelar(m), "pode_reenviar": regras.pode_reenviar(m),
             "hora": hora, "data_curta": data, "iniciais": iniciais(m.get("cliente")),
         })
     contexto = {

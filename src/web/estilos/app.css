@@ -1634,22 +1634,25 @@ dialog.gaveta::backdrop {background: var(--veu);}
 .cobrar-selos, .cobrar-acoes {display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2);}
 .cobrar-acoes .btn {white-space: nowrap;}
 
-/* Mensagens (desenho do cell-pag): resumo do envio e cartão por mensagem */
+/* Mensagens (desenho do cell-pag): resumo do envio e cartão compacto por mensagem */
 .envio-resumo {display: flex; align-items: center; flex-wrap: wrap; gap: var(--e3); margin: 0 0 var(--e4); color: var(--texto-2);}
 .envio-resumo b {color: var(--texto); font: 650 16px var(--fonte-num);}
 .envio-barra {flex: 1 1 200px; max-width: 320px; height: 8px; appearance: none; -webkit-appearance: none; border: 0; border-radius: 99px; background: var(--superficie-hover); overflow: hidden;}
 .envio-barra::-webkit-progress-bar {background: var(--superficie-hover);}
 .envio-barra::-webkit-progress-value {background: var(--btn); border-radius: 99px;}
 .envio-barra::-moz-progress-bar {background: var(--btn); border-radius: 99px;}
-.mensagem-lista {list-style: none; margin: 0 0 var(--e4); padding: 0; display: grid; gap: var(--e3);}
-.mensagem-cartao {display: grid; gap: var(--e3); padding: var(--e4); border: 1px solid var(--linha); border-radius: var(--raio-campo); background: var(--superficie-elevada);}
-.mensagem-topo {display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--e3);}
-.mensagem-cabeca {display: grid; gap: 2px; min-width: 0;}
-.mensagem-hora {display: grid; justify-items: end; text-align: right;}
-.mensagem-hora b {font: 650 17px var(--fonte-num);}
-.mensagem-hora small {color: var(--texto-2); font-size: 12px;}
-.mensagem-rodape {display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e3);}
-.mensagem-situacao {display: grid; gap: 2px; justify-items: start;}
-.mensagem-acoes {display: flex; flex-wrap: wrap; gap: var(--e2);}
+.mensagem-lista {list-style: none; margin: 0 0 var(--e4); padding: 0; display: grid; gap: var(--e2);}
+.mensagem-cartao {display: grid; gap: var(--e2); padding: var(--e3) var(--e4); border: 1px solid var(--linha); border-radius: var(--raio-campo); background: var(--superficie-elevada);}
+.mensagem-cabeca {display: flex; justify-content: space-between; align-items: center; gap: var(--e3);}
+.mensagem-cabeca .avatar {width: 28px; height: 28px; font-size: 11.5px;}
+.mensagem-nome {display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--e1) var(--e3); min-width: 0;}
+.mensagem-hora {display: grid; justify-items: end; text-align: right; flex: none;}
+.mensagem-hora b {font: 650 15px var(--fonte-num);}
+.mensagem-hora small {color: var(--texto-2); font-size: 11.5px;}
+.mensagem-assuntos {margin: 0; color: var(--texto-2); font-size: 13.5px; overflow-wrap: anywhere;}
+.mensagem-rodape {display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e2) var(--e3); padding-top: var(--e2); border-top: 1px solid var(--linha);}
+.mensagem-situacao {display: flex; flex-wrap: wrap; align-items: center; gap: var(--e1) var(--e2);}
+.mensagem-acoes {display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2);}
 .mensagem-acoes form {margin: 0;}
-.mensagem-acoes .btn {white-space: nowrap;}
+.mensagem-acoes .btn {white-space: nowrap; min-height: 32px; padding: 0 var(--e3);}
+.mensagem-acoes .texto-zap-detalhe summary {font-size: 13px;}
