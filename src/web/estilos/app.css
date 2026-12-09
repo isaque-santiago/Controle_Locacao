@@ -1588,13 +1588,27 @@ dialog.gaveta::backdrop {background: var(--veu);}
   .form-secao-grade {gap: var(--e4);}
 }
 
-/* Próximas cobranças (desenho do cell-pag): faixa de dias, cabeçalho de cada dia e linha com avatar */
-.faixa-dias {margin-bottom: var(--e4);}
-.faixa-dias .chip {flex-direction: column; align-items: center; gap: 0; min-width: 4.75rem; min-height: 3.25rem; padding: var(--e2) var(--e3); line-height: 1.2;}
-.faixa-dias .chip b {font-size: 15px;}
-.faixa-dias .chip small {font: 500 11px var(--fonte-num); color: var(--texto-2);}
-.faixa-dias .chip[aria-pressed="true"] small {color: inherit;}
-.faixa-sigla {font: 600 10.5px var(--fonte-ui); letter-spacing: .06em;}
+/* Próximas cobranças (desenho do cell-pag): faixa de dias na horizontal; "Todos" mostra tudo, um dia filtra */
+.faixa {display: flex; align-items: center; gap: var(--e2); min-height: 6.3rem; overflow-x: auto; padding: var(--e1) var(--e1) var(--e3); margin: 0 0 var(--e2); scrollbar-width: thin; scroll-behavior: smooth;}
+.faixa-dia, .faixa-todos {flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 5.2rem; height: 3.9rem; padding: var(--e1) var(--e2); font: inherit; line-height: 1.15; background: var(--superficie-elevada); border: 1px solid var(--linha); border-radius: var(--raio-sm); color: var(--texto-2); text-decoration: none; cursor: pointer; transition: width .28s ease, height .28s ease, background-color .2s ease, border-color .2s ease, color .2s ease, box-shadow .28s ease;}
+.faixa-dia small {font-size: .68rem; text-transform: uppercase; letter-spacing: .05em;}
+.faixa-dia b {font-size: 1.1rem; font-weight: 600; transition: font-size .28s ease;}
+.faixa-dia i {font-style: normal; font-size: .72rem; font-weight: 700; transition: font-size .28s ease;}
+.faixa-todos {width: 5.6rem; color: var(--texto); font-weight: 600; font-size: .9rem; border-color: var(--texto-3);}
+.faixa-todos small {font-size: .7rem; font-weight: 500; color: var(--texto-2);}
+.faixa-dia:hover:not(.ativo), .faixa-todos:hover:not(.ativo) {border-color: var(--texto-3); color: var(--texto);}
+.faixa-dia.ativo, .faixa-todos.ativo {width: 8.2rem; height: 5.7rem; background: var(--btn); border-color: var(--btn); color: var(--btn-texto); box-shadow: 0 4px 12px color-mix(in srgb, var(--btn) 35%, transparent);}
+.faixa-dia.ativo small {font-size: .82rem;}
+.faixa-dia.ativo b {font-size: 1.75rem;}
+.faixa-dia.ativo i {font-size: .95rem;}
+.faixa-todos.ativo {font-size: 1.05rem;}
+.faixa-todos.ativo small {color: inherit;}
+.faixa-dia:focus-visible, .faixa-todos:focus-visible, .faixa-seta:focus-visible {outline: 2px solid var(--btn); outline-offset: 2px;}
+.faixa-seta {flex: none; display: grid; place-items: center; width: 1.9rem; height: 3rem; padding: 0; background: transparent; border: 0; border-radius: var(--raio-sm); color: var(--btn); cursor: pointer;}
+.faixa-seta:hover {background: var(--superficie-hover);}
+.faixa-seta:active {transform: scale(.92);}
+.faixa-seta svg {width: 22px; height: 22px;}
+@media (prefers-reduced-motion: reduce) {.faixa, .faixa-dia, .faixa-todos, .faixa-dia b, .faixa-dia i {transition: none; scroll-behavior: auto;}}
 .dia-grupo[hidden] {display: none;}
 .dia-cabecalho {display: flex; align-items: center; flex-wrap: wrap; gap: var(--e3); margin: var(--e4) 0 var(--e2); padding: var(--e3) var(--e4); border: 1px solid var(--linha); border-radius: var(--raio-campo); background: var(--superficie-elevada);}
 .dia-data {display: grid; place-items: center; min-width: 3rem; padding: var(--e1) var(--e2); border: 1px solid var(--linha); border-radius: var(--raio-campo); text-align: center;}

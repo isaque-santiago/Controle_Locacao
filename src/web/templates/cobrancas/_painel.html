@@ -56,9 +56,9 @@
 {{ kpi("Dias com cobrança", d.grupos|length) }}
 </dl>
 {% if d.grupos %}
-<div class="chips faixa-dias" id="faixa-dias" role="group" aria-label="Filtrar por dia" data-faixa-dias>
-<a class="chip" href="#faixa-dias" data-dia="todos" aria-pressed="true">Todos <b>{{ d.resumo.quantidade }}</b></a>
-{% for g in d.grupos %}<a class="chip" href="#{{ g.id }}" data-dia="{{ g.id }}" aria-pressed="false"><span class="faixa-sigla">{{ g.dia_da_semana[:3]|upper }}</span><b>{{ g.data.day }}</b><small>{{ g.total|moeda }}</small></a>{% endfor %}
+<div class="faixa" id="faixa-dias" role="group" aria-label="Filtrar por dia" data-faixa-dias>
+<a class="faixa-todos ativo" href="#faixa-dias" data-dia="todos" aria-pressed="true">Todos<small>{{ d.resumo.quantidade }}</small></a>
+{% for g in d.grupos %}<a class="faixa-dia" href="#{{ g.id }}" data-dia="{{ g.id }}" aria-pressed="false" title="{{ g.dia_da_semana|capitalize }}, {{ g.data|data_br }}"><small>{{ g.dia_da_semana[:3]|upper }}</small><b>{{ g.data.day }}</b><i>{{ g.total|moeda }}</i></a>{% endfor %}
 </div>
 {% for g in d.grupos %}
 <section id="{{ g.id }}" class="dia-grupo" data-dia-grupo aria-labelledby="{{ g.id }}-titulo">
