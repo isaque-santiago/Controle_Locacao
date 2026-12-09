@@ -18,6 +18,14 @@ do card vazio. Corrigido em `src/web/estilos/app.css`: a região que contém o s
 alinhado à direita. Só esse card é afetado; a barra de Frota e a de Em atraso continuam ocupando a largura toda. Testado no preview
 (desktop e celular 375px): o gráfico fica à direita nos dois tamanhos. `pytest -n auto` verde (3000 de 3000).
 
+### 09/12/2026: gráfico da Caixa do mês no centro vertical do lado direito
+
+Pedido do dono: o sparkline do card "Caixa do mês" deve ficar centralizado no espaço vazio à direita, e não no centro do card (uma
+primeira tentativa centralizou horizontalmente e foi refeita a pedido). Em `src/web/estilos/app.css`, quando o card é largo (container
+query de 260px no `.kpi`), o gráfico fica em posição absoluta, com `top: 50%` e `translateY(-50%)`, à direita. Em cards estreitos
+(celular), volta para o fluxo normal, abaixo do texto. Testado no preview: o centro vertical do gráfico coincide com o centro do card;
+no celular não há sobreposição. `pytest -n auto` verde (3000 de 3000).
+
 ### 09/12/2026: corrigida a falha pré-existente do pytest e suíte rodando em paralelo
 
 Pedido do dono: investigar a falha que aparecia sempre no fim do `pytest` (`test_conector.py::test_sem_servico_do_banco_so_o_ping_funciona`,
