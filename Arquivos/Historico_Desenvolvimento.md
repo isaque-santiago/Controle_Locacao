@@ -11,6 +11,14 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 09/12/2026: aba Hoje de Cobranças no desenho do cell-pag
+
+- Branch `feat/cobrancas-hoje-como-cell-pag`, a partir da `main`.
+- A aba Hoje passa de tabela para cartões por cliente (avatar, nome, placa, vencimento, valor, selos e ações), com o botão Registrar pagamento como principal. Os KPIs passam a ser Para cobrar, Atrasados e Total previsto; o cabeçalho mostra a data por extenso.
+- A regra de data por extenso está em `src/domain/cobrancas_lista.py`, com teste; os estilos estão em `src/web/estilos/app.css`, e `static/css/app.css` foi regenerado.
+- pytest completo (`-n auto`): 3052 passed.
+- Pendente: conferir com cobranças reais de hoje (o banco de dev não tinha nenhuma nesta data) e no desktop.
+
 ### 09/12/2026: correção da faixa de dias de Próximas cobranças após troca de aba ou de janela
 
 - Sintoma: ao entrar em Próximas cobranças por outra aba (ou ao trocar a janela de dias), o clique num dia levava à âncora da seção, e só recarregar a página resolvia.

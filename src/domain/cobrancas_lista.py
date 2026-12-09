@@ -148,3 +148,13 @@ def iniciais(nome: str | None) -> str:
     if len(partes) == 1:
         return partes[0][:2].upper()
     return (partes[0][0] + partes[-1][0]).upper()
+
+MESES = (
+    "janeiro", "fevereiro", "março", "abril", "maio", "junho",
+    "julho", "agosto", "setembro", "outubro", "novembro", "dezembro",
+)
+
+
+def data_por_extenso(dia: date) -> str:
+    """Data por extenso no padrão do cabeçalho de Cobrar hoje: `quarta-feira, 9 de dezembro de 2026`."""
+    return f"{DIAS_DA_SEMANA[dia.weekday()]}, {dia.day} de {MESES[dia.month - 1]} de {dia.year}"

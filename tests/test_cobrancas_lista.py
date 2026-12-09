@@ -139,3 +139,8 @@ def test_iniciais_usam_primeira_e_ultima_palavra_e_tratam_nome_vazio():
     assert regras.iniciais("maria") == "MA"
     assert regras.iniciais("  Ana   Souza ") == "AS"
     assert regras.iniciais(None) == "?" and regras.iniciais("") == "?"
+
+
+def test_data_por_extenso_no_padrao_pt_br():
+    assert regras.data_por_extenso(date(2026, 10, 7)) == "quarta-feira, 7 de outubro de 2026"
+    assert regras.data_por_extenso(date(2026, 12, 9)) == "quarta-feira, 9 de dezembro de 2026"
