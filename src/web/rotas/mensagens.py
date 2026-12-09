@@ -10,6 +10,7 @@ from starlette.concurrency import run_in_threadpool
 
 from src.domain import mensagens as avisos
 from src.domain import whatsapp_painel as regras
+from src.domain.cobrancas_lista import iniciais
 from src.domain.paginacao import OPCOES_POR_PAGINA, calcular_pagina
 from src.web import acoes_whatsapp, dados_whatsapp
 from src.web.dependencias import exigir_dono, validar_csrf
@@ -46,10 +47,13 @@ def lista(request: Request, filtro: str | None = None, pagina: str | None = None
     filtro = regras.filtro_valido(filtro)
     dados = dados_whatsapp.mensagens(filtro)
     recorte = calcular_pagina(len(dados["itens"]), _inteiro(pagina, 1), OPCOES_POR_PAGINA[0])
-    itens = [
-        {**m, "assuntos": regras.assuntos(m), "pode_cancelar": regras.pode_cancelar(m), "pode_reenviar": regras.pode_reenviar(m)}
-        for m in dados["itens"][recorte.inicio:recorte.fim]
-    ]
+    itens = []
+    for m in dados["itens"][recorte.inicio:recorte.fim]:
+        hora, data = regras.hora_e_data(m["criado_em"])
+        itens.append({
+            **m, "assuntos": regras.assuntos(m), "pode_cancelar": regras.pode_cancelar(m), "pode_reenviar": regras.pode_reenviar(m),
+            "hora": hora, "data_curta": data, "iniciais": iniciais(m.get("cliente")),
+        })
     contexto = {
         "titulo": "Mensagens", "itens": itens, "pagina": recorte, "filtro": filtro, "contagem": dados["contagem"],
         "chips": [(chave, rotulo, dados["contagem"][chave], _url(chave)) for chave, rotulo in regras.FILTROS],

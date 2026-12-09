@@ -3,7 +3,7 @@
 from datetime import datetime, timedelta, timezone
 
 from src.domain.whatsapp_painel import (
-    alertas_whatsapp, assuntos, clientes_com_problema, contar_por_filtro, filtrar, filtro_valido, pode_cancelar, pode_reenviar,
+    alertas_whatsapp, assuntos, clientes_com_problema, contar_por_filtro, filtrar, filtro_valido, hora_e_data, pode_cancelar, pode_reenviar,
 )
 
 AGORA = datetime(2026, 11, 6, 15, 0, tzinfo=timezone.utc)
@@ -136,3 +136,8 @@ def test_tom_da_instancia():
     assert tom_da_instancia("close") == "perigo" and tom_da_instancia("indisponivel") == "perigo"
     assert tom_da_instancia("connecting") == "atencao"
     assert tom_da_instancia(None) == "neutro" and tom_da_instancia("outro") == "neutro"
+
+
+def test_hora_e_data_no_horario_de_brasilia():
+    assert hora_e_data("2026-12-09T11:30:00+00:00") == ("08:30", "09/12")
+    assert hora_e_data(None) == ("—", "")
