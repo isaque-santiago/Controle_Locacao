@@ -11,6 +11,14 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 09/12/2026: tela Mensagens no desenho do cell-pag
+
+- Branch `feat/mensagens-como-cell-pag`, a partir da `main`.
+- A lista de WhatsApp passa de tabela para cartões, com avatar, horário (HH:MM, horário de Brasília), tentativas, selo da situação, "Ver texto" e ações Reenviar e Cancelar. Um resumo com barra de progresso mostra quantas mensagens foram enviadas.
+- A hora é calculada por `hora_e_data` em `src/domain/whatsapp_painel.py`, com teste. Estilos em `src/web/estilos/app.css`, e `static/css/app.css` regenerado.
+- Não foi feito o seletor de dia do cell-pag: a tela continua sendo o histórico de mensagens, e o resumo é sobre a lista, não sobre um dia.
+- pytest completo (`-n auto`): 3053 passed.
+
 ### 09/12/2026: aba Hoje de Cobranças no desenho do cell-pag
 
 - Branch `feat/cobrancas-hoje-como-cell-pag`, a partir da `main`.

@@ -133,3 +133,15 @@ def estado_da_instancia(estado: str | None) -> str:
 def tom_da_instancia(estado: str | None) -> str:
     """Tom do selo (ver `componentes.macros.selo`) para o estado da instância, na tela de Configurações."""
     return {"open": "ok", "close": "perigo", "indisponivel": "perigo", "connecting": "atencao"}.get(estado, "neutro")
+
+
+def hora_e_data(momento) -> tuple[str, str]:
+    """Hora (HH:MM) e data curta (dd/mm) de uma mensagem, no horário de Brasília. Sem valor: ("—", "")."""
+    from zoneinfo import ZoneInfo
+
+    if not momento:
+        return "—", ""
+    instante = momento if isinstance(momento, datetime) else datetime.fromisoformat(str(momento).replace("Z", "+00:00"))
+    if instante.tzinfo is not None:
+        instante = instante.astimezone(ZoneInfo("America/Sao_Paulo"))
+    return instante.strftime("%H:%M"), instante.strftime("%d/%m")
