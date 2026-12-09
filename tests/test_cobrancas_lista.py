@@ -84,7 +84,7 @@ def test_resumo_de_hoje_soma_so_o_total_previsto():
 
 def test_resumo_vazio_e_outras_abas_sem_resumo():
     assert regras.resumo_da_aba("hoje", []) == {"quantidade": 0, "total": regras.Decimal("0.00")}
-    assert regras.resumo_da_aba("proximos", [{"saldo": "10"}]) is None
+    assert regras.resumo_da_aba("proximos", [{"saldo": "10"}]) == {"quantidade": 1, "total": regras.Decimal("10")}
     assert regras.resumo_da_aba("pagas", []) is None
 
 
@@ -102,3 +102,33 @@ def test_links_de_contato_usam_numero_normalizado_e_caem_para_o_outro_campo():
 def test_links_de_contato_sem_numero_valido_ficam_vazios():
     assert regras.links_de_contato("", None) == {"ligar": None, "whatsapp": None}
     assert regras.links_de_contato("123", "abc") == {"ligar": None, "whatsapp": None}
+
+
+def test_janela_valida_aceita_7_14_30_e_cai_para_7():
+    assert [regras.janela_valida(v) for v in ("7", "14", "30")] == [7, 14, 30]
+    assert [regras.janela_valida(v) for v in (None, "", "9", "abc", "60")] == [7, 7, 7, 7, 7]
+
+
+def test_proximas_na_janela_exclui_hoje_pagas_e_alem_da_janela():
+    linhas = [
+        _c("a", "aberta", "2026-10-07"),  # hoje: fora
+        _c("b", "aberta", "2026-10-10"),  # 3 dias
+        _c("c", "aberta", "2026-10-21"),  # 14 dias: só na janela de 14 e 30
+        _c("d", "paga", "2026-10-12"),  # paga: fora
+        _c("e", "aberta", "2026-11-06"),  # 30 dias: só na janela de 30
+    ]
+    assert [c["id"] for c in regras.proximas_na_janela(linhas, HOJE, 7)] == ["b"]
+    assert [c["id"] for c in regras.proximas_na_janela(linhas, HOJE, 14)] == ["b", "c"]
+    assert [c["id"] for c in regras.proximas_na_janela(linhas, HOJE, 30)] == ["b", "c", "e"]
+
+
+def test_agrupar_por_dia_ordena_por_data_e_soma_cada_dia():
+    linhas = [
+        _c("x", "aberta", "2026-10-12", saldo="50.00"),
+        _c("y", "aberta", "2026-10-10", saldo="100.00"),
+        _c("z", "aberta", "2026-10-12", saldo="25.50"),
+    ]
+    grupos = regras.agrupar_por_dia(linhas)
+    assert [g["id"] for g in grupos] == ["dia-2026-10-10", "dia-2026-10-12"]
+    assert grupos[0]["total"] == regras.Decimal("100.00") and grupos[0]["dia_da_semana"] == "sábado"
+    assert [c["id"] for c in grupos[1]["itens"]] == ["x", "z"] and grupos[1]["total"] == regras.Decimal("75.50")

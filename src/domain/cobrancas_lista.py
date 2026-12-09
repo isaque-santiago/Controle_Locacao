@@ -2,7 +2,7 @@
 
 A classificação em abas reaproveita `painel_cobrancas.pertence_a_aba` (a mesma do Streamlit)."""
 
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 from src.domain.numero_whatsapp import normalizar_numero
@@ -15,7 +15,7 @@ ABA_PADRAO = "hoje"
 _ABAS = (
     ("hoje", "Hoje", "Hoje"),
     ("atrasadas", "Atrasadas", "Atrasadas"),
-    ("proximos", "Próximos 7 dias", "Próximos 7 dias"),
+    ("proximos", "Próximas cobranças", "Próximos 7 dias"),
     ("pagas", "Pagas", "Pagas"),
 )
 ABAS = tuple((chave, rotulo) for chave, rotulo, _ in _ABAS)
@@ -29,7 +29,7 @@ FORMAS_ROTULO = {
 VAZIO = {
     "hoje": "Nenhuma cobrança vence hoje.",
     "atrasadas": "Nenhuma cobrança em atraso.",
-    "proximos": "Nenhuma cobrança vence nos próximos 7 dias.",
+    "proximos": "Nenhuma cobrança vence nesta janela de dias.",
     "pagas": "Nenhuma cobrança paga.",
 }
 
@@ -75,7 +75,7 @@ def montar_pagina(linhas: list[dict], pagina: int, por_pagina: int = POR_PAGINA)
 
 
 def resumo_da_aba(aba: str, linhas: list[dict]) -> dict | None:
-    """Números do topo das abas Hoje e Atrasadas (quantidade e valores). Nas demais abas, None.
+    """Números do topo das abas Hoje, Atrasadas e Próximas cobranças (quantidade e valores). Nas demais abas, None.
 
     Em Atrasadas, `encargos` é a soma dos encargos de hoje e `total` a soma do saldo com os encargos."""
     zero = Decimal("0.00")
@@ -86,7 +86,7 @@ def resumo_da_aba(aba: str, linhas: list[dict]) -> dict | None:
             "encargos": sum((Decimal(str(c["encargos"]["encargos"])) for c in linhas), zero),
             "total": sum((Decimal(str(c["encargos"]["total"])) for c in linhas), zero),
         }
-    if aba == "hoje":
+    if aba in ("hoje", "proximos"):
         return {"quantidade": len(linhas), "total": sum((Decimal(str(c["saldo"])) for c in linhas), zero)}
     return None
 
@@ -101,3 +101,40 @@ def links_de_contato(telefone, whatsapp) -> dict:
         "ligar": f"tel:+{numero_ligacao}" if numero_ligacao else None,
         "whatsapp": f"https://wa.me/{numero_whatsapp}" if numero_whatsapp else None,
     }
+
+
+JANELAS_PROXIMAS = (7, 14, 30)
+JANELA_PADRAO = 7
+DIAS_DA_SEMANA = ("segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado", "domingo")
+
+
+def janela_valida(valor) -> int:
+    """Janela de dias da aba Próximas cobranças; valor fora de 7, 14 ou 30 volta para 7."""
+    try:
+        dias = int(valor)
+    except (TypeError, ValueError):
+        return JANELA_PADRAO
+    return dias if dias in JANELAS_PROXIMAS else JANELA_PADRAO
+
+
+def proximas_na_janela(linhas: list[dict], hoje: date, dias: int) -> list[dict]:
+    """Cobranças em aberto que vencem depois de hoje, até `dias` dias à frente (inclusive)."""
+    limite = hoje + timedelta(days=dias)
+    return [c for c in linhas if c["situacao"] in ("aberta", "atrasada") and hoje < _data(c["vencimento"]) <= limite]
+
+
+def agrupar_por_dia(linhas: list[dict]) -> list[dict]:
+    """Cobranças agrupadas pela data de vencimento, em ordem de data, com o total de cada dia."""
+    grupos: dict[date, list[dict]] = {}
+    for c in sorted(linhas, key=lambda c: str(c["vencimento"])):
+        grupos.setdefault(_data(c["vencimento"]), []).append(c)
+    return [
+        {
+            "data": dia,
+            "id": f"dia-{dia.isoformat()}",
+            "dia_da_semana": DIAS_DA_SEMANA[dia.weekday()],
+            "itens": itens,
+            "total": sum((Decimal(str(c["saldo"])) for c in itens), Decimal("0.00")),
+        }
+        for dia, itens in grupos.items()
+    ]
