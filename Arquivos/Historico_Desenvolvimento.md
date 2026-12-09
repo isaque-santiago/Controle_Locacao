@@ -11,6 +11,13 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 09/12/2026: ajuste dos cartões de Mensagens
+
+- Branch `fix/mensagens-cartoes-compactos`, a partir da `main`, a partir da captura da produção (cartão muito largo, avatar "C(" e assuntos repetidos).
+- Assuntos repetidos viram contagem (`assuntos_resumidos`, em `src/domain/whatsapp_painel.py`); iniciais ignoram pontuação (`iniciais`, em `src/domain/cobrancas_lista.py`). Ambas com teste.
+- Resumo passa a dizer "enviadas de N recentes".
+- pytest completo (`-n auto`): 3055 passed.
+
 ### 09/12/2026: tela Mensagens no desenho do cell-pag
 
 - Branch `feat/mensagens-como-cell-pag`, a partir da `main`.
