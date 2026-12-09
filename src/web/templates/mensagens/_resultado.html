@@ -5,28 +5,28 @@
 <ul class="mensagem-lista" aria-label="Mensagens de WhatsApp">
 {% for m in itens %}
 <li class="mensagem-cartao">
-  <div class="mensagem-cabeca">
+  <div class="mensagem-cliente">
     <span class="linha-cliente"><span class="avatar" aria-hidden="true">{{ m.iniciais }}</span>
       <span class="mensagem-nome">
         {% if m.cliente_id %}<a class="cobrar-nome" href="/clientes/{{ m.cliente_id }}?aba=whatsapp">{{ m.cliente or "—" }}</a>{% else %}<span class="cobrar-nome">—</span>{% endif %}
         {% if m.numero %}<span class="cobrar-sub mono">{{ m.numero|numero_br }}</span>{% endif %}
       </span>
     </span>
-    <span class="mensagem-hora"><b class="mono">{{ m.hora }}</b><small>{{ m.data_curta }}</small></span>
+    <p class="mensagem-assuntos">{{ m.assuntos_texto or "—" }}</p>
   </div>
-  <p class="mensagem-assuntos">{{ m.assuntos_texto or "—" }}</p>
-  <div class="mensagem-rodape">
-    <span class="mensagem-situacao">
-      {{ selo(status_rotulo[m.status], status_tom[m.status]) }}
-      {% if m.status == "falhou" or m.tentativas %}<small class="text-texto-2">{{ m.tentativas }} tentativa(s)</small>{% endif %}
-      {% if m.erro %}<small class="text-texto-2">{{ m.erro }}</small>{% endif %}
-      {% if m.status == "pendente" and m.enviar_apos %}<small class="text-texto-2">sai a partir de {{ m.enviar_apos|data_hora_br }}</small>{% endif %}
-    </span>
-    <span class="mensagem-acoes">
-      <details class="texto-zap-detalhe"><summary>Ver texto</summary><pre class="texto-zap">{{ m.texto }}</pre></details>
-      {% if m.pode_reenviar %}<form method="post" action="/mensagens/{{ m.id }}/reenviar"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="voltar_para" value="{{ voltar_para }}"><button class="btn" type="submit">Reenviar</button></form>{% endif %}
-      {% if m.pode_cancelar %}<form method="post" action="/mensagens/{{ m.id }}/cancelar"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="voltar_para" value="{{ voltar_para }}"><button class="btn btn-perigo" type="submit">Cancelar</button></form>{% endif %}
-    </span>
+  <div class="mensagem-situacao">
+    {{ selo(status_rotulo[m.status], status_tom[m.status]) }}
+    {% if m.erro %}<small class="text-texto-2">{{ m.erro }}</small>{% endif %}
+    {% if m.status == "pendente" and m.enviar_apos %}<small class="text-texto-2">sai a partir de {{ m.enviar_apos|data_hora_br }}</small>{% endif %}
+  </div>
+  <div class="mensagem-hora">
+    <b class="mono">{{ m.hora }}</b>
+    <small>{{ m.data_curta }}{% if m.status == "falhou" or m.tentativas %} · {{ m.tentativas }} tentativa(s){% endif %}</small>
+  </div>
+  <div class="mensagem-acoes">
+    <details class="texto-zap-detalhe"><summary>Ver texto</summary><pre class="texto-zap">{{ m.texto }}</pre></details>
+    {% if m.pode_reenviar %}<form method="post" action="/mensagens/{{ m.id }}/reenviar"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="voltar_para" value="{{ voltar_para }}"><button class="btn" type="submit">Reenviar</button></form>{% endif %}
+    {% if m.pode_cancelar %}<form method="post" action="/mensagens/{{ m.id }}/cancelar"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="voltar_para" value="{{ voltar_para }}"><button class="btn btn-perigo" type="submit">Cancelar</button></form>{% endif %}
   </div>
 </li>
 {% endfor %}
