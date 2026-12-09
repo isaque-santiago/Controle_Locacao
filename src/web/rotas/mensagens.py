@@ -36,6 +36,11 @@ def _url(filtro: str, pagina: int = 1) -> str:
     return "/mensagens" + (f"?{urlencode(parametros)}" if parametros else "")
 
 
+def _so_resultado(request: Request) -> bool:
+    return (request.headers.get("HX-Request") == "true" and request.headers.get("HX-Target") == "resultado"
+            and not request.headers.get("HX-History-Restore-Request"))
+
+
 @router.get("/mensagens")
 def lista(request: Request, filtro: str | None = None, pagina: str | None = None, _: Sessao = Depends(exigir_dono)):
     filtro = regras.filtro_valido(filtro)
@@ -53,7 +58,7 @@ def lista(request: Request, filtro: str | None = None, pagina: str | None = None
         "status_rotulo": regras.STATUS_ROTULO, "status_tom": regras.STATUS_TOM,
         "voltar_para": _url(filtro, recorte.pagina),
     }
-    return renderizar(request, "mensagens/lista.html", contexto)
+    return renderizar(request, "mensagens/_resultado.html" if _so_resultado(request) else "mensagens/lista.html", contexto)
 
 
 def _id_valido(mensagem_id: str) -> str:

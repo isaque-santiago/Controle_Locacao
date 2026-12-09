@@ -33,6 +33,11 @@ def _url(filtro: str, pagina: int = 1) -> str:
     return "/pix-cora" + (f"?{urlencode(parametros)}" if parametros else "")
 
 
+def _so_resultado(request: Request) -> bool:
+    return (request.headers.get("HX-Request") == "true" and request.headers.get("HX-Target") == "resultado"
+            and not request.headers.get("HX-History-Restore-Request"))
+
+
 @router.get("/pix-cora")
 def lista(request: Request, filtro: str | None = None, pagina: str | None = None, _: Sessao = Depends(exigir_dono)):
     filtro = regras.filtro_valido(filtro)
@@ -46,4 +51,4 @@ def lista(request: Request, filtro: str | None = None, pagina: str | None = None
         "url_proxima": _url(filtro, recorte.pagina + 1) if recorte.tem_proxima else None,
         "status_rotulo": regras.STATUS_ROTULO, "status_tom": regras.STATUS_TOM,
     }
-    return renderizar(request, "pix_cora/lista.html", contexto)
+    return renderizar(request, "pix_cora/_resultado.html" if _so_resultado(request) else "pix_cora/lista.html", contexto)
