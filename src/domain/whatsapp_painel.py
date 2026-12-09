@@ -128,3 +128,8 @@ def estado_da_instancia(estado: str | None) -> str:
         "open": "conectada", "close": "desconectada (leia o QR code na Evolution)",
         "indisponivel": "Evolution fora do ar", "connecting": "conectando",
     }.get(estado, estado)
+
+
+def tom_da_instancia(estado: str | None) -> str:
+    """Tom do selo (ver `componentes.macros.selo`) para o estado da instância, na tela de Configurações."""
+    return {"open": "ok", "close": "perigo", "indisponivel": "perigo", "connecting": "atencao"}.get(estado, "neutro")

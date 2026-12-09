@@ -11,7 +11,7 @@ def test_secao_aparece_desligada_e_em_modo_teste_por_padrao(cliente, base_config
     entrar(cliente)
     html = cliente.get("/configuracoes").text
     assert 'id="cfg-whatsapp"' in html and "Envio automático por WhatsApp" in html
-    assert 'action="/configuracoes/whatsapp"' in html and "Instância do WhatsApp: <strong>ainda sem rodada</strong>" in html
+    assert 'action="/configuracoes/whatsapp"' in html and 'class="selo neutro">ainda sem rodada</span>' in html
     assert 'id="zap-ativo" name="ativo"' in html and 'id="zap-ativo" name="ativo" checked' not in html
     assert 'value="teste" checked' in html and 'value="real" checked' not in html
     assert 'id="zap-max" name="max_repeticoes" type="text" value="10"' in html
@@ -22,7 +22,7 @@ def test_mostra_o_estado_da_ultima_rodada(cliente, base_configuracoes):
                                      whatsapp_ultima_rodada_em="2026-11-06T17:35:00+00:00", whatsapp_numero_teste="5511988887777")
     entrar(cliente)
     html = cliente.get("/configuracoes").text
-    assert "desconectada (leia o QR code na Evolution)" in html and "06/11/2026 14:35" in html
+    assert 'class="selo perigo"' in html and "desconectada (leia o QR code na Evolution)" in html and "06/11/2026 14:35" in html
     assert 'value="real" checked' in html and 'value="(11) 98888-7777"' in html
 
 

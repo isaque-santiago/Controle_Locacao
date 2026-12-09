@@ -13,7 +13,7 @@ from starlette.responses import Response
 from src.domain import erros as classificacao
 from src.domain import formulario_configuracao as formulario, formulario_whatsapp, mensagens
 from src.domain.formulario_moto import ErroDeCampos
-from src.domain.whatsapp_painel import estado_da_instancia
+from src.domain.whatsapp_painel import estado_da_instancia, tom_da_instancia
 from src.domain.configuracoes import LIMITE_INTEIRO, campos_alterados
 from src.domain.valores import hoje_br
 from src.web import acoes_configuracoes, acoes_whatsapp, dados_configuracoes
@@ -33,6 +33,7 @@ def _contexto(config, valores, erros=None, erro_geral=None):
         "exemplo": dados_configuracoes.exemplo(config), "limite": LIMITE_INTEIRO,
         "w": formulario_whatsapp.valores_iniciais(config), "werros": {}, "werro_geral": None,
         "zap": {"estado": estado_da_instancia(config.get("whatsapp_ultimo_estado")),
+                "tom": tom_da_instancia(config.get("whatsapp_ultimo_estado")),
                 "ultima_rodada": config.get("whatsapp_ultima_rodada_em")},
     }
 
