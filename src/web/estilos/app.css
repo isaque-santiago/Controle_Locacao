@@ -1226,6 +1226,7 @@ a.marca-simbolo:focus-visible {outline: 3px solid var(--foco-halo); outline-offs
 .bullet-fundo {fill: var(--seg-vazio);} .bullet-valor {fill: var(--texto);}
 .bullet-marca {stroke: var(--alerta); stroke-width: 2; vector-effect: non-scaling-stroke;}
 .spark {display: block; width: 120px; height: 24px; overflow: visible;}
+.kpi-visual:has(> .spark) {display: flex; justify-content: flex-end;}
 .spark polyline {fill: none; stroke: var(--texto-2); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round;}
 .spark circle {fill: var(--texto);}
 .ocupacao-barra {flex: 1 1 100%;}
