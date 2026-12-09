@@ -1508,7 +1508,7 @@ aluga motos (cobranças avulsas por contrato, Pix estático + verificação pelo
 
 ### 26.4 Etapas (um PR por etapa; não avançar sem os critérios de aceite)
 
-1. **Visual de "Hoje" e "Atrasadas":** KPIs no topo de cada aba (qtd., total original, total de encargos, total geral conforme a aba),
+1. **Visual de "Hoje" e "Atrasadas"** (entregue em 09/12/2026, branch `feat/cobrancas-visual-hoje-atrasadas`, aguardando conferência visual): KPIs no topo de cada aba (qtd., total original, total de encargos, total geral conforme a aba),
    linha em formato de cartão com selo de situação, e os ícones de contato direto (26.2, item 4). Sem migration. *Aceite:* as duas abas
    mostram os KPIs corretos (conferidos contra `resumo_atraso`/`calcular_encargos_cobranca`) e os ícones de ligar/WhatsApp abrem com o
    número certo do cliente; pytest e preview conferidos.

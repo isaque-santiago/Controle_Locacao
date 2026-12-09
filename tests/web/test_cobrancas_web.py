@@ -139,3 +139,25 @@ def test_busca_mantem_a_aba_e_o_termo_nas_abas_e_na_pagina_inteira(cliente, base
 def test_busca_e_o_resumo_de_atraso_do_cabecalho_independem_do_filtro(cliente, base_cobrancas):
     entrar(cliente)
     assert "2 clientes" in cliente.get("/cobrancas?q=bruno").text
+
+
+def test_atrasadas_mostram_resumo_no_topo_com_original_encargos_e_total(cliente, base_cobrancas):
+    entrar(cliente)
+    html = cliente.get("/cobrancas?aba=atrasadas").text
+    # saldos 300 + 280 = 580; encargos 134 + 57 = 191; total 434 + 337 = 771
+    assert "Cobranças em atraso" in html and "Total a receber" in html
+    assert "+ R$ 191,00 de encargos" in html and "R$ 771,00" in html
+
+
+def test_hoje_mostra_total_previsto_e_contato_direto_com_o_numero_do_cliente(cliente, base_cobrancas):
+    entrar(cliente)
+    base_cobrancas.clientes[0] = {**base_cobrancas.clientes[0], "telefone": "(11) 98888-7777", "whatsapp": ""}
+    html = cliente.get("/cobrancas?aba=hoje").text
+    assert "Para cobrar hoje" in html and "Total previsto" in html and "R$ 204,00" in html
+    assert 'href="tel:+5511988887777"' in html and 'href="https://wa.me/5511988887777"' in html
+
+
+def test_cliente_sem_numero_valido_nao_mostra_botoes_de_contato(cliente, base_cobrancas):
+    entrar(cliente)
+    html = cliente.get("/cobrancas?aba=hoje").text
+    assert "tel:+" not in html and "wa.me/" not in html

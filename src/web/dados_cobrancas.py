@@ -15,11 +15,15 @@ _ABERTAS = ("aberta", "atrasada")
 def _linhas(hoje):
     """Todas as cobranças com cliente, placa e (se em aberto) os encargos de hoje."""
     placas = {m["id"]: m["placa"] for m in motos.listar()}
-    nomes = {c["id"]: c["nome"] for c in clientes.listar()}
+    cadastro = {c["id"]: c for c in clientes.listar()}
     config = cobrancas.configuracao_encargos()
     linhas = []
     for c in cobrancas.listar():
-        linha = {**c, "placa": placas.get(c["moto_id"]), "cliente": nomes.get(c["cliente_id"]), "pode_cancelar": pode_cancelar(c)}
+        cliente = cadastro.get(c["cliente_id"]) or {}
+        linha = {
+            **c, "placa": placas.get(c["moto_id"]), "cliente": cliente.get("nome"), "pode_cancelar": pode_cancelar(c),
+            "contato": cobrancas_lista.links_de_contato(cliente.get("telefone"), cliente.get("whatsapp")),
+        }
         if c["situacao"] in _ABERTAS:
             linha["encargos"] = cobrancas.calcular_encargos_cobranca(c, hoje, config)
         linhas.append(linha)
@@ -48,6 +52,7 @@ def carregar(aba, pagina, busca=""):
     itens, recorte = cobrancas_lista.montar_pagina(cobrancas_lista.ordenar(aba, selecionadas), pagina)
     return {
         "itens": itens, "pagina": recorte, "contagem": {chave: len(lista) for chave, lista in por_aba.items()},
+        "resumo": cobrancas_lista.resumo_da_aba(aba, por_aba[aba]),
         "total_atraso": total_atraso, "clientes_atrasados": clientes_atrasados,
     }
 
