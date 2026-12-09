@@ -11,6 +11,13 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 09/12/2026: mensagens em colunas
+
+- Branch `ajuste/mensagens-colunas`, a partir da `main`, com a referência da tela do cell-pag: cliente, situação, horário e ações em colunas.
+- Em celulares, as colunas se empilham. Estilos em `src/web/estilos/app.css`, e `static/css/app.css` regenerado.
+- pytest completo (`-n auto`): 3054 passed.
+- Pendente: conferir com mensagens reais (o banco de dev não tem mensagens).
+
 ### 09/12/2026: ajuste dos cartões de Mensagens
 
 - Branch `fix/mensagens-cartoes-compactos`, a partir da `main`, a partir da captura da produção (cartão muito largo, avatar "C(" e assuntos repetidos).
