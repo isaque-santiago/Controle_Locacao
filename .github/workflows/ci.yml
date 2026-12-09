@@ -57,7 +57,7 @@ jobs:
           python-version: ${{ matrix.python }}
           cache: pip
       - run: pip install -r requirements-dev.txt
-      - run: python -m pytest -q
+      - run: python -m pytest -q -n auto
 
   navegador-login:
     if: github.event_name != 'schedule'

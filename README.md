@@ -83,10 +83,12 @@ Abre em `http://localhost:8000`.
 ## Testes
 
 ```bash
-.venv/bin/python -m pytest
+.venv/bin/python -m pytest -n auto
 ```
 
-Roda só `tests/`. A suíte de navegador (`pytest e2e`, Playwright) usa o Supabase de desenvolvimento; instalação e opções em [e2e/README.md](e2e/README.md).
+Roda só `tests/`, em paralelo (um processo por núcleo, via `pytest-xdist`; omita `-n auto` para rodar em série, por
+exemplo ao depurar com `--pdb`). A suíte de navegador (`pytest e2e`, Playwright) usa o Supabase de desenvolvimento e
+roda em série (os fluxos autenticados gravam no mesmo banco de dev); instalação e opções em [e2e/README.md](e2e/README.md).
 
 ## CSS (Tailwind)
 
