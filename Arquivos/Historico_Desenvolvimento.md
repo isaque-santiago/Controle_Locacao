@@ -11,6 +11,14 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 09/12/2026: redesenho de Cobranças, Fase 1 (resumo e contato direto em Hoje e Atrasadas)
+
+- Branch `feat/cobrancas-visual-hoje-atrasadas`, a partir da `main`. Entrega a etapa 1 da seção 26 do `Projeto_Locação.md`, sem migration.
+- Atrasadas ganhou três cartões no topo (cobranças em atraso, valor original com encargos, total a receber); Hoje, dois (para cobrar hoje, total previsto).
+- Hoje e Atrasadas ganharam os botões Ligar e WhatsApp por cobrança (com o número normalizado do cadastro) e o selo de dias em atraso.
+- Testes: regras de resumo e de contato em `tests/test_cobrancas_lista.py`; telas em `tests/web/test_cobrancas_web.py`. pytest completo (`-n auto`): 3009 passed.
+- Ainda não conferido visualmente no preview (sem login na aba do navegador nesta sessão); conferir antes de abrir o PR.
+
 ### 09/12/2026: correção — conector do chat quebrado em produção (jti não era uuid)
 
 Conectar o chat do claude.ai a `lamotos.duckdns.org` (produção) dava erro 500, tanto no login quanto na renovação
