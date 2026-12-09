@@ -132,3 +132,10 @@ def test_agrupar_por_dia_ordena_por_data_e_soma_cada_dia():
     assert [g["id"] for g in grupos] == ["dia-2026-10-10", "dia-2026-10-12"]
     assert grupos[0]["total"] == regras.Decimal("100.00") and grupos[0]["dia_da_semana"] == "sábado"
     assert [c["id"] for c in grupos[1]["itens"]] == ["x", "z"] and grupos[1]["total"] == regras.Decimal("75.50")
+
+
+def test_iniciais_usam_primeira_e_ultima_palavra_e_tratam_nome_vazio():
+    assert regras.iniciais("João da Silva Ferreira") == "JF"
+    assert regras.iniciais("maria") == "MA"
+    assert regras.iniciais("  Ana   Souza ") == "AS"
+    assert regras.iniciais(None) == "?" and regras.iniciais("") == "?"
