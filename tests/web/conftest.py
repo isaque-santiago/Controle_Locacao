@@ -614,6 +614,7 @@ class BaseCobrancas:
     def __init__(self):
         self.clientes = [{"id": "cl1", "nome": "Ana <b>Souza</b>"}, {"id": "cl2", "nome": "Bruno Lima"}]
         self.motos = [{"id": "m1", "placa": "BRA2E19"}, {"id": "m2", "placa": "QRS4T21"}]
+        self.promessas = []  # contatos com promessa de pagamento (contatos_cobranca), como o banco devolveria
 
         def c(id_, cliente, moto, venc, situacao, saldo="204", valor="204", **extra):
             return {"id": id_, "contrato_id": "k1", "cliente_id": cliente, "moto_id": moto, "tipo": "locacao",
@@ -642,12 +643,12 @@ def base_cobrancas(monkeypatch):
     from src.services.cobrancas import calcular_encargos_cobranca
     from src.web import dados_cobrancas
 
-    from src.web.rotas import cobrancas_cancelamento, cobrancas_mensagem, cobrancas_pagamento
+    from src.web.rotas import cobrancas_cancelamento, cobrancas_contato, cobrancas_mensagem, cobrancas_pagamento
 
     base = BaseCobrancas()
     # "Hoje" é 07/10/2026 em todo o fluxo de Cobranças (lista, mensagem e pagamento): as rotas importam o próprio
     # `hoje_br`, então o relógio congelado precisa valer em cada módulo, e não só na camada de dados.
-    for modulo in (dados_cobrancas, cobrancas_cancelamento, cobrancas_mensagem, cobrancas_pagamento):
+    for modulo in (dados_cobrancas, cobrancas_cancelamento, cobrancas_contato, cobrancas_mensagem, cobrancas_pagamento):
         monkeypatch.setattr(modulo, "hoje_br", lambda: date(2026, 10, 7))
     monkeypatch.setattr(dados_cobrancas, "clientes", SimpleNamespace(
         listar=lambda: base.clientes, obter=lambda id_: next((c for c in base.clientes if c["id"] == id_), None)))
@@ -658,6 +659,7 @@ def base_cobrancas(monkeypatch):
         configuracao_encargos=lambda: {"multa_atraso_valor": "15", "encargo_diario_valor": "7"},
         calcular_encargos_cobranca=calcular_encargos_cobranca,
         historicos_pagamentos=lambda ids: {i: base.pagamentos.get(i, []) for i in ids},
+        listar_promessas=lambda: base.promessas,
     ))
     return base
 
@@ -763,6 +765,7 @@ class AcoesCobrancasFalsas:
     def __init__(self):
         self.pagamentos: list[tuple] = []
         self.cancelamentos: list[tuple] = []
+        self.contatos: list[tuple] = []
         self.falhar_com: Exception | None = None
 
     def registrar_pagamento(self, cobranca_id, data, principal, extras, forma, observacoes, chave_operacao):
@@ -777,6 +780,12 @@ class AcoesCobrancasFalsas:
         self.cancelamentos.append((cobranca_id, motivo))
         return {"cobranca_id": cobranca_id, "status": "cancelada"}
 
+    def registrar_contato(self, cobranca_id, dados):
+        if self.falhar_com is not None:
+            raise self.falhar_com
+        self.contatos.append((cobranca_id, dados))
+        return {"contato_id": "novo"}
+
 
 @pytest.fixture(autouse=True)
 def acoes_cobrancas_falsas(monkeypatch):
@@ -785,6 +794,7 @@ def acoes_cobrancas_falsas(monkeypatch):
     falsas = AcoesCobrancasFalsas()
     monkeypatch.setattr(acoes_cobrancas, "registrar_pagamento", falsas.registrar_pagamento)
     monkeypatch.setattr(acoes_cobrancas, "cancelar_cobranca", falsas.cancelar_cobranca)
+    monkeypatch.setattr(acoes_cobrancas, "registrar_contato", falsas.registrar_contato)
     return falsas
 
 

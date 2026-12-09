@@ -11,6 +11,16 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 09/12/2026: redesenho de Cobranças, Fase 3 (contato de cobrança e promessas de pagamento)
+
+- Branch `feat/cobrancas-contatos-promessas`, a partir da `main`. Entrega a etapa 3 (contato e promessas) da seção 26 do `Projeto_Locação.md`; a ordem confirmada com o dono ficou: 3 = contato e promessas, 4 = acordo (a seção 26 foi ajustada para isso).
+- Migration `20261209120000_contatos_cobranca.sql`: tabela `contatos_cobranca` (por contrato; leitura só do dono) e a RPC `rpc_registrar_contato_cobranca`, única forma de gravar.
+- Regras em `src/domain/contatos_cobranca.py` (promessa mais recente por contrato, estados hoje, pendente, quebrada e cumprida, validação do formulário), com testes em `tests/test_contatos_cobranca.py`.
+- Telas: botão Contato nas abas Hoje e Atrasadas (diálogo e página), selo da promessa na linha. Testes em `tests/web/test_cobrancas_contato_web.py`.
+- pytest completo (`-n auto`): 3032 passed.
+- **Pendente antes de testar no preview:** aplicar a migration `20261209120000_contatos_cobranca.sql` no banco de dev. Sem ela, a tela de Cobranças falha ao ler a tabela `contatos_cobranca`.
+- Pendente: conferência visual e aplicação em produção só depois do PR.
+
 ### 09/12/2026: redesenho de Cobranças, Fase 2 (Próximas cobranças agrupada por dia)
 
 - Branch `feat/cobrancas-proximas-agrupadas`, a partir da `main` (com a Fase 1 já mesclada, PR 285). Entrega a etapa 2 da seção 26 do `Projeto_Locação.md`, sem migration.

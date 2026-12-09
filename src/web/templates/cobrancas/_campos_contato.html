@@ -1,0 +1,7 @@
+{% from "componentes/macros.html" import area_texto, placa, campo, campo_lista %}
+{# Campos do registro de contato (diálogo e página). Contexto: c, tipos, resultados, tipo, resultado, promessa_para, nota, erros, maximo. #}
+<div class="largo flex flex-wrap items-center gap-3">{{ placa(c.placa|placa_br) if c.placa }}<span><b>{{ c.cliente }}</b> · {{ c.tipo|tipo_cobranca }} · vencimento <span class="mono">{{ c.vencimento|data_br }}</span> · <span class="mono">{{ c.valor|moeda }}</span></span></div>
+{{ campo_lista("f-tipo-contato", "Como foi o contato", tipos, nome="tipo", selecionado=tipo, erro=erros.tipo) }}
+{{ campo_lista("f-resultado-contato", "Resultado", resultados, nome="resultado", selecionado=resultado, erro=erros.resultado) }}
+{{ campo("f-promessa-contato", "Prometeu pagar até", nome="promessa_para", valor=promessa_para, tipo="date", erro=erros.promessa_para, ajuda="Preencha só quando o cliente prometeu pagar.") }}
+{{ area_texto("f-nota-contato", "Anotação", nome="nota", valor=nota, erro=erros.nota, largo=True, linhas=3, maximo=maximo) }}
