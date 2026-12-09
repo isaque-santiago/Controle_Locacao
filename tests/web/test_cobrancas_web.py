@@ -98,7 +98,7 @@ def test_nome_leva_a_ficha_do_cliente_e_placa_a_do_veiculo(cliente, base_cobranc
     entrar(cliente)
     for aba in ("hoje", "atrasadas", "proximos", "pagas"):
         html = cliente.get(f"/cobrancas?aba={aba}").text
-        assert 'class="link-nome rc-so-larga" href="/clientes/cl1">' in html, aba
+        assert 'href="/clientes/cl1"' in html, aba
         assert '<a class="link-nome" href="/motos/m1"><span class="placa">BRA-2E19</span></a>' in html, aba
 
 
@@ -153,7 +153,7 @@ def test_hoje_mostra_total_previsto_e_contato_direto_com_o_numero_do_cliente(cli
     entrar(cliente)
     base_cobrancas.clientes[0] = {**base_cobrancas.clientes[0], "telefone": "(11) 98888-7777", "whatsapp": ""}
     html = cliente.get("/cobrancas?aba=hoje").text
-    assert "Para cobrar hoje" in html and "Total previsto" in html and "R$ 204,00" in html
+    assert "Para cobrar" in html and "Total previsto" in html and "R$ 204,00" in html
     assert 'href="tel:+5511988887777"' in html and 'href="https://wa.me/5511988887777"' in html
 
 
@@ -185,3 +185,12 @@ def test_proximas_cobrancas_no_desenho_do_cell_pag_com_faixa_de_dias_e_cartoes(c
     assert 'class="avatar" aria-hidden="true">' in html
     assert 'href="/cobrancas/p1/negociar"' in html and 'href="/cobrancas/p1/cancelar"' in html
     assert "proximas_cobrancas.js" in html
+
+
+def test_hoje_no_desenho_do_cell_pag_com_data_por_extenso_kpis_e_cartoes(cliente, base_cobrancas):
+    entrar(cliente)
+    html = cliente.get("/cobrancas?aba=hoje").text
+    assert "quarta-feira, 7 de outubro de 2026" in html and 'class="cobrar-data"' in html
+    assert "Atrasados" in html and 'class="cobrar-cartao"' in html
+    assert "vence <span class=\"mono\">07/10/2026</span>" in html
+    assert 'class="cobrar-acoes"' in html and "Registrar pagamento" in html and 'href="/cobrancas/h1/pagar"' in html
