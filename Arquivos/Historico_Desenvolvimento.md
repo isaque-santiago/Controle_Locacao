@@ -11,6 +11,23 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 09/12/2026: correção — conector do chat quebrado em produção (jti não era uuid)
+
+Conectar o chat do claude.ai a `lamotos.duckdns.org` (produção) dava erro 500, tanto no login quanto na renovação
+automática do token. O log do Coolify apontou `invalid input syntax for type uuid: "SLMryiuAl8vlYZ5L"` em
+`rpc_conector_selo_valido`. Causa: a migration `20261207120000_conector_revogacao_token.sql` (lacuna 2, revogação
+de token por pessoa) criou `conector_tokens.jti` como `uuid`, mas o `jti` que `Conector.selar()` gera
+(`src/web/selos_conector.py`) vinha de `secrets.token_urlsafe(12)` — não é um UUID. Toda gravação (`selar_token`)
+e consulta (`selo_valido`, `consumir_token`) falhava nesse descompasso de tipo desde que a persistência entrou no
+ar; a tabela `conector_tokens` nunca chegou a ter uma linha gravada com sucesso, então não havia dado a migrar.
+O roteiro SQL de verificação da época (`verificar_conector_revogacao_token.sql`) não pegou o problema porque
+testava as RPCs direto com `gen_random_uuid()`, nunca com o formato real gerado pelo Python; os testes também não
+pegaram, porque a fake de persistência dos testes é um dict em memória, sem tipo de coluna.
+
+Correção: `jti` passa a ser `uuid.uuid4()` (não precisou de migration — schema e RPCs já esperavam uuid).
+Acrescentado teste que confere o formato do jti gravado, para não repetir essa lacuna. `pytest` verde nos
+arquivos do conector.
+
 ### 09/12/2026: gráfico da Caixa do mês alinhado à direita
 
 Pedido do dono: o sparkline dos últimos 6 meses do card "Caixa do mês" (aba Hoje) ficava colado à esquerda, deixando o lado direito
