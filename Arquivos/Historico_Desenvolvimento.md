@@ -11,6 +11,22 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 09/12/2026: card "Em atraso" equilibrado com os demais no Dashboard
+
+Pedido do dono: o card "Em atraso" (aba Hoje) tinha muito mais informação que os outros três da mesma
+linha (A cobrar, Frota, Caixa do mês), o que deixava a fileira desarmônica — como a grade estica todos os
+cards para a altura do maior, os outros ficavam com bastante espaço vazio. Causa: além do detalhe, dos
+encargos e da barra colorida (que os outros cards também têm, no máximo), "Em atraso" ainda tinha uma lista
+com o valor e a quantidade de contratos de cada faixa de atraso (`legenda_faixas`, em
+`dashboard/_apoio.html`), bem mais alta que o conteúdo dos outros três. Removida a lista: a barra colorida
+já mostra a proporção entre as faixas, e o detalhe por contrato continua em "Cobrar agora" (na mesma página)
+e em `/cobrancas?aba=atrasadas`. O card volta ao mesmo formato dos outros (título, valor, detalhe, extra,
+barra) — removida também a regra de CSS que forçava esse card a ocupar a linha inteira no celular, sem mais
+necessidade. Testado no preview (login manual do dono): os quatro cards ficam com a mesma altura, em telas
+largas e no celular, nos dois temas, sem erros no console. `pytest` verde (2999 em 3000; a única falha é
+`test_conector.py::test_sem_servico_do_banco_so_o_ping_funciona`, pré-existente e sem relação com esta
+tarefa).
+
 ### 09/12/2026: filtro de situação de Mensagens e Pix Cora no padrão das outras telas
 
 Pedido do dono: os botões de filtro de situação em "Mensagens" e "Pix Cora" estavam diferentes do resto do
