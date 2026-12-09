@@ -11,6 +11,14 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 09/12/2026: filtros segmentados nas listas
+
+- Branch `feat/filtros-segmentados`, a partir da `main`, no modelo do cell-pag: opções lado a lado com a contagem, na mesma linha da busca.
+- O macro `filtro_colapsavel` passou a renderizar o segmentado (mesmo nome e assinatura). Clientes, Contratos, Veículos, Documentos e Vistorias têm o filtro na barra da busca; Mensagens e Pix Cora, na barra só com o filtro.
+- Ficaram de fora: Manutenção (filtro atrelado às abas) e o seletor de período de Cobranças (cabeçalho).
+- Testes de marcação ajustados. pytest completo (`-n auto`): 3054 passed.
+- Pendente: conferir visualmente em tema claro e escuro, em celular e desktop. O preview caiu na tela de login por inatividade.
+
 ### 09/12/2026: mensagens em colunas
 
 - Branch `ajuste/mensagens-colunas`, a partir da `main`, com a referência da tela do cell-pag: cliente, situação, horário e ações em colunas.
