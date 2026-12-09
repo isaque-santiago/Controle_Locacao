@@ -11,6 +11,13 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 09/12/2026: gráfico da Caixa do mês alinhado à direita
+
+Pedido do dono: o sparkline dos últimos 6 meses do card "Caixa do mês" (aba Hoje) ficava colado à esquerda, deixando o lado direito
+do card vazio. Corrigido em `src/web/estilos/app.css`: a região que contém o sparkline (`.kpi-visual:has(> .spark)`) passa a ser um flex
+alinhado à direita. Só esse card é afetado; a barra de Frota e a de Em atraso continuam ocupando a largura toda. Testado no preview
+(desktop e celular 375px): o gráfico fica à direita nos dois tamanhos. `pytest -n auto` verde (3000 de 3000).
+
 ### 09/12/2026: corrigida a falha pré-existente do pytest e suíte rodando em paralelo
 
 Pedido do dono: investigar a falha que aparecia sempre no fim do `pytest` (`test_conector.py::test_sem_servico_do_banco_so_o_ping_funciona`,
