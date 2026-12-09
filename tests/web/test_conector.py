@@ -47,8 +47,16 @@ def executor():
     return ExecutorFalso()
 
 
+def _sem_usuario_de_servico():
+    raise RuntimeError("Usuário de serviço do conector não configurado (forçado pelo teste).")
+
+
 @pytest.fixture
-def cli(servico, relogio):
+def cli(servico, relogio, monkeypatch):
+    """App sem o usuário de serviço do banco: o `.env` de desenvolvimento pode trazer
+    SERVICO_CONECTOR_EMAIL/SENHA (para testar o conector de verdade na preview), então força esse caminho
+    aqui para o teste não depender do que está configurado na máquina de quem roda o pytest."""
+    monkeypatch.setattr("src.config.get_servico_conector", _sem_usuario_de_servico)
     return TestClient(_app(servico, relogio), follow_redirects=False, raise_server_exceptions=False)
 
 
