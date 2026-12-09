@@ -128,6 +128,15 @@ def contato_registrado(cliente, resultado):
     return _toast(f"Contato com {cliente} registrado ({resultado.lower()}).")
 
 
+def acordo_registrado(cliente, descricao):
+    """`Acordo com Ana Souza registrado: perdão de R$ 20,00 dos encargos.`"""
+    return _toast(f"Acordo com {cliente} registrado: {descricao}.")
+
+
+def acordo_desfeito():
+    return _toast("Acordo desfeito. A cobrança voltou ao que era antes.")
+
+
 def cobranca_cancelada(tipo, cliente, valor):
     """`Cobrança de Locação de Ana Souza (R$ 450,00) cancelada.` — sai da dívida e das listas; o motivo fica guardado."""
     return _toast(f"Cobrança de {tipo} de {cliente} ({moeda(valor)}) cancelada. O motivo ficou registrado.")

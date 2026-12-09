@@ -9,6 +9,7 @@ from typing import Optional
 from postgrest.exceptions import APIError
 
 from src.db import usuario_id_atual
+from src.domain import acordo_cobranca
 from src.domain.encargos import calcular_encargos
 from src.domain.mensagens_banco import para_o_usuario
 from src.repositories import cobrancas, configuracoes, pagamentos
@@ -40,7 +41,7 @@ def calcular_encargos_cobranca(
 
     Passe `config` para calcular várias cobranças sem reler as configurações."""
     config = config or configuracoes.obter()
-    return calcular_encargos(
+    encargos = calcular_encargos(
         tipo=cobranca["tipo"],
         saldo=Decimal(str(cobranca["saldo"])),
         vencimento=date.fromisoformat(cobranca["vencimento"]),
@@ -48,6 +49,8 @@ def calcular_encargos_cobranca(
         multa_valor=Decimal(str(config["multa_atraso_valor"])),
         adicional_diario_valor=Decimal(str(config["encargo_diario_valor"])),
     )
+    # Encargo perdoado em acordo (seção 26, Fase 4) é abatido do que se cobra.
+    return acordo_cobranca.aplicar_perdao(encargos, cobranca.get("encargos_perdoados"))
 
 
 def registrar_pagamento(
@@ -74,6 +77,30 @@ def registrar_pagamento(
         "observacoes": observacoes,
     }
     return pagamentos.criar(dados, chave_operacao)
+
+
+def negociar_cobranca(cobranca_id: str, dados: dict) -> dict:
+    """Registra o acordo (perdão de encargos ou nova data) na RPC; quando ela recusa, a mensagem vira um erro para a tela."""
+    try:
+        return cobrancas.negociar_via_rpc(cobranca_id, dados)
+    except APIError as erro:
+        if erro.code == _CODIGO_REGRA_DE_NEGOCIO:
+            raise ValueError(para_o_usuario(erro.message)) from erro
+        raise
+
+
+def desfazer_acordo(acordo_id: str) -> dict:
+    """Desfaz um acordo ativo, se a cobrança ainda não tiver pagamento e não houver acordo mais novo."""
+    try:
+        return cobrancas.desfazer_acordo_via_rpc(acordo_id)
+    except APIError as erro:
+        if erro.code == _CODIGO_REGRA_DE_NEGOCIO:
+            raise ValueError(para_o_usuario(erro.message)) from erro
+        raise
+
+
+def listar_acordos() -> list[dict]:
+    return cobrancas.listar_acordos()
 
 
 def cancelar_cobranca(cobranca_id: str, motivo: str) -> dict:

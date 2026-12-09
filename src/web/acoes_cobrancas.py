@@ -15,6 +15,15 @@ def registrar_contato(cobranca_id, dados):
     return cobrancas.registrar_contato(cobranca_id, dados)
 
 
+def negociar_cobranca(cobranca_id, dados):
+    """Registra o acordo sobre a cobrança (perdão de encargos ou nova data)."""
+    return cobrancas.negociar_cobranca(cobranca_id, dados)
+
+
+def desfazer_acordo(acordo_id):
+    return cobrancas.desfazer_acordo(acordo_id)
+
+
 def cancelar_cobranca(cobranca_id, motivo):
     """Cancela a cobrança em aberto e sem pagamento; o motivo fica guardado com ela."""
     return cobrancas.cancelar_cobranca(cobranca_id, motivo)
