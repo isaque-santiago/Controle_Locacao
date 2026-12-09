@@ -1448,3 +1448,84 @@ Nenhuma pendência bloqueante restante para as etapas 1 a 4. A etapa 5 (tela de 
 
 - Se, no futuro, a chave Pix deixar de ser compartilhada entre os negócios do Alisson, a regra do item 25.2.5 (ignorar o que não fecha aqui) pode ser revista.
 - Ainda não houve nenhum Pix de teste controlado batendo CPF+nome+valor com uma cobrança aberta — o caminho de baixa automática (e não só o de "ignorado") segue sem confirmação em produção; validar no primeiro pagamento real de um locatário por essa via.
+
+---
+
+## 26. Redesenho da tela de Cobranças, inspirado no cell-pag (desenho de 09/12/2026; nenhuma etapa entregue ainda)
+
+Pedido do dono: estudar as telas **Cobrar hoje** e **Próximas cobranças** do sistema `cell-pag` (outro sistema do Alisson, financiamento
+de celulares) e adaptar o que fizer sentido para a tela **Cobranças** do Controle_Locação. Levantamento feito lendo o código-fonte do
+`cell-pag` (`/home/alisson/Projetos/Trabalho/cell-pag`) e as duas telas ao vivo, logado pelo dono.
+
+### 26.1 Diferenças de domínio entre os dois sistemas
+
+O cell-pag financia celulares (parcelas de um contrato, com Pix dinâmico via Cora e bloqueio remoto do aparelho); o Controle_Locação
+aluga motos (cobranças avulsas por contrato, Pix estático + verificação pelo extrato — seção 25). Nem tudo do cell-pag se aplica:
+- **Alerta de bloqueio de aparelho** e o **Pix por cobrança com status próprio** (gerado, aguardando, pago) não têm equivalente aqui.
+- O **status de envio por linha** ("Pix: aguardando" / "Mensagem: enviada") do cell-pag é por cobrança; no Controle_Locação o envio de
+  WhatsApp é em lote, por grupo do cliente (seção 20), não por cobrança — não dá para repetir esse selo linha a linha sem redesenhar
+  o envio. Fica fora desta tarefa.
+- **Pausar/retomar cobranças automáticas** já existe no Controle_Locação, mas em Configurações (`cfg-whatsapp`), não na tela de
+  Cobranças — não duplicar o controle aqui.
+
+### 26.2 Decisões do dono (09/12/2026)
+
+1. **Abas "Hoje" e "Atrasadas" continuam separadas** (o cell-pag junta as duas numa lista só, "Cobrar hoje"; decisão explícita de manter
+   como está, só com o novo visual em cada uma).
+2. **"Próximos 7 dias" vira "Próximas cobranças"**, com janela ajustável (7/14/30 dias) e as cobranças agrupadas por data de vencimento,
+   com subtotal por dia — como no cell-pag.
+3. **Duas funcionalidades novas de domínio, no desenho do cell-pag** (não a versão simplificada cogitada no início):
+   - **Acordo** (negociar uma cobrança atrasada): tabela de registro (uma linha por negociação), não um booleano. Perdão de encargos é
+     um **valor** (`Decimal`), não tudo ou nada; "nova data" guarda a data anterior e zera o abono perdoado (o atraso recomeça a contar
+     da nova data). Cada registro guarda o estado anterior e pode ser **desfeito** enquanto a cobrança não tiver pagamento e não houver
+     um acordo mais novo por cima — mesmo mecanismo do `Acordo`/`aplicar_acordo`/`desfazer_acordo` em `apps/pagamentos/acordos.py` e
+     `models.py` do cell-pag.
+   - **Contato de cobrança** (registrar que falou com o cliente): tipo de contato (ligação/WhatsApp/pessoalmente/outro) e resultado
+     (prometeu pagar/não atendeu/contestou o valor/outro); só quando o resultado é "prometeu pagar" tem a data da promessa. É por
+     **contrato**, não por cobrança específica, e só a mais recente de cada contrato conta. Uma promessa é **cumprida** quando entra
+     qualquer pagamento do contrato depois dela ser registrada (não precisa ser exatamente daquela parcela) — mesmo mecanismo de
+     `ContatoDeCobranca`/`promessas_em_aberto` em `apps/pagamentos/contatos.py` e `models.py` do cell-pag.
+4. **Contato direto por linha** (ligar e abrir WhatsApp): adicionar ícones de `tel:`/`wa.me` em cada linha de cobrança, usando o
+   telefone já cadastrado do cliente (`clientes.telefone`/`whatsapp`, normalizado por `src/domain/numero_whatsapp.py`). Sem mudança de
+   schema.
+
+### 26.3 Desenho de dados (a confirmar no detalhe ao implementar cada etapa)
+
+- **Acordo** — nova tabela (nome provisório `acordos_cobranca`): `id`, `cobranca_id` (referencia `cobrancas`), `tipo`
+  (`perdao_encargos`/`nova_data`), `encargos_perdoados numeric(12,2)`, `vencimento_anterior date`, `nova_data date`,
+  `encargos_perdoados_anterior numeric(12,2)` (para desfazer), `nota`, `criado_por`, `criado_em`, `desfeito_em`, `desfeito_por`.
+  `cobrancas` ganha `vencimento_original date` (preenchido só na primeira renegociação) e `encargos_perdoados numeric(12,2) default 0`
+  (abatido do que `calcular_encargos_cobranca` devolve). RPC única (`rpc_negociar_cobranca`, por mexer em duas tabelas numa
+  transação só, regra do projeto) cuidando das duas variantes e do desfazer, com motivo obrigatório — mesmo padrão de
+  `rpc_cancelar_cobranca` (seção 22).
+- **Contato de cobrança** — nova tabela (nome provisório `contatos_cobranca`): `id`, `contrato_id` (referencia `contratos`), `tipo`
+  (`ligacao`/`whatsapp`/`pessoalmente`/`outro`), `resultado` (`promessa`/`sem_resposta`/`contestou`/`outro`), `promessa_para date`
+  (só quando `resultado = promessa`), `nota`, `criado_por`, `criado_em`. Leitura simples (a "promessa em aberto" de um contrato é
+  derivada: a mais recente com `resultado = promessa` e sem pagamento depois dela) — não precisa de RPC de negócio complexa, só
+  escrita de uma tabela (ainda assim, RPC simples, nunca `insert` direto da página).
+- **Próximas cobranças agrupadas** — sem mudança de schema; só regra nova em `src/domain/cobrancas_lista.py` (agrupar por data,
+  janela 7/14/30) e ajuste de rota/template, no padrão HTMX já usado em Mensagens/Pix Cora/Documentos (`filtro_colapsavel`).
+
+### 26.4 Etapas (um PR por etapa; não avançar sem os critérios de aceite)
+
+1. **Visual de "Hoje" e "Atrasadas":** KPIs no topo de cada aba (qtd., total original, total de encargos, total geral conforme a aba),
+   linha em formato de cartão com selo de situação, e os ícones de contato direto (26.2, item 4). Sem migration. *Aceite:* as duas abas
+   mostram os KPIs corretos (conferidos contra `resumo_atraso`/`calcular_encargos_cobranca`) e os ícones de ligar/WhatsApp abrem com o
+   número certo do cliente; pytest e preview conferidos.
+2. **"Próximas cobranças" agrupada:** janela 7/14/30 dias, cobranças agrupadas por data com subtotal, no padrão de filtro já usado
+   no projeto. *Aceite:* trocar a janela muda o total e os grupos; a soma dos subtotais bate com o total da janela; pytest e preview
+   conferidos.
+3. **Acordo (negociar):** migration, RPC, regras em `src/domain`, tela de negociação (perdoar encargos ou nova data) e exibição do
+   acordo ativo na linha da cobrança (com desfazer). *Aceite:* perdão parcial reduz exatamente o valor perdoado dos encargos
+   calculados; nova data reseta o abono e preserva a data original; desfazer só funciona sem pagamento e sem acordo mais novo por
+   cima; pytest cobrindo as regras puras e a RPC.
+4. **Contato de cobrança (promessas):** migration, regras em `src/domain`, formulário de registro e selo de promessa na linha (hoje,
+   pendente, quebrada) nas abas Hoje/Atrasadas. *Aceite:* só a promessa mais recente de cada contrato conta; promessa marcada como
+   cumprida quando entra um pagamento do contrato depois do registro; pytest cobrindo os três estados.
+
+### 26.5 Pendências de esclarecimento
+
+- Nomes definitivos das tabelas/colunas novas (`acordos_cobranca`, `contatos_cobranca` e os campos de 26.3 são provisórios; confirmar
+  no PR de cada etapa, já que mexem em schema).
+- Se "Contato de cobrança" deve aparecer também na aba Pagas/Próximas (hoje o desenho só cobre Hoje/Atrasadas, onde a cobrança do
+  cliente é mais urgente).
