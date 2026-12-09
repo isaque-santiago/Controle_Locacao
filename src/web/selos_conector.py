@@ -11,7 +11,7 @@ OAuth (`selar("cli", ...)`) nunca carrega `sub` (não é de uma pessoa específi
 import json
 import logging
 import os
-import secrets
+import uuid
 from threading import Lock
 from time import time
 from typing import Callable, Protocol
@@ -71,7 +71,7 @@ class Conector:
         self._persistencia = persistencia
 
     def selar(self, tipo: str, dados: dict, validade: float) -> str:
-        carga = {**dados, "t": tipo, "e": self._relogio() + validade, "j": secrets.token_urlsafe(12)}
+        carga = {**dados, "t": tipo, "e": self._relogio() + validade, "j": str(uuid.uuid4())}
         selo = self._fernet.encrypt_at_time(json.dumps(carga).encode(), int(self._relogio())).decode()
         tipo_db = _TIPOS_PERSISTIDOS.get(tipo)
         if self._persistencia is not None and tipo_db and dados.get("sub"):
