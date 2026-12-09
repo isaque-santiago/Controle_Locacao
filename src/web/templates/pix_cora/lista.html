@@ -3,7 +3,7 @@
 {% block conteudo %}
 {% set na_pagina = True %}
 {% call cabecalho_pagina("Pix Cora", "Pagamentos por Pix confirmados pelo extrato do Cora (auditoria, só leitura)") %}
-{{ filtro_colapsavel("Situação", "Filtrar por situação", chips, filtro) }}
 {% endcall %}
+<div class="barra-filtros"><span></span>{{ filtro_colapsavel("Situação", "Filtrar por situação", chips, filtro) }}</div>
 <div id="resultado" tabindex="-1">{% include "pix_cora/_resultado.html" %}</div>
 {% endblock %}

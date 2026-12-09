@@ -1664,3 +1664,16 @@ dialog.gaveta::backdrop {background: var(--veu);}
   .mensagem-hora {grid-area: hora; justify-items: end; text-align: right;}
   .mensagem-acoes {grid-area: acoes; justify-content: flex-start;}
 }
+
+/* Filtros segmentados (desenho do cell-pag): opções lado a lado com a contagem, na mesma linha da busca */
+.barra-filtros > .filtro-pagina {justify-self: end; min-width: 0; max-width: 100%;}
+.filtro-segmentado {display: flex; align-items: center; gap: 2px; max-width: 100%; padding: 3px; overflow-x: auto; scrollbar-width: thin; border: 1px solid var(--linha); border-radius: var(--raio-campo); background: var(--superficie-elevada);}
+.filtro-seg {flex: none; display: inline-flex; align-items: center; gap: var(--e2); min-height: 36px; padding: 0 var(--e3); border-radius: var(--raio-sm); color: var(--texto-2); font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap; transition: background-color 150ms ease, color 150ms ease;}
+.filtro-seg:hover {background: var(--superficie-hover); color: var(--texto);}
+.filtro-seg b {font: 600 11.5px var(--fonte-num); padding: 1px 7px; border-radius: 99px; background: var(--superficie-hover); color: var(--texto-2);}
+.filtro-seg.ativo {background: var(--btn); color: var(--btn-texto); font-weight: 600;}
+.filtro-seg.ativo b {background: rgba(255, 255, 255, .22); color: inherit;}
+.filtro-seg:focus-visible {outline: 2px solid var(--btn); outline-offset: 2px;}
+@media (max-width: 760px) {
+  .barra-filtros > .filtro-pagina {justify-self: stretch;}
+}
