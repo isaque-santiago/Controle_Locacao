@@ -11,6 +11,22 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 09/12/2026: filtro de situação de Mensagens e Pix Cora no padrão das outras telas
+
+Pedido do dono: os botões de filtro de situação em "Mensagens" e "Pix Cora" estavam diferentes do resto do
+sistema. Causa: as duas telas ainda usavam o estilo mais antigo de chips soltos (`<nav class="chips">`)
+abaixo do cabeçalho, de antes de outras listas (clientes, contratos, motos, manutenção, vistorias,
+documentos) adotarem o filtro colapsável — um botão único no cabeçalho ("Situação: <opção atual>") que abre
+a lista de opções, com troca do resultado por HTMX, sem recarregar a página (macro `filtro_colapsavel` em
+`componentes/macros.html`). Corrigido em `mensagens/lista.html` e `pix_cora/lista.html` (chamando
+`filtro_colapsavel` no cabeçalho, igual às demais telas) e extraído o conteúdo de cada lista para um novo
+`_resultado.html`, incluído num `<div id="resultado">`; as rotas (`rotas/mensagens.py`, `rotas/pix_cora.py`)
+ganharam a função `_so_resultado()` (mesma de `rotas/documentos.py`) para responder só o parcial quando o
+HTMX troca o filtro ou a página. Testado no preview (login manual do dono): o botão abre a lista de opções,
+a troca de filtro atualiza a URL e a tabela sem recarregar a página, sem erros no console. `pytest` verde
+(2999 em 3000; a única falha é `test_conector.py::test_sem_servico_do_banco_so_o_ping_funciona`,
+pré-existente e sem relação com esta tarefa).
+
 ### 09/12/2026: card de "Envio automático por WhatsApp" mais bonito em Configurações
 
 Pedido do dono: deixar o card "Envio automático por WhatsApp" da tela de Configurações mais bonito — antes
