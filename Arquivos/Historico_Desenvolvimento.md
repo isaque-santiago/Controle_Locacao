@@ -11,6 +11,14 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 09/12/2026: redesenho de Cobranças, Fase 2 (Próximas cobranças agrupada por dia)
+
+- Branch `feat/cobrancas-proximas-agrupadas`, a partir da `main` (com a Fase 1 já mesclada, PR 285). Entrega a etapa 2 da seção 26 do `Projeto_Locação.md`, sem migration.
+- A antiga aba Próximos 7 dias virou **Próximas cobranças**, com seletor de janela de 7, 14 ou 30 dias. Cada dia vem com cabeçalho e total, e uma faixa de dias leva ao grupo. A aba não pagina.
+- Regras em `src/domain/cobrancas_lista.py` (janela, filtro da janela, agrupamento por dia), com testes em `tests/test_cobrancas_lista.py`; telas em `tests/web/test_cobrancas_web.py`.
+- pytest completo (`-n auto`): 3013 passed.
+- Pendente: conferência visual no preview antes do PR.
+
 ### 09/12/2026: redesenho de Cobranças, Fase 1 (resumo e contato direto em Hoje e Atrasadas)
 
 - Branch `feat/cobrancas-visual-hoje-atrasadas`, a partir da `main`. Entrega a etapa 1 da seção 26 do `Projeto_Locação.md`, sem migration.

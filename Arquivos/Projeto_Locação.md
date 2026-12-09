@@ -1512,7 +1512,7 @@ aluga motos (cobranças avulsas por contrato, Pix estático + verificação pelo
    linha em formato de cartão com selo de situação, e os ícones de contato direto (26.2, item 4). Sem migration. *Aceite:* as duas abas
    mostram os KPIs corretos (conferidos contra `resumo_atraso`/`calcular_encargos_cobranca`) e os ícones de ligar/WhatsApp abrem com o
    número certo do cliente; pytest e preview conferidos.
-2. **"Próximas cobranças" agrupada:** janela 7/14/30 dias, cobranças agrupadas por data com subtotal, no padrão de filtro já usado
+2. **"Próximas cobranças" agrupada** (código entregue em 09/12/2026, branch `feat/cobrancas-proximas-agrupadas`, aguardando conferência visual): janela 7/14/30 dias, cobranças agrupadas por data com subtotal, no padrão de filtro já usado
    no projeto. *Aceite:* trocar a janela muda o total e os grupos; a soma dos subtotais bate com o total da janela; pytest e preview
    conferidos.
 3. **Acordo (negociar):** migration, RPC, regras em `src/domain`, tela de negociação (perdoar encargos ou nova data) e exibição do
