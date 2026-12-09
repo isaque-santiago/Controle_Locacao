@@ -39,8 +39,8 @@ def test_locatario_do_contrato_ativo_e_escapado(cliente):
 def test_chips_mostram_contagens_e_marcam_o_filtro_atual(cliente):
     entrar(cliente)
     html = cliente.get("/motos?situacao=alugada").text
-    assert re.search(r'<a class="chip" href="/motos\?situacao=alugada"[^>]*aria-current="true">Alugada <b>1</b>', html)
-    assert re.search(r'<a class="chip" href="/motos"[^>]*>Todas <b>3</b></a>', html)
+    assert re.search(r'<a class="filtro-seg ativo" href="/motos\?situacao=alugada"[^>]*aria-current="true">Alugada <b>1</b>', html)
+    assert re.search(r'<a class="filtro-seg" href="/motos"[^>]*>Todas <b>3</b></a>', html)
     assert "Honda CG 101" in html and "Factor" not in html
 
 
@@ -110,7 +110,7 @@ def test_tamanho_da_pagina_e_escolhido_na_lista(cliente, base_motos):
 def test_htmx_devolve_so_o_resultado(cliente):
     entrar(cliente)
     html = cliente.get("/motos?situacao=alugada", headers=HTMX).text
-    assert "<html" not in html and 'class="chips filtro-opcoes"' in html and "Honda CG 101" in html
+    assert "<html" not in html and 'class="filtro-segmentado"' in html and "Honda CG 101" in html
 
 
 def test_restaurar_o_historico_do_htmx_devolve_a_pagina_inteira(cliente):
