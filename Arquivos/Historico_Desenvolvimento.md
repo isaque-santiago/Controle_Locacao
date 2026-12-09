@@ -11,6 +11,29 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 09/12/2026: corrigida a falha pré-existente do pytest e suíte rodando em paralelo
+
+Pedido do dono: investigar a falha que aparecia sempre no fim do `pytest` (`test_conector.py::test_sem_servico_do_banco_so_o_ping_funciona`,
+até aqui documentada como "pré-existente e sem relação") e achar uma forma de a suíte rodar mais rápido, já
+que cada tarefa rodava a suíte inteira (uns 4 minutos) mais de uma vez.
+
+- **A falha:** não era um bug do app, e sim do teste. A fixture `cli` (app sem o usuário de serviço do banco)
+  não isolava o ambiente: se o `.env` de desenvolvimento (que aponta a preview para o Supabase de dev) também
+  tivesse `SERVICO_CONECTOR_EMAIL`/`SENHA` — como estava nesta máquina —, o app tentava mesmo entrar no
+  Supabase, que recusava o usuário, e a mensagem de erro vinha diferente da que o teste espera. Corrigido
+  forçando esse caminho com `monkeypatch` em `src.config.get_servico_conector`, do mesmo jeito que
+  `tests/test_servico_conector.py` já fazia para o caso equivalente — o teste deixa de depender do que está
+  configurado na máquina de quem roda o pytest.
+- **A velocidade:** a suíte (`tests/`) tem uns 3000 testes pequenos, nenhum individualmente lento — a demora
+  vinha da soma. Com `pytest-xdist` (`pytest -n auto`, um processo por núcleo) caiu de uns 4 minutos para uns
+  40 segundos nesta máquina (16 núcleos), com os mesmos 3000 testes passando em rodadas repetidas (os testes
+  já eram isolados: fixtures próprias, `tmp_path` para arquivo, sem porta nem estado global compartilhado).
+  Adicionado em `requirements-dev.txt` (não entra na imagem de produção) e na CI (job `testes-python`). A
+  suíte de navegador (`e2e/`) continua em série: os fluxos autenticados gravam no mesmo banco de
+  desenvolvimento e não devem se atropelar.
+- A partir de agora, use `.venv/bin/python -m pytest -n auto` para rodar a suíte inteira (sem `-n auto` só
+  para depurar com `--pdb` ou `-s`, que não funcionam bem em paralelo).
+
 ### 09/12/2026: card "Em atraso" equilibrado com os demais no Dashboard
 
 Pedido do dono: o card "Em atraso" (aba Hoje) tinha muito mais informação que os outros três da mesma
