@@ -106,3 +106,30 @@ def test_inadimplencia_sem_carteira_nao_divide_por_zero():
 def test_formatar_mes():
     assert formatar_mes("2026-09") == "Setembro de 2026"
     assert formatar_mes(date(2026, 3, 1)) == "Março de 2026"
+
+
+def test_somar_campo_das_linhas_em_decimal():
+    from src.domain.relatorios import somar
+
+    assert somar([{"v": Decimal("10.10")}, {"v": Decimal("-0.10")}], "v") == Decimal("10.00")
+    assert somar([], "v") == Decimal(0)
+
+
+def test_colunas_pareadas_escalam_pelo_maior_valor_e_pulam_negativos():
+    from src.domain.relatorios import colunas_pareadas
+
+    grupos = colunas_pareadas([("Jan", [Decimal(100), Decimal(50)]), ("Fev", [Decimal(-20), Decimal(0)])], altura=40)
+    assert [g["rotulo"] for g in grupos] == ["Jan", "Fev"]
+    jan_receita, jan_custo = grupos[0]["colunas"]
+    assert jan_receita["altura"] == "40.00" and jan_receita["y"] == "0.00"
+    assert jan_custo["altura"] == "20.00" and jan_custo["y"] == "20.00"
+    assert [c["altura"] for c in grupos[1]["colunas"]] == ["0.00", "0.00"]
+    assert float(grupos[1]["colunas"][0]["x"]) > float(jan_custo["x"])  # o segundo mês fica à direita
+
+
+def test_colunas_pareadas_sem_valores_ou_series():
+    from src.domain.relatorios import colunas_pareadas
+
+    assert colunas_pareadas([]) == []
+    zeradas = colunas_pareadas([("Jan", [Decimal(0), Decimal(0)])])
+    assert [c["altura"] for c in zeradas[0]["colunas"]] == ["0.00", "0.00"]

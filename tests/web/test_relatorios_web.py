@@ -9,6 +9,7 @@ from io import BytesIO
 
 from openpyxl import load_workbook
 
+from src.domain import relatorios_lista as lista
 from tests.web.conftest import entrar
 
 HX = {"HX-Request": "true", "HX-Target": "painel-aba"}
@@ -18,8 +19,9 @@ def test_resultado_por_moto_mostra_valores_resumo_e_barras(cliente, base_relator
     entrar(cliente)
     html = cliente.get("/relatorios").text
     assert "BRA-2E19" in html and "QRS-4T21" in html and "R$ 1.000,00" in html and "R$ 850,00" in html
-    assert "Resultado total: <strong>R$ 750,00</strong> em 2 veículos." in html
-    assert "Melhor: <strong>BRA-2E19</strong> (R$ 850,00). Pior: <strong>QRS-4T21</strong> (R$ -100,00)." in html
+    assert '<span data-contar>R$ 750,00</span><small>em 2 veículo(s)</small>' in html  # indicadores no lugar da frase
+    assert "Melhor veículo" in html and "<small>R$ 850,00</small>" in html
+    assert "Pior veículo" not in html and html.count('<dl class="grade kpis">') == 1  # quatro indicadores, na faixa
     assert html.index("BRA-2E19") < html.index("QRS-4T21")  # maior resultado primeiro
     assert 'class="barra-rel-ok" width="100"' in html and 'class="barra-rel-perigo"' not in html  # negativo fica sem barra
     assert "Cauções não compõem receita" in html and 'aria-current' in html
@@ -60,7 +62,7 @@ def test_custo_de_manutencao_por_modelo_e_por_moto(cliente, base_relatorios):
     entrar(cliente)
     modelo = cliente.get("/relatorios?aba=custo").text
     assert "Custo de manutenção por modelo" in modelo and "Factor &lt;i&gt;150&lt;/i&gt;" in modelo and "<i>150</i>" not in modelo
-    assert "R$ 300,00" in modelo and "Custo total: <strong>R$ 400,00</strong> em 2 modelos." in modelo
+    assert "R$ 300,00" in modelo and '<span data-contar>R$ 400,00</span><small>em 2 modelo(s)</small>' in modelo
     assert modelo.index("Factor") < modelo.index("CG 160")  # maior custo primeiro
     moto = cliente.get("/relatorios?aba=custo&visao=moto").text
     assert "Custo de manutenção por veículo" in moto and "500 km" in moto and "R$ 0,20" in moto
@@ -158,3 +160,31 @@ def test_placa_e_cliente_levam_as_fichas_nos_relatorios(cliente, base_relatorios
     atraso = cliente.get("/relatorios?aba=inadimplencia").text
     assert '<a class="link-nome" href="/clientes/c1">Maria &lt;b&gt;Silva&lt;/b&gt;</a>' in atraso
     assert '<a class="link-nome" href="/motos/m1"><span class="placa">BRA-2E19</span></a>' in atraso
+
+
+def test_atalhos_de_periodo_e_marcacao_do_atual(cliente, base_relatorios):
+    entrar(cliente)
+    hoje = base_relatorios.hoje
+    inicio_3_meses = dict((r, i) for r, i, _ in lista.atalhos_periodo(hoje))["Últimos 3 meses"]
+    html = cliente.get(f"/relatorios?de={inicio_3_meses.isoformat()}&ate={hoje.isoformat()}").text
+    assert 'aria-label="Atalhos de período"' in html and "Últimos 3 meses" in html and "Este ano" in html
+    assert re.search(r'class="filtro-seg ativo"[^>]*aria-current="true"[^>]*>Últimos 3 meses', html)
+    assert f'hx-get="/relatorios/abas/resultado?de={hoje.year}-01-01&amp;ate={hoje.isoformat()}"' in html  # o atalho troca só o painel
+
+
+def test_visao_do_custo_fica_visivel_e_menu_de_exportacao_no_cabecalho(cliente, base_relatorios):
+    entrar(cliente)
+    html = cliente.get("/relatorios?aba=custo").text
+    assert 'aria-label="Visão do custo de manutenção"' in html and "<details class=\"colapsavel-visao\"" not in html
+    assert '<details class="menu-exportar">' in html and "Exportar CSV" in html and "Exportar Excel" in html
+    assert html.index('class="menu-exportar"') < html.index('id="painel-aba"')
+    assert cliente.get("/relatorios?aba=inadimplencia").text.count("Aplicar período") == 0
+
+
+def test_fluxo_tem_grafico_e_nota_de_calculo_recolhida(cliente, base_relatorios):
+    entrar(cliente)
+    html = cliente.get("/relatorios?aba=fluxo").text
+    assert 'class="grafico-colunas"' in html and 'class="coluna-ok"' in html and 'class="coluna-neutro"' in html
+    assert 'aria-hidden="true" focusable="false"' in html and "style=" not in html.split("<main", 1)[1]
+    assert '<details class="nota-calculo">' in html and "Cauções não compõem receita" in html
+    assert 'class="grafico-colunas"' not in cliente.get("/relatorios?aba=resultado").text

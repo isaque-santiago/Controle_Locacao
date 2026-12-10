@@ -52,6 +52,10 @@ def _contexto(aba, visao, de, ate):
         "titulo": "Relatórios", "aba": aba, "visao": visao, "d": d, "erro_periodo": erro, "de": de_iso, "ate": ate_iso,
         # A inadimplência é a posição de hoje: o período do cabeçalho não se aplica a ela.
         "subtitulo": "Posição de hoje" if aba == "inadimplencia" else ("" if erro else dados_relatorios.periodo_texto(inicio, fim)),
+        "atalhos": [(rotulo, _url(f"/relatorios/abas/{aba}", aba, visao, a_inicio.isoformat(), a_fim.isoformat()),
+                     _url("/relatorios", aba, visao, a_inicio.isoformat(), a_fim.isoformat()),
+                     (a_inicio, a_fim) == (inicio, fim))
+                    for rotulo, a_inicio, a_fim in lista.atalhos_periodo(hoje)],
         "abas_da_lista": [(chave, rotulo, _url(f"/relatorios/abas/{chave}", chave, visao, de_url, ate_url),
                            _url("/relatorios", chave, visao, de_url, ate_url)) for chave, rotulo in lista.ABAS],
         "visoes": [(chave, rotulo, _url("/relatorios", "custo", chave, de_url, ate_url),

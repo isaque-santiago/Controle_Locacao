@@ -935,57 +935,63 @@ form.htmx-request button[type="submit"]::after, form[data-enviando] button[type=
 }
 
 /* ---------- Relatórios ---------- */
-.cabecalho:has(.acoes-rel) {flex-wrap: nowrap; align-items: center; gap: var(--e4) var(--e6);}
-.cabecalho:has(.acoes-rel) .cabecalho-texto {flex: 0 0 auto;}
-.cabecalho:has(.acoes-rel) .acoes {flex: 1 1 auto; min-width: 0;}
-.acoes-rel {display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: var(--e3); width: 100%;}
-.acoes-rel .barra-periodo, .acoes-rel .exportar-rel {flex-wrap: nowrap;}
-.acoes-rel .btn, .acoes-rel .chip {white-space: nowrap;}
-.acoes-rel .exportar-rel {margin-left: auto;}
+/* Cabeçalho: o menu Exportar à direita; título e período ficam no cabeçalho geral. */
+.menu-exportar {position: relative;}
+.menu-exportar > summary {list-style: none; user-select: none;}
+.menu-exportar > summary::-webkit-details-marker {display: none;}
+.menu-exportar .seta {width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .15s;}
+.menu-exportar[open] .seta {transform: translateY(2px) rotate(-135deg);}
+.menu-exportar .opcoes {position: absolute; z-index: 10; top: calc(100% + var(--e2)); right: 0; display: grid; gap: var(--e1); min-width: 200px; padding: var(--e2); border: 1px solid var(--linha-forte); border-radius: 14px; background: var(--superficie-elevada); box-shadow: 0 8px 24px rgb(0 0 0 / .25);}
+.menu-exportar .opcao {display: flex; align-items: center; min-height: var(--alvo); padding: 0 var(--e3); border-radius: var(--raio-campo); color: var(--texto); text-decoration: none; white-space: nowrap;}
+.menu-exportar .opcao:hover {background: var(--superficie-hover);}
+.exportar-rel {display: flex; flex-wrap: wrap; gap: var(--e2);}
+/* Faixa de filtros, abaixo das abas: atalhos e datas à esquerda; a visão do custo, à direita */
+.filtros-rel {display: flex; flex-wrap: wrap; align-items: center; gap: var(--e3) var(--e4); margin: 0 0 var(--e4);}
+.filtros-rel > .atalhos-periodo {max-width: 100%;}
+.filtros-rel > nav[aria-label="Visão do custo de manutenção"] {margin-left: auto;}
+.barra-periodo {display: flex; flex-wrap: wrap; align-items: center; gap: var(--e3);}
+.barra-periodo .campo {display: flex; align-items: center; gap: var(--e2); flex: 0 0 auto; width: auto; max-width: 220px;}
+.barra-periodo .campo > label {font-size: 15px; white-space: nowrap;}
+.barra-periodo .entrada {width: 10.5rem; min-width: 10.5rem;}
 .aplicar-periodo {white-space: nowrap; min-height: var(--alvo); padding: 0 var(--e1); border: 0; background: none; color: var(--btn); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;}
 .aplicar-periodo:hover {text-decoration-thickness: 2px;}
-.acoes-rel:not(:has(.barra-periodo)), .acoes-rel-resultado, .acoes-rel-fluxo {justify-content: space-between;}
-.acoes-rel:not(:has(.barra-periodo)) {justify-content: flex-end;}
-.acoes-rel .barra-periodo .campo {flex: 0 0 auto; width: auto;}
-.acoes-rel .barra-periodo .entrada {width: 10.5rem; min-width: 10.5rem;}
-@media (max-width: 1279px) {.cabecalho:has(.acoes-rel) {flex-wrap: wrap;} .acoes-rel, .acoes-rel .barra-periodo {flex-wrap: wrap;}}
-.barra-periodo {display: flex; flex-wrap: wrap; align-items: center; gap: var(--e3);}
-.barra-periodo .campo {display: flex; align-items: center; gap: var(--e2); max-width: 220px;}
-.barra-periodo .campo > label {font-size: 15px; white-space: nowrap;}
-.colapsavel-visao {position: relative;}
-.colapsavel-visao > summary {list-style: none; user-select: none; background: var(--btn); border-color: var(--btn); color: var(--btn-texto);}
-.colapsavel-visao > summary::-webkit-details-marker {display: none;}
-.colapsavel-visao .seta {width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); transition: transform .15s;}
-.colapsavel-visao[open] .seta {transform: translateY(2px) rotate(-135deg);}
-.colapsavel-visao .opcoes {position: absolute; z-index: 10; top: calc(100% + var(--e2)); left: 0; display: grid; gap: var(--e1); min-width: max(100%, 170px); padding: var(--e2); border: 1px solid var(--linha-forte); border-radius: 14px; background: var(--superficie-elevada); box-shadow: 0 8px 24px rgb(0 0 0 / .25);}
-.colapsavel-visao .opcoes .chip {white-space: nowrap; width: 100%; justify-content: flex-start; border: 0; border-radius: var(--raio-campo); background: transparent; padding: 0 var(--e4);}
-.colapsavel-visao .opcoes .chip:hover {background: var(--superficie-hover);}
-.colapsavel-visao .opcoes .chip[aria-current="true"] {background: var(--superficie-hover); color: inherit; font-weight: 600;}
-.exportar-rel {display: flex; flex-wrap: wrap; gap: var(--e2);}
+/* Nota de cálculo: recolhida, para não competir com os números */
+.nota-calculo {margin: 0 0 var(--e4); color: var(--texto-2); font-size: 13px;}
+.nota-calculo > summary {display: inline-flex; align-items: center; min-height: var(--alvo); cursor: pointer; list-style: none; font-weight: 500; text-decoration: underline; text-underline-offset: 3px;}
+.nota-calculo > summary::-webkit-details-marker {display: none;}
+.nota-calculo p {margin: var(--e1) 0 0;}
+/* Gráfico de colunas pareadas (fluxo de caixa) */
+.grafico-rel {margin: 0 0 var(--e5); padding: var(--e4) var(--e5); border: 1px solid var(--linha); border-radius: var(--raio-lg); background: var(--superficie); box-shadow: var(--sombra-1);}
+.grafico-legenda {display: flex; flex-wrap: wrap; gap: var(--e2) var(--e4); margin-bottom: var(--e3); color: var(--texto-2); font-size: 13px;}
+.legenda-item {display: inline-flex; align-items: center; gap: var(--e2);}
+.swatch {display: inline-block; width: 10px; height: 10px; border-radius: 3px;}
+.swatch-ok {background: var(--sucesso);}
+.swatch-neutro {background: var(--seg-cheio);}
+.grafico-colunas {display: block; width: 100%; height: 160px;}
+.coluna-ok {fill: var(--sucesso);}
+.coluna-neutro {fill: var(--seg-cheio);}
+.grafico-rotulos {display: flex; margin-top: var(--e2);}
+.grafico-rotulos > span {flex: 1; min-width: 0; text-align: center; font: 500 12px var(--fonte-num); color: var(--texto-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
 /* Linhas mais altas só na tabela; em cartões (caixa estreita) o espaçamento vem do cartão */
 @container (min-width: 960px) {#painel-aba .dados td {padding-block: var(--e4);}}
+/* Barra proporcional: fica ao lado do valor principal da linha */
 .barra-rel {display: block; width: 100px; height: 6px;}
 @container (max-width: 959px) {.lista-cartoes .dados td.c-barra .barra-rel {width: 100%;}}
 .barra-rel-fundo {fill: var(--seg-vazio);}
 .barra-rel-ok {fill: var(--sucesso);}
 .barra-rel-perigo {fill: var(--perigo);}
 .barra-rel-neutro {fill: var(--seg-cheio);}
-.resumo-relatorio {margin: 0 0 var(--e4); color: var(--texto-2);}
-.resumo-relatorio strong {color: var(--texto); font-weight: 600;}
-/* Celular: grade de duas colunas (datas lado a lado, rótulo em cima), ações logo abaixo, sem sobras de espaço */
+/* Celular: período em grade de duas colunas, botão Aplicar na largura toda, visão e atalhos em linhas próprias */
 @media (max-width: 719px) {
-  .cabecalho:has(.acoes-rel) {gap: var(--e3); padding-bottom: var(--e3); margin-bottom: var(--e3);}
-  .acoes-rel {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e3); align-items: end;}
-  .acoes-rel .barra-periodo {display: contents;}
-  .acoes-rel .barra-periodo .campo {display: grid; gap: var(--e1); max-width: none; width: auto;}
-  .acoes-rel .barra-periodo .campo > label {font-size: 13px;}
-  .acoes-rel .barra-periodo .entrada {width: 100%; min-width: 0;}
-  .acoes-rel .aplicar-periodo {display: inline-flex; align-items: center; justify-content: center; min-height: var(--alvo); padding: 0 var(--e4); border-radius: var(--raio-md); background: var(--btn); color: var(--btn-texto); text-decoration: none; font-weight: 600;}
-  .acoes-rel:not(.acoes-rel-custo) .aplicar-periodo {grid-column: 1 / -1;}
-  .colapsavel-visao > summary {width: 100%; min-height: var(--alvo); justify-content: space-between;}
-  .colapsavel-visao .opcoes {left: 0; right: 0; min-width: 0;}
-  .acoes-rel .exportar-rel {grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e3); margin-left: 0; width: 100%;}
-  .acoes-rel .exportar-rel .btn {width: 100%; padding: 0 var(--e3);}
+  .filtros-rel {gap: var(--e3); margin-bottom: var(--e3);}
+  .filtros-rel > .atalhos-periodo, .filtros-rel > nav[aria-label="Visão do custo de manutenção"] {width: 100%; margin-left: 0;}
+  .barra-periodo {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--e3); align-items: end; width: 100%;}
+  .barra-periodo .campo {display: grid; gap: var(--e1); max-width: none; width: auto;}
+  .barra-periodo .campo > label {font-size: 13px;}
+  .barra-periodo .entrada {width: 100%; min-width: 0;}
+  .barra-periodo .aplicar-periodo {grid-column: 1 / -1; display: inline-flex; align-items: center; justify-content: center; min-height: var(--alvo); padding: 0 var(--e4); border-radius: var(--raio-md); background: var(--btn); color: var(--btn-texto); text-decoration: none; font-weight: 600;}
+  .menu-exportar .opcoes {left: 0; right: 0; min-width: 0;}
+  .grafico-rel {padding: var(--e4);}
 }
 /* Cartões: a barra ocupa a linha toda (sem lacuna ao lado dos números) */
 @container (max-width: 959px) {#painel-aba .dados td.c-barra.k-lado {grid-column: 1 / -1; width: auto; justify-self: stretch; padding-top: var(--e1);}}
@@ -1417,7 +1423,7 @@ a.marca-simbolo:focus-visible {outline: 3px solid var(--foco-halo); outline-offs
     @starting-style {dialog.cheio[open], dialog.folha[open] {transform: translateY(24px);}}
   }
   /* Painéis dos filtros e do seletor de visão. */
-  .filtro-col[open] > .filtro-opcoes, .colapsavel-visao[open] > .opcoes {animation: painel-entra 200ms cubic-bezier(.2, .8, .2, 1) both; transform-origin: top left;}
+  .filtro-col[open] > .filtro-opcoes, .menu-exportar[open] > .opcoes {animation: painel-entra 200ms cubic-bezier(.2, .8, .2, 1) both; transform-origin: top left;}
   .filtro-col .seta-filtro {transition: transform 180ms ease;}
 }
 

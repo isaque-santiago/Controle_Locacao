@@ -316,6 +316,14 @@ Essas datas representam o controle disponível no sistema; não há uma tabela s
 de pagamentos a fornecedores. O custo/km representa manutenção dividida pela distância
 registrada. Os cálculos financeiros usam `Decimal`; as células do Excel são numéricas.
 
+**Tela.** O cabeçalho traz o período por extenso e o menu **Exportar** (CSV e Excel, com a aba e a visão da tela).
+Abaixo das abas, a faixa de filtros tem os atalhos de período (este mês, últimos 3 meses, este ano), as datas
+e, no custo, a visão por modelo ou por veículo. A inadimplência é a posição de hoje e não tem filtro de período.
+Cada aba mostra quatro indicadores (no custo, maior e menor; no resultado e no fluxo, o melhor), seguidos de
+«Como é calculado» recolhível e da tabela. Na tabela, a barra de proporção fica ao lado do valor principal.
+O fluxo de caixa tem um gráfico de colunas (recebido x manutenção e documentos por mês); a geometria vem de
+`colunas_pareadas` em `src/domain/relatorios.py`.
+
 ## Portal do locatário
 
 O locatário entra com **e-mail + senha** no padrão `nome.sobrenome@locadora.com` (homônimos: `nome.sobrenome2@...`; ele pode

@@ -1,0 +1,9 @@
+{# Menu Exportar do cabeçalho: CSV e Excel no mesmo lugar. Refeito a cada aba via troca fora de banda. #}
+<div id="exportar-rel" class="exportar-rel"{% if oob %} hx-swap-oob="true"{% endif %}>
+{% if exportar and not erro_periodo %}
+<details class="menu-exportar">
+  <summary class="btn">Exportar<span class="seta" aria-hidden="true"></span></summary>
+  <nav class="opcoes" aria-label="Formatos de exportação">{% for rotulo, url in exportar %}<a class="opcao" href="{{ url }}" download>{{ rotulo }}</a>{% endfor %}</nav>
+</details>
+{% endif %}
+</div>
