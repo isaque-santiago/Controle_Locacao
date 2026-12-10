@@ -21,7 +21,7 @@ def test_resultado_por_moto_mostra_valores_resumo_e_barras(cliente, base_relator
     assert "BRA-2E19" in html and "QRS-4T21" in html and "R$ 1.000,00" in html and "R$ 850,00" in html
     assert '<span data-contar>R$ 750,00</span><small>em 2 veículo(s)</small>' in html  # indicadores no lugar da frase
     assert "Melhor veículo" in html and "<small>R$ 850,00</small>" in html
-    assert "Pior veículo" in html and "<small>R$ -100,00</small>" in html
+    assert "Pior veículo" not in html and html.count('<dl class="grade kpis">') == 1  # quatro indicadores, na faixa
     assert html.index("BRA-2E19") < html.index("QRS-4T21")  # maior resultado primeiro
     assert 'class="barra-rel-ok" width="100"' in html and 'class="barra-rel-perigo"' not in html  # negativo fica sem barra
     assert "Cauções não compõem receita" in html and 'aria-current' in html

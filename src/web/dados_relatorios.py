@@ -23,16 +23,18 @@ def _kpi(rotulo, valor, detalhe=None, atencao=False):
     return {"rotulo": rotulo, "valor": valor, "detalhe": detalhe, "atencao": atencao}
 
 
-def _maior_e_menor(itens, rotulo_maior, rotulo_menor):
-    """Os dois extremos da série, como KPIs (`itens`: (rótulo, valor) na ordem exibida)."""
+def _extremos(itens, rotulo_maior, rotulo_menor=None):
+    """Os extremos da série, como KPIs (`itens`: (rótulo, valor) na ordem exibida). A faixa tem quatro indicadores:
+    onde cabe só o maior, o menor fica para a tabela (que já vem ordenada)."""
     resumo = destaques(itens)
     if resumo is None:
         return []
-    (nome_maior, valor_maior), (nome_menor, valor_menor) = resumo["maior"], resumo["menor"]
-    return [
-        _kpi(rotulo_maior, nome_maior, formatar_moeda(valor_maior)),
-        _kpi(rotulo_menor, nome_menor, formatar_moeda(valor_menor)),
-    ]
+    nome_maior, valor_maior = resumo["maior"]
+    kpis = [_kpi(rotulo_maior, nome_maior, formatar_moeda(valor_maior))]
+    if rotulo_menor:
+        nome_menor, valor_menor = resumo["menor"]
+        kpis.append(_kpi(rotulo_menor, nome_menor, formatar_moeda(valor_menor)))
+    return kpis
 
 
 def _resultado(dados):
@@ -47,7 +49,7 @@ def _resultado(dados):
             _kpi("Resultado total", formatar_moeda(resultado_total), f"em {len(linhas)} veículo(s)", resultado_total < 0),
             _kpi("Receita recebida", formatar_moeda(somar(linhas, "receita_recebida"))),
             _kpi("Manutenção e documentos", formatar_moeda(custos)),
-            *_maior_e_menor([(formatar_placa(r["placa"]), r["resultado"]) for r in linhas], "Melhor veículo", "Pior veículo"),
+            *_extremos([(formatar_placa(r["placa"]), r["resultado"]) for r in linhas], "Melhor veículo"),
         ],
         "grafico": None,
         "exportacao": [
@@ -70,7 +72,7 @@ def _custo(dados, visao):
             "kpis": [
                 _kpi("Custo total", formatar_moeda(total), f"em {len(grupos)} modelo(s)"),
                 _kpi("Veículos", str(sum(g["motos"] for g in grupos)), "com dados no período"),
-                *_maior_e_menor([(g["modelo"], g["custo_total"]) for g in grupos], "Maior custo", "Menor custo"),
+                *_extremos([(g["modelo"], g["custo_total"]) for g in grupos], "Maior custo", "Menor custo"),
             ],
             "grafico": None,
             "exportacao": [
@@ -88,8 +90,8 @@ def _custo(dados, visao):
         "kpis": [
             _kpi("Custo total", formatar_moeda(total), f"em {len(linhas)} veículo(s)"),
             _kpi("Veículos", str(len(linhas)), "com dados no período"),
-            *_maior_e_menor([(formatar_placa(r["placa"]), r["custo_manutencao"]) for r in linhas],
-                            "Maior custo", "Menor custo"),
+            *_extremos([(formatar_placa(r["placa"]), r["custo_manutencao"]) for r in linhas],
+                       "Maior custo", "Menor custo"),
         ],
         "grafico": None,
         "exportacao": [
@@ -135,7 +137,7 @@ def _fluxo(dados, hoje):
                  somar(meses, "resultado") < 0),
             _kpi("Recebido", formatar_moeda(recebido)),
             _kpi("Manutenção e documentos", formatar_moeda(custos)),
-            *_maior_e_menor([(formatar_mes(m["mes"]), m["resultado"]) for m in meses], "Melhor mês", "Pior mês"),
+            *_extremos([(f"{m['mes'][5:]}/{m['mes'][:4]}", m["resultado"]) for m in meses], "Melhor mês"),
         ],
         "grafico": {"grupos": grafico, "legenda": ("Recebido", "Manutenção e documentos")},
         "exportacao": [
