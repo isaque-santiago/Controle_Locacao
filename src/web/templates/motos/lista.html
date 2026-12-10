@@ -4,7 +4,7 @@
 {% block conteudo %}
 {% set na_pagina = True %}
 {% call cabecalho_pagina("Veículos", d.total_cadastradas ~ (" veículo cadastrado" if d.total_cadastradas == 1 else " veículos cadastrados")) %}
-{{ botao("Ver arquivados", href="/motos?situacao=arquivados", icone_nome="arquivo") }}
+{{ botao("Ver arquivados", href="/motos?situacao=arquivados", icone_nome="arquivo", variante="texto") }}
 {{ botao("Exportar CSV", href="/motos/exportar?formato=csv&situacao=" ~ situacao|urlencode ~ "&q=" ~ busca|urlencode, icone_nome="exportar") }}
 {{ botao("Exportar Excel", href="/motos/exportar?formato=xlsx&situacao=" ~ situacao|urlencode ~ "&q=" ~ busca|urlencode, icone_nome="exportar") }}
 {{ botao("Novo veículo", variante="primario", icone_nome="novo", extra='data-atalho-novo aria-keyshortcuts="n" hx-get="/motos/nova" hx-target="#dlg-form-conteudo" hx-swap="innerHTML"') }}
