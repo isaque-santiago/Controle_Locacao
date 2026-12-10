@@ -219,3 +219,37 @@ def analisar_inadimplencia(cobrancas, clientes, motos, config, hoje):
             else None
         ),
     }
+
+
+def somar(linhas, campo):
+    """Soma de um campo monetário das linhas, em Decimal (vazio vale zero)."""
+    return sum((linha[campo] for linha in linhas), Decimal(0))
+
+
+def colunas_pareadas(series, altura=40):
+    """Geometria de um gráfico de colunas pareadas, em unidades de um viewBox de 100 x `altura`.
+
+    `series`: lista de (rótulo, [valor_a, valor_b]) na ordem exibida. Cada rótulo ocupa uma faixa de largura igual;
+    dentro dela, as duas colunas ficam lado a lado (a 1ª e a 2ª série). A escala é o maior valor de todas as
+    colunas, e valores negativos ou zerados ficam sem altura. Devolve as colunas prontas para o SVG."""
+    if not series:
+        return []
+    maior = max((v for _, valores in series for v in valores), default=Decimal(0))
+    faixa = Decimal(100) / len(series)
+    largura = faixa * Decimal("0.36")
+    grupos = []
+    for indice, (rotulo, valores) in enumerate(series):
+        inicio = faixa * indice + faixa * Decimal("0.12")
+        colunas = []
+        for posicao, valor in enumerate(valores):
+            altura_da_coluna = (max(valor, Decimal(0)) * altura / maior) if maior > 0 else Decimal(0)
+            altura_da_coluna = altura_da_coluna.quantize(Decimal("0.01"), ROUND_HALF_UP)
+            x = inicio + largura * posicao
+            colunas.append({
+                "x": f"{x.quantize(Decimal('0.01'), ROUND_HALF_UP)}",
+                "largura": f"{largura.quantize(Decimal('0.01'), ROUND_HALF_UP)}",
+                "y": f"{altura - altura_da_coluna}",
+                "altura": f"{altura_da_coluna}",
+            })
+        grupos.append({"rotulo": rotulo, "colunas": colunas})
+    return grupos
