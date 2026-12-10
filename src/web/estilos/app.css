@@ -1618,17 +1618,19 @@ dialog.gaveta::backdrop {background: var(--veu);}
 .cobrar-data {font: 600 11.5px var(--fonte-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--texto-2); margin: 0 0 var(--e2);}
 .cobrar-lista {list-style: none; margin: 0 0 var(--e4); padding: 0; display: grid; gap: var(--e3);}
 .cobrar-cartao {display: grid; gap: var(--e3); padding: var(--e4); border: 1px solid var(--linha); border-radius: var(--raio-campo); background: var(--superficie-elevada);}
-.cobrar-topo {display: flex; justify-content: space-between; align-items: flex-start; gap: var(--e3);}
-.cobrar-topo .linha-cliente {align-items: flex-start; min-width: 0;}
-.cobrar-cabeca {display: grid; gap: var(--e1); min-width: 0;}
-.cobrar-nome-linha {display: flex; flex-wrap: wrap; align-items: center; gap: var(--e1) var(--e2); min-width: 0;}
-.cobrar-nome {font-weight: 600; color: var(--texto); text-decoration: none; overflow-wrap: anywhere;}
+.cobrar-topo {display: flex; justify-content: space-between; align-items: center; gap: var(--e3);}
+.cobrar-topo .linha-cliente {align-items: center; gap: var(--e3); min-width: 0;}
+.cobrar-topo .avatar {width: 40px; height: 40px; font-size: 13px;}
+.cobrar-cabeca {display: grid; gap: var(--e2); min-width: 0;}
+.cobrar-nome {font-size: 16px; font-weight: 600; color: var(--texto); text-decoration: none; overflow-wrap: anywhere; line-height: 1.25;}
 .cobrar-nome:hover {text-decoration: underline;}
-.cobrar-selos {display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--e1);}
-.cobrar-selos .selo {display: inline-flex; align-items: center; min-height: 24px; padding: 2px 10px 2px 8px; font-size: 12.5px; line-height: 1.2;}
-.cobrar-sub {display: flex; flex-wrap: wrap; align-items: center; gap: var(--e1) var(--e2); color: var(--texto-2); font-size: 13px;}
-.cobrar-valor {display: grid; justify-items: end; align-content: start; text-align: right; flex: none;}
-.cobrar-valor b {font: 650 18px var(--fonte-num); line-height: 1.2;}
+.cobrar-meta {display: flex; flex-wrap: wrap; align-items: center; gap: 6px;}
+.cobrar-meta .placa {margin: 0;}
+.cobrar-tag {display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border: 1px solid var(--linha); border-radius: 99px; background: var(--superficie-hover); color: var(--texto-2); font-size: 12px; font-weight: 500; white-space: nowrap;}
+.cobrar-tag-alerta {background: var(--alerta-fundo); border-color: transparent; color: var(--alerta-texto); font-weight: 600;}
+.cobrar-meta .selo {display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px 0 8px; font-size: 12px; line-height: 1.2;}
+.cobrar-valor {display: grid; justify-items: end; align-content: center; text-align: right; flex: none;}
+.cobrar-valor b {font: 650 20px var(--fonte-num); line-height: 1.2;}
 .cobrar-valor small {color: var(--texto-2); font-size: 12px;}
 .cobrar-acoes {display: grid; gap: var(--e2); padding-top: var(--e3); border-top: 1px solid var(--linha);}
 .cobrar-principal .btn {width: 100%; justify-content: center; min-height: 40px;}
