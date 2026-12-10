@@ -1,0 +1,18 @@
+{% from "componentes/macros.html" import campo %}
+{# Faixa de filtros, abaixo das abas: atalhos e datas do período e, no custo, a visão (segmentada e sempre visível).
+   Refeita a cada aba via troca fora de banda. A inadimplência é a posição de hoje e não tem período. #}
+<div id="filtros-rel" class="filtros-rel acoes-rel-{{ aba }}"{% if oob %} hx-swap-oob="true"{% endif %}>
+{% if aba != "inadimplencia" %}
+<nav class="filtro-segmentado atalhos-periodo" aria-label="Atalhos de período">{% for rotulo, url_painel, url_pagina, ativo in atalhos %}<a class="filtro-seg{{ ' ativo' if ativo else '' }}" href="{{ url_pagina }}" hx-get="{{ url_painel }}" hx-target="#painel-aba" hx-swap="outerHTML" hx-push-url="{{ url_pagina }}"{% if ativo %} aria-current="true"{% endif %}>{{ rotulo }}</a>{% endfor %}</nav>
+<form class="barra-periodo" method="get" action="/relatorios" aria-label="Período do relatório">
+  <input type="hidden" name="aba" value="{{ aba }}">
+  {% if aba == "custo" %}<input type="hidden" name="visao" value="{{ visao }}">{% endif %}
+  {{ campo("rel-de", "De", nome="de", valor=de, tipo="date", obrigatorio=True) }}
+  {{ campo("rel-ate", "Até", nome="ate", valor=ate, tipo="date", obrigatorio=True) }}
+  <button class="aplicar-periodo" type="submit">Aplicar período</button>
+</form>
+{% endif %}
+{% if aba == "custo" and not erro_periodo %}
+<nav class="filtro-segmentado" aria-label="Visão do custo de manutenção">{% for chave, rotulo, url, parcial in visoes %}<a class="filtro-seg{{ ' ativo' if chave == visao else '' }}" href="{{ url }}" hx-get="{{ parcial }}" hx-target="#painel-aba" hx-swap="outerHTML" hx-push-url="{{ url }}"{% if chave == visao %} aria-current="true"{% endif %}>{{ rotulo }}</a>{% endfor %}</nav>
+{% endif %}
+</div>
