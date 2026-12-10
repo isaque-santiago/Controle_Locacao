@@ -371,7 +371,7 @@ def test_moto_arquivada_nao_reativa_e_mostra_desarquivar(cliente, base_motos, ac
 def test_lista_de_motos_separa_os_arquivados(cliente, base_motos):
     base_motos.motos[2]["arquivada_em"] = "2026-11-10T10:00:00+00:00"
     _logado(cliente)
-    assert "Arquivados" in cliente.get("/motos").text
+    assert "Ver arquivados" in cliente.get("/motos").text
     em_todas = cliente.get("/motos").text
     arquivadas = cliente.get("/motos?situacao=arquivados").text
     placa = "ABC-3D03"

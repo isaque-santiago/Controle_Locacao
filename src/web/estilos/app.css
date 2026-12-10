@@ -244,6 +244,8 @@ html:not(.com-marcador) .nav-item[aria-current="page"]::before {content: ""; pos
 /* Ação destrutiva que não compete com a principal: sem borda nem fundo até o hover (continua com texto, não só cor) */
 .btn-discreto {border-color: transparent; background: transparent; box-shadow: none; color: var(--perigo-texto);}
 .btn-discreto:hover {background: var(--perigo-fundo); border-color: transparent; box-shadow: none;}
+.btn-texto {border-color: transparent; background: transparent; box-shadow: none; color: var(--texto-2);}
+.btn-texto:hover {background: var(--superficie-hover); border-color: transparent; box-shadow: none; color: var(--texto);}
 .btn-primario:disabled:hover, .btn-primario[aria-disabled="true"]:hover {background: var(--btn); border-color: var(--btn);}
 .btn-perigo:disabled:hover, .btn-perigo[aria-disabled="true"]:hover {background: var(--superficie-elevada); border-color: var(--perigo);}
 @media (prefers-reduced-motion: reduce) {.btn, .btn .i {transition: none;} .btn:hover {transform: none;}}

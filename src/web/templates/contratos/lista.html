@@ -3,6 +3,8 @@
 {% block conteudo %}
 {% set na_pagina = True %}
 {% call cabecalho_pagina("Contratos", d.total_ativos ~ (" contrato ativo" if d.total_ativos == 1 else " contratos ativos")) %}
+{{ botao("Exportar CSV", href="/contratos/exportar?formato=csv&status=" ~ status|urlencode ~ "&q=" ~ busca|urlencode, icone_nome="exportar") }}
+{{ botao("Exportar Excel", href="/contratos/exportar?formato=xlsx&status=" ~ status|urlencode ~ "&q=" ~ busca|urlencode, icone_nome="exportar") }}
 {{ botao("Novo contrato", href="/contratos/novo/iniciar", variante="primario", icone_nome="novo", extra='data-atalho-novo aria-keyshortcuts="n"') }}
 {% endcall %}
 <form id="filtros" data-lembrar-filtros role="search" action="/contratos" method="get" hx-get="/contratos" hx-target="#resultado" hx-push-url="true" hx-trigger="input from:#busca delay:300ms, submit">

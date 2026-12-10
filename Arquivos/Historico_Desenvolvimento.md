@@ -11,6 +11,14 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 10/12/2026: exportação das listas e "Ver arquivados" no cabeçalho
+
+- Branch `feat/exportar-listas`, a partir da `main`.
+- Clientes, Contratos e Veículos ganham exportação em CSV (separador `;`, abre no Excel) e em Excel (xlsx). A exportação usa o mesmo filtro e a mesma ordem da tela, sem paginar, e as colunas são as da tabela.
+- "Arquivados" saiu do filtro de Clientes e Veículos e virou o link "Ver arquivados" no cabeçalho.
+- Rotas novas: `/clientes/exportar`, `/contratos/exportar`, `/motos/exportar` (parâmetro `formato=csv|xlsx`). Testes em `tests/test_exportacao.py`.
+- pytest completo (`-n auto`): 3062 passed.
+
 ### 09/12/2026: filtros de Pix Cora e Mensagens acima da linha
 
 - Branch `fix/filtros-acima-da-linha`. Nas telas sem busca, o filtro segmentado voltou para o cabeçalho, ao lado do título, acima da linha divisória. Em Mensagens, o resumo do envio fica logo abaixo do cabeçalho.
