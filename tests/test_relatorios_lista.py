@@ -27,3 +27,13 @@ def test_periodo_invertido_devolve_o_erro():
     inicio, fim, erro = r.ler_periodo("2026-10-08", "2026-10-01", HOJE)
     assert (inicio, fim) == (date(2026, 10, 8), date(2026, 10, 1)) and erro == r.MENSAGEM_PERIODO_INVERTIDO
     assert r.ler_periodo("2026-10-08", "2026-10-08", HOJE)[2] is None
+
+
+def test_atalhos_de_periodo_terminam_hoje_e_cruzam_o_ano():
+    atalhos = {rotulo: (inicio, fim) for rotulo, inicio, fim in r.atalhos_periodo(HOJE)}
+    assert atalhos["Este mês"] == (date(2026, 10, 1), HOJE)
+    assert atalhos["Últimos 3 meses"] == (date(2026, 8, 1), HOJE)
+    assert atalhos["Este ano"] == (date(2026, 1, 1), HOJE)
+    virada = {rotulo: inicio for rotulo, inicio, _ in r.atalhos_periodo(date(2026, 2, 15))}
+    assert virada["Últimos 3 meses"] == date(2025, 12, 1)
+    assert [rotulo for rotulo, _, _ in r.atalhos_periodo(HOJE)] == ["Este mês", "Últimos 3 meses", "Este ano"]
