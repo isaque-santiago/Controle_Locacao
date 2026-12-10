@@ -1614,25 +1614,28 @@ dialog.gaveta::backdrop {background: var(--veu);}
 .linha-cliente {display: flex; align-items: center; gap: var(--e3); min-width: 0;}
 .linha-cliente > span:last-child {min-width: 0;}
 
-/* Cobrar hoje (desenho do cell-pag): cartão por cliente, com selos, valor e ações agrupadas */
+/* Cobrar hoje (desenho do cell-pag): cartão por cliente, com selos, valor e ações em grade */
 .cobrar-data {font: 600 11.5px var(--fonte-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--texto-2); margin: 0 0 var(--e2);}
 .cobrar-lista {list-style: none; margin: 0 0 var(--e4); padding: 0; display: grid; gap: var(--e3);}
 .cobrar-cartao {display: grid; gap: var(--e3); padding: var(--e4); border: 1px solid var(--linha); border-radius: var(--raio-campo); background: var(--superficie-elevada);}
-.cobrar-topo {display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: var(--e3);}
-.cobrar-topo .linha-cliente {align-items: flex-start;}
-.cobrar-cabeca {display: grid; gap: 4px; min-width: 0;}
-.cobrar-nome {font-weight: 600; color: var(--texto); text-decoration: none; overflow-wrap: anywhere;}
+.cobrar-topo {display: flex; justify-content: space-between; align-items: center; gap: var(--e3);}
+.cobrar-topo .linha-cliente {align-items: center; gap: var(--e3); min-width: 0;}
+.cobrar-topo .avatar {width: 40px; height: 40px; font-size: 13px;}
+.cobrar-cabeca {display: grid; gap: var(--e2); min-width: 0;}
+.cobrar-nome {font-size: 16px; font-weight: 600; color: var(--texto); text-decoration: none; overflow-wrap: anywhere; line-height: 1.25;}
 .cobrar-nome:hover {text-decoration: underline;}
-.cobrar-sub {display: flex; flex-wrap: wrap; align-items: center; gap: var(--e1) var(--e2); color: var(--texto-2); font-size: 13px;}
-.cobrar-valor {display: grid; justify-items: end; text-align: right; flex: none;}
-.cobrar-valor b {font: 650 18px var(--fonte-num);}
+.cobrar-meta {display: flex; flex-wrap: wrap; align-items: center; gap: 6px;}
+.cobrar-meta .placa {margin: 0;}
+.cobrar-tag {display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border: 1px solid var(--linha); border-radius: 99px; background: var(--superficie-hover); color: var(--texto-2); font-size: 12px; font-weight: 500; white-space: nowrap;}
+.cobrar-tag-alerta {background: var(--alerta-fundo); border-color: transparent; color: var(--alerta-texto); font-weight: 600;}
+.cobrar-meta .selo {display: inline-flex; align-items: center; min-height: 24px; padding: 0 10px 0 8px; font-size: 12px; line-height: 1.2;}
+.cobrar-valor {display: grid; justify-items: end; align-content: center; text-align: right; flex: none;}
+.cobrar-valor b {font: 650 20px var(--fonte-num); line-height: 1.2;}
 .cobrar-valor small {color: var(--texto-2); font-size: 12px;}
-.cobrar-selos {display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2);}
-.cobrar-nome-linha {display: flex; flex-wrap: wrap; align-items: center; gap: var(--e1) var(--e3); min-width: 0;}
-.cobrar-acoes {display: flex; flex-wrap: wrap; align-items: center; gap: var(--e3) var(--e4); padding-top: var(--e3); border-top: 1px solid var(--linha);}
-.cobrar-grupo {display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2);}
-.cobrar-grupo-perigo {margin-left: auto;}
-.cobrar-acoes .btn {white-space: nowrap;}
+.cobrar-acoes {display: grid; gap: var(--e2); padding-top: var(--e3); border-top: 1px solid var(--linha);}
+.cobrar-principal .btn {width: 100%; justify-content: center; min-height: 40px;}
+.cobrar-secundarias {display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: var(--e2);}
+.cobrar-secundarias .btn {width: 100%; justify-content: center; min-height: 36px; white-space: nowrap;}
 .cobrar-acoes form {margin: 0;}
 
 /* Mensagens (desenho do cell-pag): resumo do envio e uma linha por mensagem, em colunas */
