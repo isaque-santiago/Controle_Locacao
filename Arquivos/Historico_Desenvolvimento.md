@@ -11,6 +11,16 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 10/12/2026: organização da tela de Relatórios
+
+- Branch `ajuste/relatorios-organizacao`, a partir da `main`.
+- Exportar (CSV e Excel) virou um menu no cabeçalho. A faixa de filtros fica abaixo das abas: atalhos de período (este mês, últimos 3 meses, este ano), datas e, no custo, a visão por modelo ou veículo, sempre visível.
+- A frase de resumo deu lugar a uma faixa de quatro indicadores por aba. No custo, maior e menor; no resultado e no fluxo, o melhor (o menor fica na tabela, já ordenada).
+- Nas tabelas, a barra de proporção fica ao lado do valor principal. A explicação de cálculo vira um bloco recolhível, perto dos indicadores.
+- O fluxo de caixa ganha um gráfico de colunas (recebido x manutenção e documentos por mês). A tabela continua sendo a fonte dos números.
+- Regras novas em `src/domain`: `atalhos_periodo`, `somar` e `colunas_pareadas`, com testes. Testes web atualizados para os indicadores.
+- Não há migration nem mudança de regra de cálculo. Só a apresentação mudou.
+
 ### 10/12/2026: exportação das listas e "Ver arquivados" no cabeçalho
 
 - Branch `feat/exportar-listas`, a partir da `main`.
