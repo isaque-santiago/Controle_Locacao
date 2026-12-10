@@ -3,6 +3,9 @@
 {% block conteudo %}
 {% set na_pagina = True %}
 {% call cabecalho_pagina("Clientes", d.total_cadastrados ~ (" cliente cadastrado" if d.total_cadastrados == 1 else " clientes cadastrados")) %}
+{{ botao("Ver arquivados", href="/clientes?status=arquivados", icone_nome="arquivo") }}
+{{ botao("Exportar CSV", href="/clientes/exportar?formato=csv&status=" ~ status|urlencode ~ "&q=" ~ busca|urlencode, icone_nome="exportar") }}
+{{ botao("Exportar Excel", href="/clientes/exportar?formato=xlsx&status=" ~ status|urlencode ~ "&q=" ~ busca|urlencode, icone_nome="exportar") }}
 {{ botao("Novo cliente", variante="primario", icone_nome="novo", extra='data-atalho-novo aria-keyshortcuts="n" hx-get="/clientes/novo" hx-target="#dlg-form-conteudo" hx-swap="innerHTML"') }}
 {% endcall %}
 <form id="filtros" data-lembrar-filtros role="search" action="/clientes" method="get" hx-get="/clientes" hx-target="#resultado" hx-push-url="true" hx-trigger="input from:#busca delay:300ms, submit">
