@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from src.domain import contratos_lista
 from src.domain.ordenacao import cabecalhos, interpretar, valor_da_url
 from src.domain.paginacao import OPCOES_POR_PAGINA
-from src.web import dados_contratos
+from src.web import dados_contratos, exportacao_listas
 from src.web.dependencias import exigir_dono
 from src.web.sessao import Sessao
 from src.web.templates import renderizar
@@ -90,6 +90,17 @@ def _contexto_aba(registro, aba):
             "abas_da_ficha": [(chave, rotulo, f"{base}/abas/{chave}", f"{base}?aba={chave}")
                               for chave, rotulo in contratos_lista.ABAS_FICHA],
             "a": dados_contratos.carregar_ficha(contrato, aba)}
+
+
+@router.get("/contratos/exportar")
+def exportar(status: str | None = None, q: str | None = None, ordem: str | None = None, formato: str | None = None,
+             _: Sessao = Depends(exigir_dono)):
+    """Lista de contratos com o mesmo filtro e ordem da tela, em CSV ou Excel (sem paginar)."""
+    status = contratos_lista.status_valido(status)
+    busca = (q or "").strip()[:80]
+    campo, decrescente = interpretar(ordem, contratos_lista.COLUNAS_ORDENAVEIS.values())
+    dados = dados_contratos.carregar_lista(status, busca, 1, exportacao_listas.TAMANHO_TOTAL, valor_da_url(campo, decrescente))
+    return exportacao_listas.resposta(exportacao_listas.linhas_contratos(dados["itens"]), formato, "contratos")
 
 
 @router.get("/contratos/{contrato_id}")

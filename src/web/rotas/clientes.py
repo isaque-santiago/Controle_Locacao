@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from src.domain import arquivamento, clientes_lista
 from src.domain.ordenacao import cabecalhos, interpretar, valor_da_url
 from src.domain.paginacao import OPCOES_POR_PAGINA
-from src.web import dados_clientes
+from src.web import dados_clientes, exportacao_listas
 from src.web.dependencias import exigir_dono
 from src.web.sessao import Sessao
 from src.web.templates import renderizar
@@ -59,7 +59,7 @@ def lista(request: Request, status: str | None = None, q: str | None = None, pag
         "ordenacao": cabecalhos(clientes_lista.COLUNAS_ORDENAVEIS, campo, decrescente, lambda nova: _url_lista(status, busca, tamanho, ordem=nova)),
         "opcoes_por_pagina": OPCOES_POR_PAGINA, "status_rotulo": clientes_lista.STATUS_ROTULO,
         "chips": [(chave, rotulo, dados["total_cadastrados"] if chave == clientes_lista.TODOS else dados["contagem"][chave], _url_lista(chave, busca, tamanho, ordem=ordem))
-                  for chave, rotulo in ((clientes_lista.TODOS, "Todos"), *((x, clientes_lista.STATUS_ROTULO[x]) for x in clientes_lista.STATUS_ORDEM), (arquivamento.ARQUIVADOS, "Arquivados"))],
+                  for chave, rotulo in ((clientes_lista.TODOS, "Todos"), *((x, clientes_lista.STATUS_ROTULO[x]) for x in clientes_lista.STATUS_ORDEM))],
         "url_anterior": _url_lista(status, busca, tamanho, p.pagina - 1, ordem) if p.tem_anterior else None,
         "url_proxima": _url_lista(status, busca, tamanho, p.pagina + 1, ordem) if p.tem_proxima else None,
         "url_limpar": _url_lista(clientes_lista.TODOS, "", tamanho), "filtrando": status != clientes_lista.TODOS or bool(busca),
@@ -91,6 +91,17 @@ def _contexto_aba(cliente, aba, pagina=1):
             "parcial_proxima": parcial_url(p.pagina + 1) if p.tem_proxima else None,
             "abas_da_ficha": [(chave, rotulo, f"/clientes/{cliente['id']}/abas/{chave}", f"/clientes/{cliente['id']}?aba={chave}") for chave, rotulo in clientes_lista.ABAS_FICHA],
             "a": ficha_}
+
+
+@router.get("/clientes/exportar")
+def exportar(status: str | None = None, q: str | None = None, ordem: str | None = None, formato: str | None = None,
+             _: Sessao = Depends(exigir_dono)):
+    """Lista de clientes com o mesmo filtro e ordem da tela, em CSV ou Excel (sem paginar)."""
+    status = clientes_lista.status_valido(status)
+    busca = (q or "").strip()[:80]
+    campo, decrescente = interpretar(ordem, clientes_lista.COLUNAS_ORDENAVEIS.values())
+    dados = dados_clientes.carregar_lista(status, busca, 1, exportacao_listas.TAMANHO_TOTAL, valor_da_url(campo, decrescente))
+    return exportacao_listas.resposta(exportacao_listas.linhas_clientes(dados["itens"]), formato, "clientes")
 
 
 @router.get("/clientes/{cliente_id}")

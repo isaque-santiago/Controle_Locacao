@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from src.domain import arquivamento, motos_lista
 from src.domain.ordenacao import cabecalhos, interpretar, valor_da_url
 from src.domain.paginacao import OPCOES_POR_PAGINA
-from src.web import dados_motos
+from src.web import dados_motos, exportacao_listas
 from src.web.apresentacao import formatar_placa
 from src.web.dependencias import exigir_dono
 from src.web.sessao import Sessao
@@ -87,7 +87,6 @@ def lista(
             for chave, rotulo in (
                 (motos_lista.TODAS, "Todas"),
                 *((c, motos_lista.STATUS_ROTULO[c]) for c in motos_lista.STATUS_ORDEM),
-                (arquivamento.ARQUIVADOS, "Arquivados"),
             )
         ],
         "url_anterior": _url_lista(situacao, busca, tamanho, p.pagina - 1, ordem) if p.tem_anterior else None,
@@ -123,6 +122,17 @@ def _contexto_da_aba(moto: dict, aba: str) -> dict:
         "status_rotulo": motos_lista.STATUS_ROTULO,
         "a": dados_motos.carregar_aba(moto, aba),
     }
+
+
+@router.get("/motos/exportar")
+def exportar(situacao: str | None = None, q: str | None = None, ordem: str | None = None, formato: str | None = None,
+             _: Sessao = Depends(exigir_dono)):
+    """Lista de veículos com o mesmo filtro e ordem da tela, em CSV ou Excel (sem paginar)."""
+    situacao = motos_lista.situacao_valida(situacao)
+    busca = (q or "").strip()[:80]
+    campo, decrescente = interpretar(ordem, motos_lista.COLUNAS_ORDENAVEIS.values())
+    dados = dados_motos.carregar_lista(situacao, busca, 1, exportacao_listas.TAMANHO_TOTAL, valor_da_url(campo, decrescente))
+    return exportacao_listas.resposta(exportacao_listas.linhas_motos(dados["itens"]), formato, "veiculos")
 
 
 @router.get("/motos/{moto_id}")
