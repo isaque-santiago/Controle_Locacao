@@ -1632,7 +1632,8 @@ dialog.gaveta::backdrop {background: var(--veu);}
 .cobrar-acoes {display: flex; flex-wrap: wrap; align-items: center; gap: var(--e3) var(--e4); padding-top: var(--e3); border-top: 1px solid var(--linha);}
 .cobrar-grupo {display: flex; flex-wrap: wrap; align-items: center; gap: var(--e2);}
 .cobrar-grupo-perigo {margin-left: auto;}
-.cobrar-acoes .btn {white-space: nowrap;}
+.cobrar-acoes .btn {white-space: nowrap; min-height: 36px;}
+.cobrar-nome-linha .selo {display: inline-flex; align-items: center; min-height: 24px; padding: 2px 10px 2px 8px; font-size: 12.5px; line-height: 1.2;}
 .cobrar-acoes form {margin: 0;}
 
 /* Mensagens (desenho do cell-pag): resumo do envio e uma linha por mensagem, em colunas */
