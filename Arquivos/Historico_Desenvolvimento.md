@@ -11,6 +11,16 @@ Diário do projeto: fases, entregas, correções, validações e estado das carg
 
 ## Registro
 
+### 22/12/2026: banco de desenvolvimento atualizado até a migration de 10/12
+
+- Branch `docs/banco-dev-atualizado`, a partir da `main`. Só documentação: não há mudança de código nem migration nova.
+- O banco de dev não tinha a coluna `papel` de `administradores` (migration `20261207150000_convites_administrador.sql`).
+- As 9 migrations de `20261203120000` a `20261210120000` foram aplicadas no banco de dev pelo SQL Editor, num arquivo único em uma só transação. Todas são reaplicáveis, então as que já estivessem lá não são afetadas.
+- Conferido depois, por consulta: existem a coluna `papel` e as tabelas `conector_tokens`, `convites_administrador`, `contatos_cobranca` e `acordos_cobranca`.
+- O estado do banco de produção não foi verificado.
+- pytest completo na `main` (`-n 10`, Windows, Python 3.12): 3069 passed.
+- Pendente: conferir no preview as telas que usam essas migrations (Usuários do sistema, contatos e acordos de cobrança).
+
 ### 10/12/2026: organização da tela de Relatórios
 
 - Branch `ajuste/relatorios-organizacao`, a partir da `main`.
